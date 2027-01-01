@@ -70,12 +70,12 @@ The extracted `CPU0CST` and `APCST` fragments have been disassembled. `CPU0IST/A
 
 | Object class | Raw declaration count | Distinct textual signatures/names | Notes |
 |---|---:|---:|---|
-| `Device()` | 401 | 303 distinct Device() arguments | Duplicate names and conditional branches retained |
+| `Device()` | 400 | 302 distinct Device() arguments | Duplicate names and conditional branches retained |
 | `Method()` | 3,223 | 683 textual method signatures | Includes repeated definitions in separate scopes/branches |
 | `OperationRegion()` | 432 | 118 region names | Includes repeated names in different scopes |
 | `Field()` | 470 | Not counted yet | Each Field block can define multiple FieldUnits |
 
-The 303 distinct arguments include 301 simple NameSegs and two absolute-style paths (`_SB.PC00.DOCK` and `_SB.TPM`). The 401 `Device()` occurrences are not 401 unique hardware devices. Likewise, the 3,223 method declarations are not 3,223 unique namespace paths. These counts are reproducible source-text counts and are useful as coverage baselines, not as final semantic totals.
+The 302 distinct arguments include 300 simple NameSegs and two absolute-style paths (`_SB.PC00.DOCK` and `_SB.TPM`). The 400 `Device()` occurrences are not 400 unique hardware devices. Likewise, the 3,223 method declarations are not 3,223 unique namespace paths. These counts are reproducible source-text counts and are useful as coverage baselines, not as final semantic totals.
 
 ### Known DSDT standard-method declaration frequencies
 
@@ -109,317 +109,428 @@ The following groups are an initial navigation aid. The group label is based on 
 | Thermal/fan/platform policy | `THC*`, `CLP0`–`CLP5`, `DSC0`–`DSC5`, `FLM0`–`FLM5`, `FAN0`–`FAN4` (SSDT) | [Thermal/fan](../../ACPI_MAP/docs/12-thermal-and-fan-management.md) |
 | WMI and ASUS interfaces | `WMI0`, `ATKD`, `UAT2`, plus `WM05`–`WM07` and vendor methods | [WMI0](../../ACPI_MAP/docs/16-asus-wmi0-buffer-interface.md); [ATKD](../../ACPI_MAP/docs/17-asus-atkd-wmi-event-transport.md) |
 
-## 5. DSDT Device() NameSeg index
+## 5. DSDT Device() full-path index
 
-This index contains every distinct first-argument token found in a DSDT `Device()` declaration, with raw occurrence count and source line numbers in `ACPI_DUMP/dsdt.dsl.orig`.
+A brace-aware source scan resolved **400 Device() declarations to 400 distinct full namespace paths** in `ACPI_DUMP/dsdt.dsl.orig`. The table records the declaration line and direct (top-level within that Device block) identifier and OS-method declarations.
 
-**Path limitation:** the table intentionally records NameSegs, not reconstructed full paths. The exceptional absolute-style arguments `_SB.PC00.DOCK` and `_SB.TPM` are shown exactly as written. Full path resolution, including nested Scope/Device context and duplicate names, remains a required next step.
+- `Identifiers` reports direct `Name()` or `Method()` declarations for `_HID`, `_CID`, `_UID`, and `_ADR`.
+- `OS methods` reports direct declarations for `_INI`, `_STA`, `_CRS`, `_DSD`, `_DSM`, and `_PRW`.
+- `Name(...)` values are source expressions, not necessarily runtime values.
+- `Method(...)` indicates a method declaration; its return value and branch conditions have not been evaluated by this index.
+- Declarations nested inside conditional blocks and assignments to namespace objects from method bodies require a separate control-flow pass. The table therefore does not claim that absence of a direct property means the object has no such runtime property.
 
-| Device argument / NameSeg | Occurrences | Source line(s) |
-|---|---:|---:|
-| `_SB.PC00.DOCK` | 1 | 9041 |
-| `_SB.TPM` | 1 | 133250 |
-| `AC0` | 1 | 136593 |
-| `AF01` | 1 | 105649 |
-| `AF02` | 1 | 114430 |
-| `AF03` | 1 | 108789 |
-| `AF04` | 2 | 109478, 111876 |
-| `ASUP` | 1 | 145606 |
-| `ATKD` | 1 | 141381 |
-| `AUDC` | 1 | 103528 |
-| `AWAC` | 1 | 9765 |
-| `BAT0` | 2 | 8977, 136029 |
-| `BAT1` | 1 | 8987 |
-| `BAT2` | 1 | 9002 |
-| `BTH0` | 1 | 94065 |
-| `CAM0` | 1 | 101306 |
-| `CAM1` | 1 | 101468 |
-| `CARD` | 2 | 15753, 15795 |
-| `CLP0` | 1 | 96391 |
-| `CLP1` | 1 | 96551 |
-| `CLP2` | 1 | 96711 |
-| `CLP3` | 1 | 96871 |
-| `CLP4` | 1 | 97031 |
-| `CLP5` | 1 | 97191 |
-| `CNVW` | 1 | 15809 |
-| `COEX` | 1 | 34684 |
-| `CVFD` | 1 | 122713 |
-| `CWDT` | 1 | 133072 |
-| `DSC0` | 1 | 95318 |
-| `DSC1` | 1 | 95501 |
-| `DSC2` | 1 | 95679 |
-| `DSC3` | 1 | 95857 |
-| `DSC4` | 1 | 96035 |
-| `DSC5` | 1 | 96213 |
-| `EC0` | 1 | 132762 |
-| `FLM0` | 1 | 100287 |
-| `FLM1` | 1 | 100447 |
-| `FLM2` | 1 | 100663 |
-| `FLM3` | 1 | 100823 |
-| `FLM4` | 1 | 100983 |
-| `FLM5` | 1 | 101143 |
-| `FPNT` | 2 | 102781, 102973 |
-| `GFX0` | 1 | 8301 |
-| `GLAN` | 1 | 11655 |
-| `GNA0` | 1 | 8329 |
-| `GPI0` | 1 | 14892 |
-| `H_EC` | 1 | 8762 |
-| `HDAC` | 6 | 116907, 117679, 118451, 119223, 119995, 120767 |
-| `HDAS` | 1 | 12419 |
-| `HEC3` | 1 | 30326 |
-| `HECI` | 1 | 30298 |
-| `HIDD` | 1 | 121643 |
-| `HPET` | 1 | 132770 |
-| `HS01` | 1 | 11914 |
-| `HS02` | 1 | 11922 |
-| `HS03` | 1 | 11930 |
-| `HS04` | 1 | 11938 |
-| `HS05` | 1 | 11946 |
-| `HS06` | 1 | 11954 |
-| `HS07` | 1 | 11962 |
-| `HS08` | 1 | 11970 |
-| `HS09` | 1 | 11978 |
-| `HS10` | 1 | 11986 |
-| `HS11` | 1 | 11994 |
-| `HS12` | 1 | 12002 |
-| `HS13` | 1 | 12010 |
-| `HS14` | 1 | 12018 |
-| `I2C bus` | 1 | 102327 |
-| `I2C0` | 1 | 13270 |
-| `I2C1` | 1 | 13316 |
-| `I2C2` | 1 | 13362 |
-| `I2C3` | 1 | 13408 |
-| `I2C4` | 1 | 13454 |
-| `I2C5` | 1 | 13500 |
-| `I2C6` | 1 | 13546 |
-| `I2C7` | 1 | 13592 |
-| `ICLK` | 1 | 29123 |
-| `IDA` | 1 | 12510 |
-| `IOTR` | 1 | 11202 |
-| `IPIC` | 1 | 132803 |
-| `IPU0` | 1 | 8324 |
-| `ISHD` | 1 | 30290 |
-| `LDRC` | 1 | 132942 |
-| `LID` | 1 | 136420 |
-| `LID0` | 1 | 9065 |
-| `LNK0` | 1 | 97351 |
-| `LNK1` | 1 | 97828 |
-| `LNK2` | 1 | 98379 |
-| `LNK3` | 1 | 98856 |
-| `LNK4` | 1 | 99333 |
-| `LNK5` | 1 | 99810 |
-| `LNKA` | 1 | 9097 |
-| `LNKB` | 1 | 9145 |
-| `LNKC` | 1 | 9193 |
-| `LNKD` | 1 | 9241 |
-| `LNKE` | 1 | 9289 |
-| `LNKF` | 1 | 9337 |
-| `LNKG` | 1 | 9385 |
-| `LNKH` | 1 | 9433 |
-| `LP5X` | 1 | 123079 |
-| `LPCB` | 1 | 7247 |
-| `MATH` | 1 | 132915 |
-| `MC` | 1 | 7759 |
-| `MFFD` | 1 | 132326 |
-| `NVD1` | 1 | 123286 |
-| `NVDR` | 1 | 123211 |
-| `PA01` | 1 | 31683 |
-| `PA02` | 1 | 32256 |
-| `PA03` | 1 | 32885 |
-| `PA04` | 1 | 33426 |
-| `PA05` | 1 | 34003 |
-| `PA06` | 2 | 31431, 34416 |
-| `PAGD` | 1 | 35128 |
-| `PC00` | 1 | 7142 |
-| `PD01` | 4 | 102059, 102421, 102516, 102611 |
-| `PDRC` | 1 | 35153 |
-| `PEG0` | 2 | 7228, 127498 |
-| `PEG1` | 2 | 7168, 127647 |
-| `PEG2` | 2 | 7187, 127796 |
-| `PEG3` | 2 | 7208, 127961 |
-| `PEGP` | 4 | 7181, 7200, 7221, 7241 |
-| `PEPD` | 1 | 89114 |
-| `PMIC` | 1 | 101585 |
-| `PR00` | 1 | 34741 |
-| `PR01` | 1 | 34747 |
-| `PR02` | 1 | 34753 |
-| `PR03` | 1 | 34759 |
-| `PR04` | 1 | 34765 |
-| `PR05` | 1 | 34771 |
-| `PR06` | 1 | 34777 |
-| `PR07` | 1 | 34783 |
-| `PR08` | 1 | 34789 |
-| `PR09` | 1 | 34795 |
-| `PR10` | 1 | 34801 |
-| `PR11` | 1 | 34807 |
-| `PR12` | 1 | 34813 |
-| `PR13` | 1 | 34819 |
-| `PR14` | 1 | 34825 |
-| `PR15` | 1 | 34831 |
-| `PR16` | 1 | 34837 |
-| `PR17` | 1 | 34843 |
-| `PR18` | 1 | 34849 |
-| `PR19` | 1 | 34855 |
-| `PR20` | 1 | 34861 |
-| `PR21` | 1 | 34867 |
-| `PR22` | 1 | 34873 |
-| `PR23` | 1 | 34879 |
-| `PR24` | 1 | 34885 |
-| `PR25` | 1 | 34891 |
-| `PR26` | 1 | 34897 |
-| `PR27` | 1 | 34903 |
-| `PR28` | 1 | 34909 |
-| `PR29` | 1 | 34915 |
-| `PR30` | 1 | 34921 |
-| `PR31` | 1 | 34927 |
-| `PR32` | 1 | 34933 |
-| `PR33` | 1 | 34939 |
-| `PR34` | 1 | 34945 |
-| `PR35` | 1 | 34951 |
-| `PR36` | 1 | 34957 |
-| `PR37` | 1 | 34963 |
-| `PR38` | 1 | 34969 |
-| `PR39` | 1 | 34975 |
-| `PR40` | 1 | 34981 |
-| `PR41` | 1 | 34987 |
-| `PR42` | 1 | 34993 |
-| `PR43` | 1 | 34999 |
-| `PR44` | 1 | 35005 |
-| `PR45` | 1 | 35011 |
-| `PR46` | 1 | 35017 |
-| `PR47` | 1 | 35023 |
-| `PR48` | 1 | 35029 |
-| `PR49` | 1 | 35035 |
-| `PR50` | 1 | 35041 |
-| `PR51` | 1 | 35047 |
-| `PR52` | 1 | 35053 |
-| `PR53` | 1 | 35059 |
-| `PR54` | 1 | 35065 |
-| `PR55` | 1 | 35071 |
-| `PR56` | 1 | 35077 |
-| `PR57` | 1 | 35083 |
-| `PR58` | 1 | 35089 |
-| `PR59` | 1 | 35095 |
-| `PR60` | 1 | 35101 |
-| `PR61` | 1 | 35107 |
-| `PR62` | 1 | 35113 |
-| `PR63` | 1 | 35119 |
-| `PRRE` | 1 | 11093 |
-| `PRT0` | 2 | 29651, 128110 |
-| `PRT1` | 2 | 29667, 128145 |
-| `PRT2` | 2 | 29683, 128180 |
-| `PRT3` | 2 | 29699, 128215 |
-| `PRT4` | 2 | 29715, 128250 |
-| `PRT5` | 2 | 29731, 128285 |
-| `PRT6` | 2 | 29747, 128320 |
-| `PRT7` | 2 | 29763, 128355 |
-| `PS2K` | 1 | 133188 |
-| `PS2M` | 1 | 133122 |
-| `PSM` | 1 | 91893 |
-| `PTHH` | 1 | 30392 |
-| `PTHT` | 1 | 30346 |
-| `PUF0` | 1 | 15724 |
-| `PUF1` | 1 | 15766 |
-| `PWRB` | 1 | 132709 |
-| `PXSX` | 28 | 16422, 16887, 17352, 17817, 18282, 18747, 19212, 19677, 20142, 20607, 21072, 21537, 22002, 22467, 22932, 23397, 23862, 24327, 24792, 25257, 25722, 26187, 26652, 27117, 27584, 28049, 28514, 28979 |
-| `RHUB` | 1 | 11854 |
-| `RP01` | 2 | 7412, 123323 |
-| `RP02` | 2 | 7426, 123472 |
-| `RP03` | 2 | 7440, 123621 |
-| `RP04` | 2 | 7454, 123770 |
-| `RP05` | 2 | 7468, 123919 |
-| `RP06` | 2 | 7482, 124068 |
-| `RP07` | 2 | 7496, 124217 |
-| `RP08` | 2 | 7510, 124366 |
-| `RP09` | 2 | 7300, 124515 |
-| `RP10` | 2 | 7314, 124664 |
-| `RP11` | 2 | 7328, 124813 |
-| `RP12` | 2 | 7342, 124962 |
-| `RP13` | 2 | 7356, 125111 |
-| `RP14` | 2 | 7370, 125260 |
-| `RP15` | 2 | 7384, 125409 |
-| `RP16` | 2 | 7398, 125558 |
-| `RP17` | 2 | 7524, 125707 |
-| `RP18` | 2 | 7538, 125856 |
-| `RP19` | 2 | 7552, 126005 |
-| `RP20` | 2 | 7566, 126154 |
-| `RP21` | 2 | 7580, 126303 |
-| `RP22` | 2 | 7594, 126452 |
-| `RP23` | 2 | 7608, 126601 |
-| `RP24` | 2 | 7622, 126750 |
-| `RP25` | 2 | 7638, 126901 |
-| `RP26` | 2 | 7655, 127050 |
-| `RP27` | 2 | 7672, 127199 |
-| `RP28` | 2 | 7689, 127348 |
-| `RTC` | 1 | 133023 |
-| `SAT0` | 1 | 29581 |
-| `SBUS` | 1 | 11361 |
-| `SLPB` | 1 | 31422 |
-| `SNDW` | 1 | 12590 |
-| `SPFD` | 1 | 122417 |
-| `SPI0` | 1 | 13670 |
-| `SPI1` | 1 | 13716 |
-| `SPI2` | 1 | 13762 |
-| `SPI3` | 1 | 13808 |
-| `SPI4` | 1 | 13854 |
-| `SPI5` | 1 | 13900 |
-| `SPI6` | 1 | 13946 |
-| `SS01` | 1 | 12048 |
-| `SS02` | 1 | 12059 |
-| `SS03` | 1 | 12070 |
-| `SS04` | 1 | 12081 |
-| `SS05` | 1 | 12092 |
-| `SS06` | 1 | 12103 |
-| `SS07` | 1 | 12114 |
-| `SS08` | 1 | 12125 |
-| `SS09` | 1 | 12136 |
-| `SS10` | 1 | 12147 |
-| `SWD0` | 1 | 105368 |
-| `SWD1` | 1 | 109201 |
-| `SWD2` | 1 | 111599 |
-| `SWD3` | 1 | 113997 |
-| `TCPU` | 1 | 8306 |
-| `THC0` | 1 | 29799 |
-| `THC1` | 1 | 30016 |
-| `TIMR` | 1 | 133050 |
-| `TLC1` | 2 | 122108, 122153 |
-| `TLC2` | 2 | 122122, 122167 |
-| `TLC3` | 2 | 122136, 122181 |
-| `TPD0` | 1 | 102154 |
-| `UA00` | 1 | 14248 |
-| `UA01` | 1 | 14340 |
-| `UA02` | 1 | 14432 |
-| `UA03` | 1 | 14524 |
-| `UA04` | 1 | 14616 |
-| `UA05` | 1 | 14708 |
-| `UA06` | 1 | 14800 |
-| `UAH0` | 1 | 14288 |
-| `UAH1` | 1 | 14380 |
-| `UAH2` | 1 | 14472 |
-| `UAH3` | 1 | 14564 |
-| `UAH4` | 1 | 14656 |
-| `UAH5` | 1 | 14748 |
-| `UAH6` | 1 | 14840 |
-| `UAOL` | 1 | 13084 |
-| `UAT2` | 1 | 142448 |
-| `URSC` | 1 | 14032 |
-| `USR1` | 1 | 12024 |
-| `USR2` | 1 | 12032 |
-| `VGPO` | 4 | 122743, 122827, 122911, 122995 |
-| `VIC0` | 4 | 122762, 122846, 122930, 123014 |
-| `VIC1` | 4 | 122781, 122865, 122949, 123033 |
-| `VMD0` | 1 | 123134 |
-| `VOL0` | 1 | 129918 |
-| `VOL1` | 1 | 129978 |
-| `VOL2` | 1 | 130038 |
-| `VOL3` | 1 | 130098 |
-| `VSPI` | 4 | 122800, 122884, 122968, 123052 |
-| `WCCD` | 1 | 122199 |
-| `WFDE` | 1 | 85952 |
-| `WFTE` | 1 | 86153 |
-| `WMI0` | 1 | 136616 |
-| `XDCI` | 1 | 12160 |
-| `XHCI` | 1 | 11710 |
+Direct-property coverage counts from this source scan: `_HID` 191, `_CID` 8, `_UID` 164, `_ADR` 194, `_STA` 106, `_CRS` 74, `_DSD` 14, `_DSM` 65, `_PRW` 34, and `_INI` 14 Device blocks. These are counts of Device blocks with at least one direct declaration, not total namespace object counts.
+
+| Full ACPI path | DSDT line | Direct identifiers | Direct OS methods |
+|---|---:|---|---|
+| `\_SB.PC00` | 7142 | `_HID`=Name(EisaId ("PNP0A08") /* PCI Express Bus */)<br>`_CID`=Name(EisaId ("PNP0A03") /* PCI Bus */)<br>`_UID`=Name(Zero)<br>`_ADR`=Name(Zero) | — |
+| `\_SB.PC00.PEG1` | 7168 | `_ADR`=Name(0x00010000) | — |
+| `\_SB.PC00.PEG1.PEGP` | 7181 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.PEG2` | 7187 | `_ADR`=Name(0x00060002) | — |
+| `\_SB.PC00.PEG2.PEGP` | 7200 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.PEG3` | 7208 | `_ADR`=Name(0x00010002) | — |
+| `\_SB.PC00.PEG3.PEGP` | 7221 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.PEG0` | 7228 | `_ADR`=Name(0x00060000) | — |
+| `\_SB.PC00.PEG0.PEGP` | 7241 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.LPCB` | 7247 | `_ADR`=Name(0x001F0000) | — |
+| `\_SB.PC00.RP09` | 7300 | `_ADR`=Name(0x001D0000) | — |
+| `\_SB.PC00.RP10` | 7314 | `_ADR`=Name(0x001D0001) | — |
+| `\_SB.PC00.RP11` | 7328 | `_ADR`=Name(0x001D0002) | — |
+| `\_SB.PC00.RP12` | 7342 | `_ADR`=Name(0x001D0003) | — |
+| `\_SB.PC00.RP13` | 7356 | `_ADR`=Name(0x001D0004) | — |
+| `\_SB.PC00.RP14` | 7370 | `_ADR`=Name(0x001D0005) | — |
+| `\_SB.PC00.RP15` | 7384 | `_ADR`=Name(0x001D0006) | — |
+| `\_SB.PC00.RP16` | 7398 | `_ADR`=Name(0x001D0007) | — |
+| `\_SB.PC00.RP01` | 7412 | `_ADR`=Name(0x001C0000) | — |
+| `\_SB.PC00.RP02` | 7426 | `_ADR`=Name(0x001C0001) | — |
+| `\_SB.PC00.RP03` | 7440 | `_ADR`=Name(0x001C0002) | — |
+| `\_SB.PC00.RP04` | 7454 | `_ADR`=Name(0x001C0003) | — |
+| `\_SB.PC00.RP05` | 7468 | `_ADR`=Name(0x001C0004) | — |
+| `\_SB.PC00.RP06` | 7482 | `_ADR`=Name(0x001C0005) | — |
+| `\_SB.PC00.RP07` | 7496 | `_ADR`=Name(0x001C0006) | — |
+| `\_SB.PC00.RP08` | 7510 | `_ADR`=Name(0x001C0007) | — |
+| `\_SB.PC00.RP17` | 7524 | `_ADR`=Name(0x001B0000) | — |
+| `\_SB.PC00.RP18` | 7538 | `_ADR`=Name(0x001B0001) | — |
+| `\_SB.PC00.RP19` | 7552 | `_ADR`=Name(0x001B0002) | — |
+| `\_SB.PC00.RP20` | 7566 | `_ADR`=Name(0x001B0003) | — |
+| `\_SB.PC00.RP21` | 7580 | `_ADR`=Name(0x001B0004) | — |
+| `\_SB.PC00.RP22` | 7594 | `_ADR`=Name(0x001B0005) | — |
+| `\_SB.PC00.RP23` | 7608 | `_ADR`=Name(0x001B0006) | — |
+| `\_SB.PC00.RP24` | 7622 | `_ADR`=Name(0x001B0007) | — |
+| `\_SB.PC00.RP25` | 7638 | `_ADR`=Name(0x001A0000) | — |
+| `\_SB.PC00.RP26` | 7655 | `_ADR`=Name(0x001A0001) | — |
+| `\_SB.PC00.RP27` | 7672 | `_ADR`=Name(0x001A0002) | — |
+| `\_SB.PC00.RP28` | 7689 | `_ADR`=Name(0x001A0003) | — |
+| `\_SB.PC00.MC` | 7759 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.GFX0` | 8301 | `_ADR`=Name(0x00020000) | — |
+| `\_SB.PC00.TCPU` | 8306 | `_ADR`=Name(0x00040000) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.IPU0` | 8324 | `_ADR`=Name(0x00050000) | — |
+| `\_SB.PC00.GNA0` | 8329 | `_ADR`=Name(0x00080000) | — |
+| `\_SB.PC00.LPCB.H_EC` | 8762 | `_HID`=Name(EisaId ("PNP0C09") /* Embedded Controller Device */)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.LPCB.H_EC.BAT0` | 8977 | `_HID`=Name(EisaId ("PNP0C0A") /* Control Method Battery */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.LPCB.H_EC.BAT1` | 8987 | `_HID`=Name(EisaId ("PNP0C0A") /* Control Method Battery */)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.LPCB.H_EC.BAT2` | 9002 | `_HID`=Name(EisaId ("PNP0C0A") /* Control Method Battery */)<br>`_UID`=Name(0x02) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.DOCK` | 9041 | `_HID`=Name("ABCD0000")<br>`_CID`=Name(EisaId ("PNP0C15") /* Docking Station */)<br>`_UID`=Name(0x02) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.LPCB.H_EC.LID0` | 9065 | `_HID`=Name(EisaId ("PNP0C0D") /* Lid Device */) | `_STA` Method(0, NotSerialized) |
+| `\_SB.LNKA` | 9097 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(One) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKB` | 9145 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x02) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKC` | 9193 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x03) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKD` | 9241 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x04) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKE` | 9289 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x05) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKF` | 9337 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x06) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKG` | 9385 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x07) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.LNKH` | 9433 | `_HID`=Name(EisaId ("PNP0C0F") /* PCI Interrupt Link Device */)<br>`_UID`=Name(0x08) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.AWAC` | 9765 | `_HID`=Name("ACPI000E" /* Time and Alarm Device */) | `_STA` Method(0, NotSerialized)<br>`_PRW` Method(0, NotSerialized) |
+| `\_SB.PRRE` | 11093 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name("PCHRESV") | `_STA` Name(0x08)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.IOTR` | 11202 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name("IoTraps") | `_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.SBUS` | 11361 | `_ADR`=Name(0x001F0004) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.GLAN` | 11655 | `_ADR`=Name(0x001F0006) | `_DSM` Method(4, Serialized)<br>`_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.XHCI` | 11710 | `_ADR`=Name(0x00140000) | `_INI` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized)<br>`_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.XHCI.RHUB` | 11854 | `_ADR`=Name(Zero) | — |
+| `\_SB.PC00.XHCI.RHUB.HS01` | 11914 | `_ADR`=Name(One) | — |
+| `\_SB.PC00.XHCI.RHUB.HS02` | 11922 | `_ADR`=Name(0x02) | — |
+| `\_SB.PC00.XHCI.RHUB.HS03` | 11930 | `_ADR`=Name(0x03) | — |
+| `\_SB.PC00.XHCI.RHUB.HS04` | 11938 | `_ADR`=Name(0x04) | — |
+| `\_SB.PC00.XHCI.RHUB.HS05` | 11946 | `_ADR`=Name(0x05) | — |
+| `\_SB.PC00.XHCI.RHUB.HS06` | 11954 | `_ADR`=Name(0x06) | — |
+| `\_SB.PC00.XHCI.RHUB.HS07` | 11962 | `_ADR`=Name(0x07) | — |
+| `\_SB.PC00.XHCI.RHUB.HS08` | 11970 | `_ADR`=Name(0x08) | — |
+| `\_SB.PC00.XHCI.RHUB.HS09` | 11978 | `_ADR`=Name(0x09) | — |
+| `\_SB.PC00.XHCI.RHUB.HS10` | 11986 | `_ADR`=Name(0x0A) | — |
+| `\_SB.PC00.XHCI.RHUB.HS11` | 11994 | `_ADR`=Name(0x0B) | — |
+| `\_SB.PC00.XHCI.RHUB.HS12` | 12002 | `_ADR`=Name(0x0C) | — |
+| `\_SB.PC00.XHCI.RHUB.HS13` | 12010 | `_ADR`=Name(0x0D) | — |
+| `\_SB.PC00.XHCI.RHUB.HS14` | 12018 | `_ADR`=Name(0x0E) | — |
+| `\_SB.PC00.XHCI.RHUB.USR1` | 12024 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.USR2` | 12032 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS01` | 12048 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS02` | 12059 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS03` | 12070 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS04` | 12081 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS05` | 12092 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS06` | 12103 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS07` | 12114 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS08` | 12125 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS09` | 12136 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.SS10` | 12147 | `_ADR`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XDCI` | 12160 | `_ADR`=Name(0x00140001) | `_DSM` Method(4, Serialized)<br>`_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.HDAS` | 12419 | `_ADR`=Name(0x001F0003) | `_INI` Method(0, NotSerialized)<br>`_DSD` Name(Package (0x02) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope)<br>`_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.HDAS.IDA` | 12510 | `_ADR`=Name(0x10000000) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.HDAS.IDA.SNDW` | 12590 | `_CID`=Name(Package (0x02) // _CID: Compatible ID { "PRP00001", "PNP0A05" /* Generic Container Device */ })<br>`_ADR`=Name(0x40000000) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.UAOL` | 13084 | `_CID`=Name(Package (0x02) // _CID: Compatible ID { "PRP00001", "PNP0A05" /* Generic Container Device */ })<br>`_ADR`=Name(0x50000000) | `_STA` Method(0, NotSerialized)<br>`_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C0` | 13270 | — | — |
+| `\_SB.PC00.I2C1` | 13316 | — | — |
+| `\_SB.PC00.I2C2` | 13362 | — | — |
+| `\_SB.PC00.I2C3` | 13408 | — | — |
+| `\_SB.PC00.I2C4` | 13454 | — | — |
+| `\_SB.PC00.I2C5` | 13500 | — | — |
+| `\_SB.PC00.I2C6` | 13546 | — | — |
+| `\_SB.PC00.I2C7` | 13592 | — | — |
+| `\_SB.PC00.SPI0` | 13670 | — | — |
+| `\_SB.PC00.SPI1` | 13716 | — | — |
+| `\_SB.PC00.SPI2` | 13762 | — | — |
+| `\_SB.PC00.SPI3` | 13808 | — | — |
+| `\_SB.PC00.SPI4` | 13854 | — | — |
+| `\_SB.PC00.SPI5` | 13900 | — | — |
+| `\_SB.PC00.SPI6` | 13946 | — | — |
+| `\_SB.URSC` | 14032 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name(0x05) | `_STA` Name(0x03) |
+| `\_SB.PC00.UA00` | 14248 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH0` | 14288 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart0") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA01` | 14340 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH1` | 14380 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart1") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA02` | 14432 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH2` | 14472 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart2") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA03` | 14524 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH3` | 14564 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart3") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA04` | 14616 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH4` | 14656 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart4") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA05` | 14708 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH5` | 14748 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart5") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.UA06` | 14800 | `_ADR`=Method(0, NotSerialized) | `_DSM` Method(4, Serialized) |
+| `\_SB.UAH6` | 14840 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("SerialIoUart6") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.GPI0` | 14892 | `_HID`=Method(0, NotSerialized) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.PUF0` | 15724 | `_ADR`=Name(0x00120005) | — |
+| `\_SB.PC00.PUF0.CARD` | 15753 | `_ADR`=Name(0x08) | — |
+| `\_SB.PC00.PUF1` | 15766 | `_ADR`=Name(0x00120007) | — |
+| `\_SB.PC00.PUF1.CARD` | 15795 | `_ADR`=Name(0x08) | — |
+| `\_SB.PC00.CNVW` | 15809 | `_ADR`=Name(0x00140003) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP01.PXSX` | 16422 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP02.PXSX` | 16887 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP03.PXSX` | 17352 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP04.PXSX` | 17817 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP05.PXSX` | 18282 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP06.PXSX` | 18747 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP07.PXSX` | 19212 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP08.PXSX` | 19677 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP09.PXSX` | 20142 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP10.PXSX` | 20607 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP11.PXSX` | 21072 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP12.PXSX` | 21537 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP13.PXSX` | 22002 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP14.PXSX` | 22467 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP15.PXSX` | 22932 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP16.PXSX` | 23397 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP17.PXSX` | 23862 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP18.PXSX` | 24327 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP19.PXSX` | 24792 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP20.PXSX` | 25257 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP21.PXSX` | 25722 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP22.PXSX` | 26187 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP23.PXSX` | 26652 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP24.PXSX` | 27117 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP25.PXSX` | 27584 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP26.PXSX` | 28049 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP27.PXSX` | 28514 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.PC00.RP28.PXSX` | 28979 | `_ADR`=Name(Zero) | `_PRW` Method(0, NotSerialized) |
+| `\_SB.ICLK` | 29123 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name("ISCLK") | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.SAT0` | 29581 | `_ADR`=Name(0x00170000) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.SAT0.PRT0` | 29651 | `_ADR`=Name(0xFFFF) | — |
+| `\_SB.PC00.SAT0.PRT1` | 29667 | `_ADR`=Name(0x0001FFFF) | — |
+| `\_SB.PC00.SAT0.PRT2` | 29683 | `_ADR`=Name(0x0002FFFF) | — |
+| `\_SB.PC00.SAT0.PRT3` | 29699 | `_ADR`=Name(0x0003FFFF) | — |
+| `\_SB.PC00.SAT0.PRT4` | 29715 | `_ADR`=Name(0x0004FFFF) | — |
+| `\_SB.PC00.SAT0.PRT5` | 29731 | `_ADR`=Name(0x0005FFFF) | — |
+| `\_SB.PC00.SAT0.PRT6` | 29747 | `_ADR`=Name(0x0006FFFF) | — |
+| `\_SB.PC00.SAT0.PRT7` | 29763 | `_ADR`=Name(0x0007FFFF) | — |
+| `\_SB.PC00.THC0` | 29799 | `_ADR`=Name(0x00100006) | — |
+| `\_SB.PC00.THC1` | 30016 | `_ADR`=Name(0x00100007) | — |
+| `\_SB.PC00.ISHD` | 30290 | `_ADR`=Name(0x00120000) | — |
+| `\_SB.PC00.HECI` | 30298 | `_ADR`=Name(0x00160000) | `_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.HEC3` | 30326 | `_ADR`=Name(0x00160004) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.PTHT` | 30346 | `_ADR`=Name(0x001F0007) | `_STA` Method(0, Serialized) |
+| `\_SB.PTHH` | 30392 | `_HID`=Name("INTC1001") | `_STA` Method(0, Serialized)<br>`_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { Memory32Fixed (ReadWrite, 0xFE100000, // Address Base) |
+| `\_SB.SLPB` | 31422 | `_HID`=Name(EisaId ("PNP0C0E") /* Sleep Button Device */) | `_STA` Name(Zero) |
+| `\_SB.PC00.I2C1.PA06` | 31431 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C1&PA06") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA01` | 31683 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA01") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA02` | 32256 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA02") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA03` | 32885 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA03") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA04` | 33426 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA04") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA05` | 34003 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA05") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C5.PA06` | 34416 | `_HID`=Name("MCHP1930")<br>`_UID`=Name("I2C5&PA06") | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.COEX` | 34684 | `_HID`=Name(EisaId ("INT3519")) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PR00` | 34741 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(Zero) | — |
+| `\_SB.PR01` | 34747 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(One) | — |
+| `\_SB.PR02` | 34753 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x02) | — |
+| `\_SB.PR03` | 34759 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x03) | — |
+| `\_SB.PR04` | 34765 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x04) | — |
+| `\_SB.PR05` | 34771 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x05) | — |
+| `\_SB.PR06` | 34777 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x06) | — |
+| `\_SB.PR07` | 34783 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x07) | — |
+| `\_SB.PR08` | 34789 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x08) | — |
+| `\_SB.PR09` | 34795 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x09) | — |
+| `\_SB.PR10` | 34801 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0A) | — |
+| `\_SB.PR11` | 34807 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0B) | — |
+| `\_SB.PR12` | 34813 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0C) | — |
+| `\_SB.PR13` | 34819 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0D) | — |
+| `\_SB.PR14` | 34825 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0E) | — |
+| `\_SB.PR15` | 34831 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x0F) | — |
+| `\_SB.PR16` | 34837 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x10) | — |
+| `\_SB.PR17` | 34843 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x11) | — |
+| `\_SB.PR18` | 34849 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x12) | — |
+| `\_SB.PR19` | 34855 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x13) | — |
+| `\_SB.PR20` | 34861 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x14) | — |
+| `\_SB.PR21` | 34867 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x15) | — |
+| `\_SB.PR22` | 34873 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x16) | — |
+| `\_SB.PR23` | 34879 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x17) | — |
+| `\_SB.PR24` | 34885 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x18) | — |
+| `\_SB.PR25` | 34891 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x19) | — |
+| `\_SB.PR26` | 34897 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1A) | — |
+| `\_SB.PR27` | 34903 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1B) | — |
+| `\_SB.PR28` | 34909 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1C) | — |
+| `\_SB.PR29` | 34915 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1D) | — |
+| `\_SB.PR30` | 34921 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1E) | — |
+| `\_SB.PR31` | 34927 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x1F) | — |
+| `\_SB.PR32` | 34933 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x20) | — |
+| `\_SB.PR33` | 34939 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x21) | — |
+| `\_SB.PR34` | 34945 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x22) | — |
+| `\_SB.PR35` | 34951 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x23) | — |
+| `\_SB.PR36` | 34957 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x24) | — |
+| `\_SB.PR37` | 34963 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x25) | — |
+| `\_SB.PR38` | 34969 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x26) | — |
+| `\_SB.PR39` | 34975 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x27) | — |
+| `\_SB.PR40` | 34981 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x28) | — |
+| `\_SB.PR41` | 34987 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x29) | — |
+| `\_SB.PR42` | 34993 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2A) | — |
+| `\_SB.PR43` | 34999 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2B) | — |
+| `\_SB.PR44` | 35005 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2C) | — |
+| `\_SB.PR45` | 35011 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2D) | — |
+| `\_SB.PR46` | 35017 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2E) | — |
+| `\_SB.PR47` | 35023 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x2F) | — |
+| `\_SB.PR48` | 35029 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x30) | — |
+| `\_SB.PR49` | 35035 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x31) | — |
+| `\_SB.PR50` | 35041 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x32) | — |
+| `\_SB.PR51` | 35047 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x33) | — |
+| `\_SB.PR52` | 35053 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x34) | — |
+| `\_SB.PR53` | 35059 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x35) | — |
+| `\_SB.PR54` | 35065 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x36) | — |
+| `\_SB.PR55` | 35071 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x37) | — |
+| `\_SB.PR56` | 35077 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x38) | — |
+| `\_SB.PR57` | 35083 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x39) | — |
+| `\_SB.PR58` | 35089 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3A) | — |
+| `\_SB.PR59` | 35095 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3B) | — |
+| `\_SB.PR60` | 35101 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3C) | — |
+| `\_SB.PR61` | 35107 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3D) | — |
+| `\_SB.PR62` | 35113 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3E) | — |
+| `\_SB.PR63` | 35119 | `_HID`=Name("ACPI0007" /* Processor Device */)<br>`_UID`=Name(0x3F) | — |
+| `\_SB.PAGD` | 35128 | `_HID`=Name("ACPI000C" /* Processor Aggregator Device */) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.PDRC` | 35153 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name(One) | `_CRS` Method(0, Serialized) |
+| `\_SB.WFDE` | 85952 | `_HID`=Name("PNP0C14" /* Windows Management Instrumentation Device */)<br>`_UID`=Name("DSarDev") | — |
+| `\_SB.WFTE` | 86153 | `_HID`=Name("PNP0C14" /* Windows Management Instrumentation Device */)<br>`_UID`=Name("TestDev") | — |
+| `\_SB.PEPD` | 89114 | `_HID`=Name("INT33A1" /* Intel Power Engine */)<br>`_CID`=Name(EisaId ("PNP0D80") /* Windows-compatible System Power Management Controller */)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_DSD` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\PSM` | 91893 | `_HID`=Name(EisaId ("INT3420") /* Intel Bluetooth RF Kill */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.UA00.BTH0` | 94065 | `_HID`=Method(0, NotSerialized) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.DSC0` | 95318 | `_HID`=Name("INT3472")<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.DSC1` | 95501 | `_HID`=Name("INT3472")<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.DSC2` | 95679 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x02) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.DSC3` | 95857 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x03) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.DSC4` | 96035 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x04) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.DSC5` | 96213 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x05) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP0` | 96391 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0A) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP1` | 96551 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0B) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP2` | 96711 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0C) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP3` | 96871 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0D) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP4` | 97031 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0E) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.CLP5` | 97191 | `_HID`=Name("INT3472")<br>`_UID`=Name(0x0F) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK0` | 97351 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK1` | 97828 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK2` | 98379 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x02) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK3` | 98856 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x03) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK4` | 99333 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x04) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.LNK5` | 99810 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x05) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM0` | 100287 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM1` | 100447 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM2` | 100663 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x02) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM3` | 100823 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x03) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM4` | 100983 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x04) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.FLM5` | 101143 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(0x05) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C2.CAM0` | 101306 | `_HID`=Name("INT3471")<br>`_UID`=Name("0") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C4.CAM1` | 101468 | `_HID`=Name("INT3474")<br>`_UID`=Name("0") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C2.PMIC` | 101585 | `_HID`=Name("INT3472")<br>`_UID`=Name("0") | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C0.PD01` | 102059 | `_HID`=Name("INT3515")<br>`_UID`=Method(0, NotSerialized) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.I2C1.TPD0` | 102154 | `_HID`=Name("XXXX0000")<br>`_CID`=Name("PNP0C50" /* HID Protocol Device (I2C bus) */) | `_INI` Method(0, Serialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.I2C1.PD01` | 102421 | `_HID`=Name("INT3515")<br>`_UID`=Method(0, NotSerialized) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.I2C2.PD01` | 102516 | `_HID`=Name("INT3515")<br>`_UID`=Method(0, NotSerialized) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.I2C3.PD01` | 102611 | `_HID`=Name("INT3515")<br>`_UID`=Method(0, NotSerialized) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.SPI1.FPNT` | 102781 | `_HID`=Method(0, NotSerialized) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.SPI2.FPNT` | 102973 | `_HID`=Method(0, NotSerialized) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.AUDC` | 103528 | `_HID`=Name("ACPI0018") | `_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD0` | 105368 | `_ADR`=Name(0x000030025D071101) | `_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD0.AF01` | 105649 | `_ADR`=Name(One) | `_DSD` Name(Package (0x06) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD0.AF03` | 108789 | `_ADR`=Name(0x03) | `_DSD` Name(Package (0x06) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD1` | 109201 | `_ADR`=Name(0x000331025D131601) | `_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD1.AF04` | 109478 | `_ADR`=Name(0x04) | `_DSD` Name(Package (0x06) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD2` | 111599 | `_ADR`=Name(0x000230025D131601) | `_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD2.AF04` | 111876 | `_ADR`=Name(0x04) | `_DSD` Name(Package (0x06) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD3` | 113997 | `_ADR`=Name(0x000130025D071401) | `_DSD` Name(Package (0x04) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.HDAS.IDA.SNDW.SWD3.AF02` | 114430 | `_ADR`=Name(0x02) | `_DSD` Name(Package (0x06) // _DSD: Device-Specific Data { ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301") /* Device Prope) |
+| `\_SB.PC00.I2C0.HDAC` | 116907 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C1.HDAC` | 117679 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C2.HDAC` | 118451 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C3.HDAC` | 119223 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C4.HDAC` | 119995 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.PC00.I2C5.HDAC` | 120767 | `_HID`=Name("INT00000")<br>`_UID`=Name(One) | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized)<br>`_DSM` Method(4, NotSerialized) |
+| `\_SB.HIDD` | 121643 | `_HID`=Method(0, NotSerialized) | `_STA` Method(0, Serialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.THC0.TLC1` | 122108 | `_ADR`=Name(One) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.THC0.TLC2` | 122122 | `_ADR`=Name(0x02) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.THC0.TLC3` | 122136 | `_ADR`=Name(0x03) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.THC1.TLC1` | 122153 | `_ADR`=Name(One) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.THC1.TLC2` | 122167 | `_ADR`=Name(0x02) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.THC1.TLC3` | 122181 | `_ADR`=Name(0x03) | `_STA` Method(0, NotSerialized) |
+| `\_SB.WCCD` | 122199 | `_HID`=Name("INTC1092") | `_INI` Method(0, NotSerialized)<br>`_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.SPI1.SPFD` | 122417 | `_HID`=Method(0, NotSerialized) | `_CRS` Method(0, Serialized) |
+| `\_SB.PC00.SPI1.SPFD.CVFD` | 122713 | `_HID`=Method(0, NotSerialized) | — |
+| `\_SB.PC00.XHCI.RHUB.HS06.VGPO` | 122743 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VGPO") | — |
+| `\_SB.PC00.XHCI.RHUB.HS06.VIC0` | 122762 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC0") | — |
+| `\_SB.PC00.XHCI.RHUB.HS06.VIC1` | 122781 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC1") | — |
+| `\_SB.PC00.XHCI.RHUB.HS06.VSPI` | 122800 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VSPI") | — |
+| `\_SB.PC00.XHCI.RHUB.HS07.VGPO` | 122827 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VGPO") | — |
+| `\_SB.PC00.XHCI.RHUB.HS07.VIC0` | 122846 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC0") | — |
+| `\_SB.PC00.XHCI.RHUB.HS07.VIC1` | 122865 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC1") | — |
+| `\_SB.PC00.XHCI.RHUB.HS07.VSPI` | 122884 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VSPI") | — |
+| `\_SB.PC00.XHCI.RHUB.HS08.VGPO` | 122911 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VGPO") | — |
+| `\_SB.PC00.XHCI.RHUB.HS08.VIC0` | 122930 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC0") | — |
+| `\_SB.PC00.XHCI.RHUB.HS08.VIC1` | 122949 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC1") | — |
+| `\_SB.PC00.XHCI.RHUB.HS08.VSPI` | 122968 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VSPI") | — |
+| `\_SB.PC00.XHCI.RHUB.HS03.VGPO` | 122995 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VGPO") | — |
+| `\_SB.PC00.XHCI.RHUB.HS03.VIC0` | 123014 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC0") | — |
+| `\_SB.PC00.XHCI.RHUB.HS03.VIC1` | 123033 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VIC1") | — |
+| `\_SB.PC00.XHCI.RHUB.HS03.VSPI` | 123052 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name("VSPI") | — |
+| `\_SB.LP5X` | 123079 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.VMD0` | 123134 | `_ADR`=Name(0x000E0000) | `_DSM` Method(4, Serialized) |
+| `\_SB.PC00.VMD0.NVDR` | 123211 | `_ADR`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.VMD0.NVDR.NVD1` | 123286 | `_ADR`=Name(0x02) | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PC00.VMD0.RP01` | 123323 | `_ADR`=Name(0x80E0FFFF) | — |
+| `\_SB.PC00.VMD0.RP02` | 123472 | `_ADR`=Name(0x80E1FFFF) | — |
+| `\_SB.PC00.VMD0.RP03` | 123621 | `_ADR`=Name(0x80E2FFFF) | — |
+| `\_SB.PC00.VMD0.RP04` | 123770 | `_ADR`=Name(0x80E3FFFF) | — |
+| `\_SB.PC00.VMD0.RP05` | 123919 | `_ADR`=Name(0x80E4FFFF) | — |
+| `\_SB.PC00.VMD0.RP06` | 124068 | `_ADR`=Name(0x80E5FFFF) | — |
+| `\_SB.PC00.VMD0.RP07` | 124217 | `_ADR`=Name(0x80E6FFFF) | — |
+| `\_SB.PC00.VMD0.RP08` | 124366 | `_ADR`=Name(0x80E7FFFF) | — |
+| `\_SB.PC00.VMD0.RP09` | 124515 | `_ADR`=Name(0x80E8FFFF) | — |
+| `\_SB.PC00.VMD0.RP10` | 124664 | `_ADR`=Name(0x80E9FFFF) | — |
+| `\_SB.PC00.VMD0.RP11` | 124813 | `_ADR`=Name(0x80EAFFFF) | — |
+| `\_SB.PC00.VMD0.RP12` | 124962 | `_ADR`=Name(0x80EBFFFF) | — |
+| `\_SB.PC00.VMD0.RP13` | 125111 | `_ADR`=Name(0x80ECFFFF) | — |
+| `\_SB.PC00.VMD0.RP14` | 125260 | `_ADR`=Name(0x80EDFFFF) | — |
+| `\_SB.PC00.VMD0.RP15` | 125409 | `_ADR`=Name(0x80EEFFFF) | — |
+| `\_SB.PC00.VMD0.RP16` | 125558 | `_ADR`=Name(0x80EFFFFF) | — |
+| `\_SB.PC00.VMD0.RP17` | 125707 | `_ADR`=Name(0x80D8FFFF) | — |
+| `\_SB.PC00.VMD0.RP18` | 125856 | `_ADR`=Name(0x80D9FFFF) | — |
+| `\_SB.PC00.VMD0.RP19` | 126005 | `_ADR`=Name(0x80DAFFFF) | — |
+| `\_SB.PC00.VMD0.RP20` | 126154 | `_ADR`=Name(0x80DBFFFF) | — |
+| `\_SB.PC00.VMD0.RP21` | 126303 | `_ADR`=Name(0x80DCFFFF) | — |
+| `\_SB.PC00.VMD0.RP22` | 126452 | `_ADR`=Name(0x80DDFFFF) | — |
+| `\_SB.PC00.VMD0.RP23` | 126601 | `_ADR`=Name(0x80DEFFFF) | — |
+| `\_SB.PC00.VMD0.RP24` | 126750 | `_ADR`=Name(0x80DFFFFF) | — |
+| `\_SB.PC00.VMD0.RP25` | 126901 | `_ADR`=Name(0x80D0FFFF) | — |
+| `\_SB.PC00.VMD0.RP26` | 127050 | `_ADR`=Name(0x80D1FFFF) | — |
+| `\_SB.PC00.VMD0.RP27` | 127199 | `_ADR`=Name(0x80D2FFFF) | — |
+| `\_SB.PC00.VMD0.RP28` | 127348 | `_ADR`=Name(0x80D3FFFF) | — |
+| `\_SB.PC00.VMD0.PEG0` | 127498 | `_ADR`=Name(0x8030FFFF) | — |
+| `\_SB.PC00.VMD0.PEG1` | 127647 | `_ADR`=Name(0x8008FFFF) | — |
+| `\_SB.PC00.VMD0.PEG2` | 127796 | — | — |
+| `\_SB.PC00.VMD0.PEG3` | 127961 | `_ADR`=Name(0x800AFFFF) | — |
+| `\_SB.PC00.VMD0.PRT0` | 128110 | `_ADR`=Name(0x00B8FFF0) | — |
+| `\_SB.PC00.VMD0.PRT1` | 128145 | `_ADR`=Name(0x00B8FFF1) | — |
+| `\_SB.PC00.VMD0.PRT2` | 128180 | `_ADR`=Name(0x00B8FFF2) | — |
+| `\_SB.PC00.VMD0.PRT3` | 128215 | `_ADR`=Name(0x00B8FFF3) | — |
+| `\_SB.PC00.VMD0.PRT4` | 128250 | `_ADR`=Name(0x00B8FFF4) | — |
+| `\_SB.PC00.VMD0.PRT5` | 128285 | `_ADR`=Name(0x00B8FFF5) | — |
+| `\_SB.PC00.VMD0.PRT6` | 128320 | `_ADR`=Name(0x00B8FFF6) | — |
+| `\_SB.PC00.VMD0.PRT7` | 128355 | `_ADR`=Name(0x00B8FFF7) | — |
+| `\_SB.PC00.VMD0.VOL0` | 129918 | `_ADR`=Name(0x0080FFFF) | — |
+| `\_SB.PC00.VMD0.VOL1` | 129978 | `_ADR`=Name(0x0081FFFF) | — |
+| `\_SB.PC00.VMD0.VOL2` | 130038 | `_ADR`=Name(0x0082FFFF) | — |
+| `\_SB.PC00.VMD0.VOL3` | 130098 | `_ADR`=Name(0x0083FFFF) | — |
+| `\_SB.MFFD` | 132326 | `_HID`=Name("INTC1073") | `_STA` Method(0, NotSerialized)<br>`_DSM` Method(4, Serialized) |
+| `\_SB.PWRB` | 132709 | `_HID`=Name(EisaId ("PNP0C0C") /* Power Button Device */) | `_STA` Method(0, NotSerialized) |
+| `\_SB.PC00.LPCB.EC0` | 132762 | `_HID`=Name(EisaId ("PNP0C09") /* Embedded Controller Device */) | — |
+| `\_SB.PC00.LPCB.HPET` | 132770 | `_HID`=Name(EisaId ("PNP0103") /* HPET System Timer */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.LPCB.IPIC` | 132803 | `_HID`=Name(EisaId ("PNP0000") /* 8259-compatible Programmable Interrupt Controller */) | `_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x0020, // Range Minimum 0x0020, // Ran) |
+| `\_SB.PC00.LPCB.MATH` | 132915 | `_HID`=Name(EisaId ("PNP0C04") /* x87-compatible Floating Point Processing Unit */) | `_STA` Method(0, NotSerialized)<br>`_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x00F0, // Range Minimum 0x00F0, // Ran) |
+| `\_SB.PC00.LPCB.LDRC` | 132942 | `_HID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */)<br>`_UID`=Name(0x02) | `_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x002E, // Range Minimum 0x002E, // Ran) |
+| `\_SB.PC00.LPCB.RTC` | 133023 | `_HID`=Name(EisaId ("PNP0B00") /* AT Real-Time Clock */) | `_STA` Method(0, NotSerialized)<br>`_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x0070, // Range Minimum 0x0070, // Ran) |
+| `\_SB.PC00.LPCB.TIMR` | 133050 | `_HID`=Name(EisaId ("PNP0100") /* PC-class System Timer */) | `_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x0040, // Range Minimum 0x0040, // Ran) |
+| `\_SB.PC00.LPCB.CWDT` | 133072 | `_HID`=Method(0, NotSerialized)<br>`_CID`=Name(EisaId ("PNP0C02") /* PNP Motherboard Resources */) | `_STA` Method(0, Serialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.PS2M` | 133122 | `_HID`=Name(EisaId ("PNP0F03") /* Microsoft PS/2-style Mouse */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, NotSerialized) |
+| `\_SB.PC00.PS2K` | 133188 | `_HID`=Name("MSFT0001")<br>`_CID`=Name(EisaId ("PNP0303") /* IBM Enhanced Keyboard (101/102-key, PS/2 Mouse) */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized)<br>`_CRS` Name(ResourceTemplate () // _CRS: Current Resource Settings { IO (Decode16, 0x0060, // Range Minimum 0x0060, // Ran) |
+| `\_SB.TPM` | 133250 | `_HID`=Method(0, NotSerialized)<br>`_UID`=Name(One) | `_STA` Method(0, NotSerialized)<br>`_CRS` Method(0, Serialized) |
+| `\_SB.PC00.BAT0` | 136029 | `_HID`=Name(EisaId ("PNP0C0A") /* Control Method Battery */)<br>`_UID`=Name(Zero) | `_STA` Method(0, NotSerialized) |
+| `\_SB.LID` | 136420 | `_HID`=Name(EisaId ("PNP0C0D") /* Lid Device */) | — |
+| `\_SB.PC00.AC0` | 136593 | `_HID`=Name("ACPI0003" /* Power Source Device */) | `_STA` Method(0, NotSerialized) |
+| `\WMI0` | 136616 | `_HID`=Name("PNP0C14" /* Windows Management Instrumentation Device */)<br>`_UID`=Name(Zero) | — |
+| `\_SB.ATKD` | 141381 | `_HID`=Name("PNP0C14" /* Windows Management Instrumentation Device */)<br>`_UID`=Name("ATK") | — |
+| `\UAT2` | 142448 | `_HID`=Name(EisaId ("PNP0C14") /* Windows Management Instrumentation Device */)<br>`_UID`=Name("AHWM") | — |
+| `\_SB.ASUP` | 145606 | `_HID`=Name("ASUS2018") | `_STA` Method(0, NotSerialized) |
+
+### Dynamic/conditional identifier example: TPD0
+
+At `\\_SB.PC00.I2C1.TPD0`, the static `Name (_HID, "XXXX0000")` is a placeholder. The `_INI` method assigns one of multiple ASUS HID strings according to `TPDT` and `TCTP`; the `TCTP == 0x08` branch assigns `ASUP1301`. The current runtime configuration has previously been observed with `ASUP1301` and `_STA = 0x0F`. Therefore the static `Name(_HID)` value must not be mistaken for the effective device ID. See [I²C and touchpad](../../ACPI_MAP/docs/04-i2c-and-touchpad.md).
+
+### Path-resolution limits
+
+This is a source-derived namespace path index, not an ACPICA runtime namespace dump. Conditional branch predicates, duplicate definitions across separately loaded SSDTs, `External()` references, `Load()` fragments, and runtime object creation still require reconciliation. A unique path in this DSDT does not imply the object is enabled or enumerated.
 
 ## 6. Established identifier examples
 
@@ -435,12 +546,16 @@ These are examples with existing subsystem evidence; they are not a complete HID
 | `\\_SB.PC00.XHCI` | xHCI USB controller | PCI/ACPI mapping documented |
 | `\\_SB.PC00.I2C0` / `I2C1` | Intel LPSS I²C controllers | PCI/ACPI mapping documented |
 | `\\_SB.PC00.VMD0` | Intel VMD branch | PCI/ACPI topology documented |
+| `\\WMI0` | `PNP0C14`, UID 0; WMI0 descriptor buffer | WMI0 AML interface documented |
+| `\\UAT2` | `PNP0C14`, UID `AHWM` | Separate WMI device and methods documented in DSDT |
+| `\\_SB.ATKD` | `PNP0C14`, UID `ATK` | ASUS ATKD event transport documented |
+| `\\_SB.ASUP` | `ASUS2018` | ASUS ACPI device declaration; Windows package match context documented separately |
 
 ## 7. First-pass findings and gaps
 
 ### Confirmed from source text
 
-- The firmware DSDT source contains 401 `Device()` declaration occurrences and 303 distinct textual arguments (301 simple NameSegs and two absolute-style paths).
+- The firmware DSDT source contains 400 `Device()` declaration occurrences and 302 distinct textual arguments (300 simple NameSegs and two absolute-style paths).
 - The DSDT contains 3,223 `Method()` declarations and 432 `OperationRegion()` declarations.
 - The active table inventory comprises 13 SSDTs, with a local disassembly-source naming scheme that differs from runtime SSDT numbering.
 - The xh_adlLP binary source is present as `ssdt13.dat`, but its `.dsl` source is empty in the repository.

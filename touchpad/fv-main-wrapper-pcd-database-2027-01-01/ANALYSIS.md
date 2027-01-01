@@ -220,11 +220,25 @@ Function at disassembly address `0x286` consumes DynamicEx token `A1AFF049-...:0
 - **Confirmed:** the consumer requires a runtime size greater than `0x10`. The unmodified Raw database default is MaxSize/CurrentSize `1`, so the ordinary default alone does not satisfy this gate.
 - **Observed:** the buffer contains a relative-offset structure, a GUID/length pair used to create a GUID HOB, 16-byte matching entries, and 4-byte offset/value records. Exact field names and the semantic meaning of the two 32-bit matching keys remain **Unknown**.
 - **Observed:** the write base is loaded from `[tokenBuffer+4]`; its exact semantic identity (database base vs. another mapped region) still requires proof from runtime layout or further dataflow.
-- **Observed:** after processing, the routine stores numeric `0x286` into token `0x30004` (`A1AFF049-...`, DATA/UINT16). The meaning of this marker/value is **Unknown**; it is not evidence that token `0x30004` is a callback pointer.
+- **Confirmed:** after processing, the routine calls the PCD callback-cancellation wrapper `0x995` with token-space GUID `A1AFF049-...`, token `0x30004`, and callback address `0x286`. It removes that callback registration; it does **not** write numeric `0x286` into the PCD value of token `0x30004`.
+- **Confirmed:** the initialization path at `0x58F–0x5A3` registers the same callback using wrapper `0x972` (registration flag `1`). Wrapper `0x995` uses flag `0` and cancels it. Both delegate to helper `0xE2D`, which resolves the token and updates the per-token callback-function slots.
+- **Inferred:** token `0x30004` is the SKU-selection trigger; the callback receives a WORD selector and uses it to choose delta records. The Raw database descriptor for `0x30004` is DATA/UINT16, consistent with this role but not by itself a symbolic name.
 - **Unknown:** which PEIM or runtime path supplies the enlarged `0x30005` buffer and updates its current size from the Raw default `1` to a value greater than `0x10`.
 - **Not established:** the FV_MAIN_WRAPPER and FSP-M copies of token `0x30005` carry byte-identical data or share the same buffer structure.
 
 ### Next investigation
 
-Trace every producer of `A1AFF049-...:0x30005`, including indirect PI PCD `SetPtr` wrappers, HOB-based database patching, and FSP-M-to-wrapper handoff. The producer must account for both the pointer payload and the SizeTable CurrentSize change needed to pass the `>0x10` gate. Keep token `0x30006` separate: it remains the known UINT64 VPD-base token.
+Trace (1) writers of trigger token `A1AFF049-...:0x30004` and (2) the producer of the pointer/size payload for `A1AFF049-...:0x30005`. The callback is registered and self-cancelled by PcdPeim; its `>0x10` gate still requires a runtime `0x30005` buffer/size update. Keep token `0x30006` separate: it remains the known UINT64 VPD-base token.
 
+
+### Callback ABI cross-check across PcdPeim copies
+
+The same callback registration/cancellation pattern is present in the other archived PcdPeim copies:
+
+- FV_BB1 and FV_BB1_BACKUP use identical TE body SHA-256 `45edc8bf8d8c491c2a84d361fe14177d5f7912abf618575249912e9130f4de5b`. Registration at `0xFFFCAD3F–0xFFFCAD53` uses callback `0xFFFCaa36`, token `0x30004`, and GUID pointer `0xFFFCBEF0`; cancellation at `0xFFFCAB6F–0xFFFCAB83` uses the same callback/token/GUID.
+- FV_FSP_M uses TE body SHA-256 `2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662`; registration at `0xFFB36BE7–0xFFB36BF6` uses callback `0xFFB368DE`, token `0x30004`, and GUID pointer `0xFFB37D98`; cancellation at `0xFFB36A17–0xFFB36A26` uses the same callback/token/GUID.
+- FV_FSP_M_BACKUP uses TE body SHA-256 `15da6b54455e674fd0e62a61782d7b34255fd8e907fe3efebb80c948f13d725d` and the same logic at its relocated addresses.
+- The GUID pointers in FV_BB1 and FV_FSP_M copies decode to `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+- In the FSP-M PCD_PPI table, entries 28 and 29 are `0xFFB36FCA` and `0xFFB36FED`, matching `CallbackOnSet` (`+0x6C`) and `CancelCallback` (`+0x70`). In the FV_BB1 table, the corresponding entries are `0xFFFCB122` and `0xFFFCB145`.
+
+These are static callback registrations in PcdPeim images; they do not prove that the callback fires at runtime.

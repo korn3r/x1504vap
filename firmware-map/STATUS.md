@@ -69,7 +69,7 @@ The focused four-device audit has been expanded and corrected in [windows-acpi-p
 
 **Evidence boundary:** Windows PnP is the normative behavioral reference. Linux's active table is a useful separate table-state observation, not a normative specification. The raw firmware-FV DSDT static defaults must not be presented as the final Windows namespace state.
 
-### 2.5 Representative ACPI objects already mapped
+### 2.6 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |
 |---|---|---|

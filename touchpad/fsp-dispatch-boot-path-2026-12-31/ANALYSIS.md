@@ -4124,3 +4124,17 @@ Evidence boundary:
 - **Confirmed (calculation):** masking gives `0x5180`, which maps to firmware class 5.
 - **Inferred (conditional):** firmware classifier returns class 5 if its ECAM base/BDF read sees the same device and no earlier execution condition prevents the call.
 - **Unknown:** whether the classifier ran during this boot, whether the firmware PCD ECAM base resolves to the same aperture, and the actual value of PCR B8:04 bit 8 during firmware execution.
+
+## Follow-up: FspmWrapperPeim PPI identity narrows the FSP-M caller search (2027-01-01)
+
+Reinspection of both FV_BB FspmWrapperPeim TE images confirms the same structure in primary and backup copies:
+- primary SHA `fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e`;
+- backup SHA `49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94`.
+
+The wrapper reads `PcdFspmBaseAddress` (token 0x1000), copies FSP_INFO_HEADER fields at +0x20/+0x24 into a 0x18-byte local interface, and publishes GUID `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`. The PPI GUID audit identifies this as `EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI_GUID`.
+
+This is an FV measurement-exclusion metadata publication, not a call to FSP-M `FspMemoryInit`, not a PEI Core transfer, and not a source of `FSPM_UPD`. Neither primary nor backup wrapper disassembly contains a direct FSP-M API entry call or an identifiable read of `PcdFspmUpdDataAddress` / `PcdFspmUpdDataAddress64`.
+
+**Confirmed:** wrapper PPI identity and the two-image matching control flow.
+
+**Unknown:** PPI consumer, actual FSP-M API caller, runtime UPD pointer and NvsBufferPtr. The caller search must continue in PEI Core FV loading/dispatch and platform PEIM consumers of the measurement-exclusion PPI. See [FSP-M backup-base / wrapper audit](../fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md#10-fspmwrapperpeim-is-an-fv-measurement-ppi-publisher-not-the-fsp-m-entry-caller-2027-01-01).

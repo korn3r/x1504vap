@@ -161,9 +161,10 @@ The copy in 0xFF8085EC uses source=`record+0x1C`, destination=`context+0x14784`,
 | +0x18 | +0x34 | 0xFF7F94C6 | memory read8 |
 | +0x1C | +0x38 | 0xFF7F94D8 | memory read16 |
 | +0x20 | +0x3C | 0xFF7F94F0 | memory read32 |
-| +0x24 | +0x40 | 0xFF7F94CD | memory write8 |
-| +0x28 | +0x44 | 0xFF7F94E3 | memory write16 |
-| +0x2C | +0x48 | 0xFF7F94F7 | memory write32 |
+| +0x24 | +0x40 | 0xFF7EB18C | memory read64 (EDX:EAX) |
+| +0x28 | +0x44 | 0xFF7F94CD | memory write8 |
+| +0x2C | +0x48 | 0xFF7F94E3 | memory write16 |
+| +0x30 | +0x4C | 0xFF7F94F7 | memory write32 |
 | +0x48 | +0x64 | 0xFF7F470D | PCI configuration address builder |
 | +0x58 | +0x74 | 0xFF7F79F5 | overlap-safe memmove wrapper |
 
@@ -184,3 +185,28 @@ Function 0xFF835D71 uses the interface as follows:
 3. Reads a DWORD from context+0xF81E (`0x0CFC`) via `[interface+0x08]` (IN32).
 
 This is a confirmed PCI Configuration Mechanism #1 read transaction. The port pair originates from the 26CF record initializer documented separately.
+
+
+## 8. Correction: copied memory-access slots +0x24..+0x30 (2027-01-01)
+
+A re-check against the actual initializer assignments and function bodies found an off-by-one-DWORD error in the earlier Section 6 mapping. The record's source offsets must be translated to the copied context offsets by subtracting 0x1C; the operation must then be read from the function actually assigned at that source offset.
+
+Confirmed initializer assignments:
+- record+0x40 = 0xFF7EB18C
+- record+0x44 = 0xFF7F94CD
+- record+0x48 = 0xFF7F94E3
+- record+0x4C = 0xFF7F94F7
+
+Confirmed function bodies:
+- 0xFF7EB18C reads a QWORD from its pointer argument and returns the two halves in EDX:EAX.
+- 0xFF7F94CD stores the low byte of its second argument to the pointer.
+- 0xFF7F94E3 stores the low WORD of its second argument to the pointer.
+- 0xFF7F94F7 stores the DWORD second argument to the pointer.
+
+Correct copied-interface mapping:
+- context+0x24 = record+0x40 = read64;
+- context+0x28 = record+0x44 = write8;
+- context+0x2C = record+0x48 = write16;
+- context+0x30 = record+0x4C = write32.
+
+This supersedes the earlier table in Section 6 and any statements mapping context+0x24 to write8 or context+0x28 to write16.

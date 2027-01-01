@@ -36,7 +36,7 @@ The plan is evidence-led. It is not complete when names or GUIDs have merely bee
 **Deliverables:**
 - [x] inventories/acpi-devices.md — first-pass DSDT full-path index and direct-property summary, plus SSDT declaration counts; SSDT path/branch resolution and dynamic property analysis remain pending.
 - [x] inventories/acpi-methods-and-regions.md — first-pass method/region/Field counts and known interface families; full FieldUnit and caller mapping still pending.
-- [ ] Machine-readable source export (JSON/CSV) when extraction is reproducible.
+- [x] Machine-readable DSDT device export: data/acpi-devices-dsdt.jsonl (SSDT and method/Field exports remain pending).
 
 **Completion criteria:** all objects in the inspected ACPI table set are accounted for or explicitly excluded; conditional/runtime state is not silently collapsed into one "present" flag. The inventory also records conditional and non-enumerated firmware-described devices/interfaces, not only devices observed on this unit. Current progress is declaration-level only: full namespace paths, direct identifiers/resources, conditional branches, FieldUnits, Windows enumeration, and the missing xh_adlLP ASL remain open.
 

@@ -109,3 +109,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — now includes the confirmed PegaBsDxe 9-page EfiACPIMemoryNVS allocator and PMIM field writer; RAMB/D0–D3 initializer remains open.
 
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — documents PegaBsDxe's EfiACPIMemoryNVS allocator/PMIM writer and PegaSmiDxe's MM-side PMIM consumer (including a 0xC7 path); RAMB/D0–D3 initializer remains unresolved.
+
+- [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — includes runtime ACPICA confirmation RAMB=0x73EFE018 and PMIM=0x73EF5000, the 9-page NVS allocator/PMIM writer, and PegaSmiDxe consumer; RAMB initializer remains unresolved.

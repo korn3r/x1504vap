@@ -167,3 +167,20 @@ A second pass over all \`+0x30\` candidates in objects containing an \`EFI_PEI_P
 3. **PlatformInitPostMem**: wrapper \`0xB242\`; namespace pointer \`0x13000\` = \`72D1FFF7-A42A-4219-B995-5A67536EA42A\`; caller-provided token values observed: \`0x50000017\`, \`0x50000019\`, \`0x5000001B\`.
 
 No candidate in this strict four-push subset passes the target namespace/token test for \`A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005\`. This is a strong negative for the conventional four-push call pattern in the current EFI PCD PPI cross-reference set, but not proof that no setter exists: stack stores instead of PUSH, wrapper indirection, callbacks, direct PCD database mutation, or a GUID/token assembled from runtime data still need separate coverage.
+
+## Newly confirmed consumer path: FV_MAIN_WRAPPER SKU-delta processing (2027-01-01)
+
+The direct-writer search has now found a distinct and important role for the target token: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` is read by `FV_MAIN_WRAPPER/PcdPeim` as a pointer-valued SKU-delta input buffer. Function `0x286` checks `GetSizeEx > 0x10`, obtains the pointer with the PCD database service path, creates a GUID HOB from a GUID/length pair inside the buffer, matches 16-byte entries against the current SKU ID and two 32-bit keys, then applies 4-byte records as 24-bit offsets plus 8-bit values using a direct byte store.
+
+Verified FV_MAIN_WRAPPER database mapping:
+- Raw database SHA-256: `9e016dc7ecaa9fad24089cd4fcfe28b09a56075e133601d9469214a5e79e5d6a`.
+- ExMap Raw+`0x618`: token `0x30005`, GUID-table index `4`, LocalTokenNumber `479`.
+- GUID table Raw+`0xEE4`: `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+- LocalToken descriptor Raw+`0xE48`: `0x10000F90` (STRING / POINTER, value offset `0xF90`).
+- SizeTable Raw+`0x3530`: MaxSize `1`, CurrentSize `1`.
+- The consumer gate requires size `>0x10`; the Raw default alone cannot pass it.
+- This database differs from the separate 416-byte FSP-M database, where the same GUID/token maps to LocalToken `5` / descriptor `0x10000174`. Do not assume identical payload layout.
+
+Full instruction-level analysis and the remaining unknowns are documented in `touchpad/fv-main-wrapper-pcd-database-2027-01-01/ANALYSIS.md`, section `DynamicEx 0x30005 — SKU-delta consumer in FV_MAIN_WRAPPER PcdPeim`.
+
+**Updated conclusion:** the target token is not merely an unresolved candidate setter destination; it is a confirmed consumer-side SKU-delta buffer. Its producer remains unknown. The next priority is to trace the producer and the runtime update that raises CurrentSize above the Raw default of `1`. Keep token `0x30006` separate as the known UINT64 VPD-base token.

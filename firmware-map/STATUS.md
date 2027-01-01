@@ -1,0 +1,129 @@
+# Firmware Map — Current Findings and Coverage
+
+**Target:** ASUS X1504VAP.315  
+**Snapshot date:** 2027-01-01  
+**Overall status:** Initial cross-layer inventory framework. Several subsystem maps are mature, but a complete firmware-to-Windows cross-reference does not yet exist.
+
+## 1. Executive status
+
+The investigation has progressed beyond an ACPI-only audit. It includes ACPI namespace analysis, OS device enumeration, Windows ASUS driver analysis, and static reconstruction of selected PEI/FSP/HOB/SMM paths.
+
+The main missing artifact is a single typed inventory connecting each OS-visible interface to its firmware description/provider, internal implementation, Windows consumer, runtime evidence, and unresolved questions.
+
+Existing reports remain the primary evidence sources. This document is a consolidated snapshot, not a replacement for them.
+
+## 2. ACPI and OS-visible hardware description
+
+### 2.1 ACPI tables and namespace
+
+**Documented:** the repository contains the ACPI table dump and disassembled ASL, including DSDT and SSDTs. Canonical subsystem documentation is indexed by ACPI_MAP/docs/RESEARCH-STATUS.md, with pages 01–17 under ACPI_MAP/docs/.
+
+**Documented:** namespace structure and major subsystem relationships have already been investigated. The next task is to extract a structured inventory from existing work and verify conditional/runtime state separately.
+
+**Boundary:** an AML Device declaration, _HID, or _CRS does not alone prove that the device is present, enabled, enumerated, or bound in a particular boot.
+
+### 2.2 Representative ACPI objects already mapped
+
+| ACPI path / object | Identifier or role | Current evidence |
+|---|---|---|
+| \_SB.PC00 | PCI root bridge; PNP0A08 / PNP0A03 | Documented in hardware map |
+| \_SB.GPI0 | INTC1055 GPIO controller | ACPI resources and Linux platform binding documented |
+| \_SB.PC00.I2C1.TPD0 | Touchpad device description; ASUP1301 / PNP0C50 | ACPI and I2C/HID association documented |
+| \_SB.PC00.LPCB | LPC/eSPI bridge | PCI/ACPI mapping documented |
+| \_SB.PRRE | PNP0C02, UID PCHRESV; reserves SBRG and other MMIO windows | _CRS correlated with /proc/iomem; PNP sysfs identity not independently confirmed |
+| \_SB.PC00.GFX0 | Intel graphics ACPI companion | PCI function and i915 association documented |
+| \_SB.PC00.XHCI | xHCI USB controller | PCI/ACPI mapping documented |
+| \_SB.PC00.I2C0 / I2C1 | Intel LPSS I2C controllers | PCI/ACPI mapping documented |
+| \_SB.PC00.CNVW | Intel CNVi wireless function | PCI/ACPI mapping documented |
+| \_SB.PC00.VMD0 | Intel VMD branch | PCI/ACPI topology documented |
+
+This is a representative set, not a complete ACPI device inventory. The complete table must be generated from all relevant loaded tables and reconciled with runtime namespace and bus enumeration.
+
+### 2.3 PCI and MMIO
+
+**Documented:** the consolidated hardware map records main PCI functions, selected ACPI companions, drivers, and VMD topology.
+
+**Observed:** the live LPC/eSPI function is 0000:00:1f.0, Intel 8086:519d. The P2SB function expected at 0000:00:1f.1 is not enumerated and returns all ones through the tested PCI config paths, including ECAM positive-control testing. This does not establish whether the function is hidden or unavailable for another reason.
+
+**Confirmed ACPI resource correlation:** DSDT PRRE._CRS uses SBRG=0xFD000000 and a 0x00690000-byte region, ending at 0xFD68FFFF, matching the Linux /proc/iomem reservation fd000000-fd68ffff : PNP0C02:02. This establishes an ACPI-reserved sideband window, not the current P2SB PCI BAR0 value or enumeration state.
+
+### 2.4 GPIO and touchpad event path
+
+**Confirmed static mapping:** TPD0 uses GPIO 322; Intel pinctrl maps it to pad 228 in GPP_E. The INTC1055 match uses tgllp_soc_data; the four community windows map to ACPI CML0/CML1/CML4/CML5 resources.
+
+**Observed runtime:** Linux registered GPIO child IRQ 151 (hardware IRQ 322, action ASUP1301:00) beneath the INTC1055:00 parent IRQ. In the movement/idle experiment, parent and child counters both increased by 498 during movement and did not increase during the subsequent idle interval. PADCFG0 input-state samples changed during movement.
+
+**Polarity evidence:** the DSDT declares the touchpad GPIO interrupt active-low. Linux source maps ACPI level/active-low to IRQ_TYPE_LEVEL_LOW, and the Intel pinctrl IRQ type function sets RXINV for that type. The exact runtime call path for this I2C client has not yet been conclusively traced. Linux behavior is not the reference ASUS touchpad control algorithm.
+
+## 3. ASUS WMI and Windows control interfaces
+
+### 3.1 ASUS System Control Interface package
+
+**Observed Windows installation:** the inspected package contains asussci2.inf, version 3.1.73.0, dated 2026-10-19, matching ACPI\ASUS2018 and ACPI\ASUS2025.
+
+**Confirmed from INF:** ATKWMIACPIIO is the kernel service registered for AsusWmiAcpi.sys. The package also registers user-mode services including ASUSOptimization, ASUSSystemDiagnosis, ASUSSystemAnalysis, ASUSSoftwareManager, AsusAppService, and ASUSSwitch. Other copied driver files such as AsusSAIO.sys and bsitf.sys must not be assumed registered by this INF.
+
+### 3.2 AsusWmiAcpi.sys
+
+**Confirmed static findings:**
+- PE32+ x64 kernel driver; inspected size 51,976 bytes.
+- Imports include IoWMIOpenBlock, IoWMIExecuteMethod, IoWMIRegistrationControl, and IoWMISetNotificationCallback.
+- WMI block GUID embedded at 0x140005008: 97845ED0-4E6D-11DE-8A39-0800200C9A66.
+- Code opens the block with execute access and calls IoWMIExecuteMethod.
+
+**Important distinction:** this GUID is not one of the three DSDT WMI0 method GUIDs:
+- 69142400-C6A3-40FA-BADB-8A2652834100 (WM05)
+- 79142400-C6A3-40FA-BADB-8A2652834100 (WM06)
+- 89142400-C6A3-40FA-BADB-8A2652834100 (WM07)
+
+No direct equivalence between the driver's WMI block and the DSDT WMI0 methods should be assumed.
+
+### 3.3 ASUS user-mode software and touchpad-control investigation
+
+**Observed:** AsusOptimization.exe and AsusOptimizationStartupTask.exe participate in the inspected ASUS platform-control workflow. The Windows process timeline includes profile changes and a touchpad toggle test.
+
+**Observed:** the MyASUS toggle was associated with AsusAtkWmi_WMNB, instance ACPI\PNP0C14\ATK_0, method DEVS. Investigated arguments included Device ID 0x00100013 and control status 2. The attempted WMI calls returned an invalid-parameter error; the exact successful call sequence and AML target are not yet established.
+
+**Separate device path:** ASUP1301 / PNP0C50 is the I2C-HID touchpad device. It must not be conflated with ASUS2018, ATK_0, or the ASUS WMI control driver. The HID/I2C event path and ASUS WMI management path are separate layers.
+
+**Research priority:** reconstruct the Windows ASUS WMI call chain from user-mode caller through AsusWmiAcpi.sys, WMI GUID/instance/method, ACPI provider, AML, and any EC/SMM operation. Do not use current Linux touchpad behavior as the expected Windows behavior specification.
+
+## 4. UEFI firmware internals already investigated
+
+The firmware extraction and disassembly archive have been used for targeted PEI/FSP, HOB, PPI, DXE, and SMM analysis. There is not yet a complete inventory of all module GUIDs and interface producers/consumers.
+
+Representative established results:
+
+- Primary and backup FSP-M images have been separately analysed; their TE image identities, bases, data structures, and selected code paths are documented.
+- Primary FSP-M contains a C133 PPI provider with GUID C133FE57-17C7-4B09-8B3C-97C189D0AB8D; backup SiInitPreMemFsp contains C133 LocatePpi consumer paths. Provider/consumer presence does not prove actual dispatch order or which provider instance is returned at runtime.
+- GUID EA0597FF-8858-41CA-BBC1-FE18FCD28E22 is a shared GUID Extension HOB contract between backup SiInitPreMemFsp and PchInitFspTgl. Its payload carries a platform-specific PCH reset request.
+- The state-3 path calls PEI Services ResetSystem2 with ResetType 3, ResetStatus 0, DataSize 0x24, and ResetData pointing to the HOB payload's ResetData bytes.
+- ResetSystemPei dispatches registered reset notification classes in filter → notification → handler order.
+- PlatformInitAdvancedPreMem registers a handler callback that checks ResetType 3 and platform-specific ResetData GUID 9DB31B4C-F5EF-48BB-942B-181F7E3A3E40, then performs a PCH reset-related I/O/MMIO sequence.
+- These are static code-path findings. They do not prove that the path executed on a particular boot.
+
+These findings are examples of the internal implementation graph. PPI/HOB GUIDs are not OS-facing interface IDs.
+
+## 5. Coverage assessment
+
+| Domain | Current coverage | Main gap |
+|---|---|---|
+| ACPI tables and namespace | Substantial subsystem documentation | Structured complete device/method inventory; runtime conditional-state reconciliation |
+| PCI/PCIe | Main topology and selected ACPI associations documented | Full inventory reconciliation and OS-driver cross-reference |
+| GPIO/I2C/touchpad | Detailed selected device path and runtime observations | Full Windows control path; do not infer control from Linux event path |
+| WMI/ASUS control | Several interfaces and driver methods identified | Complete GUID/instance/method/provider/caller crosswalk |
+| EC | Dedicated subsystem documentation | Full Windows caller and firmware operation cross-reference |
+| PEI/FSP/PPI/HOB | Multiple detailed case studies | Whole-firmware module/GUID producer-consumer inventory |
+| DXE protocols | Partial targeted work | Systematic provider/consumer inventory |
+| SMM | Selected runtime-service and BIOSGuard investigations | Complete SMM module/handler inventory and OS trigger crosswalk |
+| SMBIOS / UEFI Runtime / configuration tables | Not yet consolidated here | Inventory and Windows/Linux consumer mapping |
+
+## 6. Current blockers and rules
+
+1. Do not equate GUIDs solely by value/name; record interface namespace/type and protocol phase.
+2. Do not infer runtime execution from static call paths, DEPEX, module co-location, or namespace presence.
+3. Do not infer an OS-visible interface from an internal PPI, DXE protocol, HOB, or SMM-private GUID.
+4. Do not assume every AML device declaration is enabled or enumerated.
+5. Keep primary and backup firmware volumes and modules distinct until dispatch/selection evidence joins them.
+6. Treat Linux runtime as a corroborating view of enumeration and hardware, not as the normative ASUS control algorithm.
+7. For Windows behavior, identify actual callers and arguments; API imports or strings alone do not prove a specific operation.

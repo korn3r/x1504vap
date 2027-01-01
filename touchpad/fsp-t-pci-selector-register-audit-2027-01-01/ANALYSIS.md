@@ -324,3 +324,99 @@ No matching absolute pointer sequence was found in the tracked disassembly text.
 **Unknown:** whether an offset-based or runtime-populated function table references them; whether another image calls the wrappers; and where their object/base structures are initialized.
 
 **Input needed for a conclusive raw-table audit:** the original 29,536-byte TE `body.bin` (the exact image whose SHA-256 is `ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae`). With that file, parse the TE relocation directory and scan raw/relocated data for absolute pointers, image-relative RVAs, and table entries resolving into `0xFFC85DB1–0xFFC8622C`. Until then, do not claim the absence of function-pointer references.
+
+
+## Follow-up: raw TE relocation and PCI-access dispatch table decoded (2027-01-01)
+
+The original binary has now been added to the repository:
+- `touchpad/fsp-t-primary-body.bin`
+- GitHub blob SHA-1: `c89a0d739838675002b02d5789f1a8f6d3e41c2c`.
+- Decoded length: 29,536 bytes.
+- TE header: signature `0x5A56`, IA32 machine `0x014C`, 3 sections, ImageBase `0xFFC7FFD0`, StrippedSize `0x1A8`.
+- TE file-offset adjustment: `StrippedSize - sizeof(TE header) = 0x180`. For example, .data RVA `0x6780` maps to file offset `0x6600`; .reloc RVA `0x7320` maps to file offset `0x71A0`.
+- Base Relocation Directory: RVA `0x7320`, size `0x1A8`, file range `0x71A0–0x7347`.
+
+### Relocation directory
+
+The directory parses cleanly as eight relocation blocks, all type 3 (`IMAGE_REL_BASED_HIGHLOW`), with 175 relocation entries total:
+- Page RVA `0x0000`: 43 entries, block size 96.
+- Page RVA `0x1000`: 25 entries, block size 60.
+- Page RVA `0x2000`: 3 entries, block size 16.
+- Page RVA `0x3000`: 15 entries, block size 40.
+- Page RVA `0x4000`: 1 entry, block size 12.
+- Page RVA `0x5000`: 22 entries, block size 52.
+- Page RVA `0x6000`: 24 entries, block size 56.
+- Page RVA `0x7000`: 42 entries, block size 92.
+
+This corrects the earlier attempt that treated TE section RawPointer values as direct file offsets. TE raw file offsets require subtracting the `0x180` stripped-header adjustment. The corrected mapping is consistent with the extracted section ranges and the relocation directory.
+
+### Function-pointer table in .data
+
+At .data RVA `0x6780` / VA `0xFFC86750`:
+- DWORD at file offset `0x6600` / RVA `0x6780` is `0xFFC86758`, a pointer to the function-pointer array.
+- The array starts at RVA `0x6788` / VA `0xFFC86758`.
+- Its 15 DWORD entries (array-relative offsets shown) are:
+
+| Offset | Target VA | Existing code identification |
+|---:|---:|---|
+| +0x00 | `0xFFC85DB1` | byte-read primitive |
+| +0x04 | `0xFFC85E0C` | byte-write primitive |
+| +0x08 | `0xFFC85E9B` | wrapper; exact signature not independently named |
+| +0x0C | `0xFFC85EBF` | wrapper; exact signature not independently named |
+| +0x10 | `0xFFC85EE3` | wrapper; exact signature not independently named |
+| +0x14 | `0xFFC85F0D` | word-access wrapper family |
+| +0x18 | `0xFFC85F6F` | word-access wrapper family |
+| +0x1C | `0xFFC86008` | wrapper; exact signature not independently named |
+| +0x20 | `0xFFC8602E` | wrapper; exact signature not independently named |
+| +0x24 | `0xFFC86054` | wrapper; exact signature not independently named |
+| +0x28 | `0xFFC8607E` | generic object-based read helper |
+| +0x2C | `0xFFC86110` | generic object-based write helper |
+| +0x30 | `0xFFC861C0` | higher-level wrapper |
+| +0x34 | `0xFFC861E7` | higher-level wrapper |
+| +0x38 | `0xFFC8620E` | masked read/modify/write helper |
+
+The relocation records explicitly cover the table's function pointers. Relevant examples:
+- Target RVA `0x6788`, file offset `0x6608`, stored pointer `0xFFC85DB1`.
+- Target RVA `0x678C`, file offset `0x660C`, stored pointer `0xFFC85E0C`.
+- Target RVA `0x67B0`, file offset `0x6630`, stored pointer `0xFFC8607E`.
+- Target RVA `0x67B4`, file offset `0x6634`, stored pointer `0xFFC86110`.
+- Target RVA `0x67C0`, file offset `0x6640`, stored pointer `0xFFC8620E`.
+
+### Proven dispatch path
+
+The primary FSP-T disassembly establishes a direct use of this table:
+- At `0xFFC81C1D`, code pushes pointer `0xFFC86750`.
+- At `0xFFC81C22`, it calls `0xFFC81DD5`, passing the table descriptor and a selected mode value prepared immediately before the call (`0x1000`, `0x1080`, or `0x1100`).
+- `0xFFC81DD5` dereferences the descriptor at `0xFFC81DE8`, so ECX becomes `0xFFC86758`.
+- It then calls `DWORD PTR [ECX+0x38]` at `0xFFC81DF6`, `0xFFC81E1D`, and `0xFFC81E41`.
+- The table slot at `0xFFC86758+0x38 = 0xFFC86790` contains `0xFFC8620E`.
+- `0xFFC8620E` is the masked read/modify/write helper; it calls `0xFFC8607E` to read, applies a mask/value operation, then calls `0xFFC86110` to write.
+
+Thus the table is not merely a set of unreferenced pointer-looking values: the primary image has a statically traced call path through its slot `+0x38` to `0xFFC8620E`, which in turn reaches the object-based read/write helpers. This establishes one concrete indirect-dispatch use of the PCI/MMIO access abstraction.
+
+### Remaining indirect calls and limits
+
+A complete scan of the primary disassembly still finds eight `call DWORD PTR [ECX+0x38]` sites:
+- Six at `0xFFC81D7D–0xFFC81E41`. The three at `0xFFC81DF6`, `0xFFC81E1D`, and `0xFFC81E41` are proven to use the table at `0xFFC86758`. The three earlier sites (`0xFFC81D7D`, `0xFFC81DA4`, `0xFFC81DCE`) receive a pointer returned by helpers `0xFFC81C86` / `0xFFC81CF0`; their concrete runtime object/table identity is not yet resolved.
+- Two at `0xFFC835D5` and `0xFFC8368E`. Their receiver is dereferenced from a caller-supplied pointer; they are not yet proven to use the `0xFFC86758` table.
+- The two late indirect operations at `0xFFC86B9B` and `0xFFC86BD7` use different addressing forms and remain unrelated/unresolved.
+
+No indirect call through table slots `+0x28` or `+0x2C` was identified in the primary disassembly's explicit indirect-call instructions. The table entries nevertheless point to the previously analyzed helpers, but this pass does not prove that every table slot is invoked.
+
+### Updated evidence classification
+
+**Confirmed (static):**
+- The raw TE relocation directory contains 175 HIGHLOW entries in eight valid blocks.
+- The .data region contains a 15-entry function-pointer table with entries resolving to the PCI/MMIO access helper family.
+- The outer descriptor at `0xFFC86750` points to the table at `0xFFC86758`.
+- The setup path at `0xFFC81C1D–0xFFC81E41` invokes the table's `+0x38` slot, resolving to `0xFFC8620E`.
+- `0xFFC8620E` statically calls `0xFFC8607E` and `0xFFC86110`, linking the table-dispatched method to the previously analyzed generic accessors.
+
+**Still unknown:**
+- The semantic name and complete structure definition of the table/descriptor.
+- The runtime values of the object fields and the encoded PCI base supplied through `[object+0x4C]`.
+- Whether either object-based caller of `0xFFC85BB2` can resolve to encoded base `0x000FD000` (BDF 00:1F.5).
+- Whether the separate indirect-call sites at `0xFFC81D7D`, `0xFFC81DA4`, `0xFFC81DCE`, `0xFFC835D5`, and `0xFFC8368E` use this same table.
+- Whether any FSP-T path writes 00:1F.5:0xDC before a later boot; FSP-T still executes after the VTF read in the same boot.
+
+The earlier statement that the tracked disassembly alone did not expose a function-pointer table is superseded by this raw-binary relocation analysis.

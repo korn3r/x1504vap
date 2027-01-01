@@ -244,3 +244,18 @@ Confirmed: entry ABI, handoff-sized structure, standard PPI GUID comparison, int
 Strongly inferred: this is the SEC-to-PEI Foundation handoff and the selected image is the PEI Core.
 
 Unknown: runtime PPI-list address/content, actual FV-location PPI presence/value, BFV base, selected FV and entrypoint. See the FSP dispatch boot-path analysis.
+## 13. TempRamInit outputs, CAR-resident PPI list and ADLUPD_T handoff (2027-01-01)
+
+Cross-checking VTF with the primary FSP-T TempRamInit disassembly resolves the two inputs used by the SEC handoff:
+- TempRamInit returns ECX=0xFEF00000 and EDX=0xFEFFFF00; usable range [ECX,EDX), length 0xFFF00. The final 0x100 bytes of the 1 MiB CAR area are excluded for FSP use.
+- VTF sets ESP=EDX before building the handoff. This matches Intel FSP EAS, which defines ECX as the temporary RAM start and EDX as exclusive end.
+- Reset-vector DWORD at 0xFFFFFFFC is 0xFFFC0000; FV_BB1 FvLength is 0x40000. The VTF reads FvLength from [BFVBase+0x20].
+- The handoff fields through PeiTemporaryRamSize are therefore grounded: BFV base/size 0xFFFC0000/0x40000; TemporaryRamBase/Size 0xFEF00000/0xFFF00; PeiTemporaryRamBase/Size 0xFEF00000/0x7FF80.
+
+The PPI-list source formula resolves to 0xFEF3FFC0 for the primary FSP-T path. BA1C copies the first 0x24 bytes, writes EDX (0xFEFFFF00) to descriptor 0 interface (+0x08), obtains the low DWORD of XMM6 via helper B1B8, validates an ADLUPD_T signature through the pointer at returned-stack+4, and writes that pointer to descriptor 1 interface (+0x14).
+
+Cross-image data flow: VTF's selected FSPT_UPD pointer is stored at [entry ESP+4] in each hardcoded stack record. FSP-T saves/restores ESP through XMM6; after TempRamInit returns, B1B8 retrieves the saved ESP and BA1C recovers the same FSPT_UPD pointer from +4.
+
+Unknown: descriptor GUID/flag fields at 0xFEF3FFC0, who initializes the descriptor array, which descriptor is the FV-location PPI, and the actual FV value. The final handoff DWORD at +0x1C computes to 0x0000BF00 (32-bit BFVBase + TempRamSize); despite its offset corresponding to StackBase, it does not match the active CAR stack and remains an unresolved anomaly.
+
+See the FSP dispatch boot-path report for instruction-level evidence.

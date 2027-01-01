@@ -40,7 +40,13 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 **Boundary:** this is one Windows runtime enumeration, not a census of every firmware interface. Non-enumerated, disabled, conditional, optional, and alternative-SKU declarations remain in scope. Windows is the normative runtime reference; Linux observations are secondary and must not define expected behavior.
 
-### 2.3 Representative ACPI objects already mapped
+### 2.3 Windows ACPI devnode to AML declaration reconciliation
+
+**Completed first-pass crosswalk:** all 59 ACPI-enumerator devnodes from the 2027-01-01 Windows snapshot have been compared with the indexed DSDT/SSDT Device declarations, with ThermalZone declarations checked separately. Results: 51 unique Device terminal-name candidates, one duplicate BAT0 name disambiguated by the full Windows path component sequence, three ThermalZone terminal-name matches (THM2, THRM, TZ00), and four unresolved names (AC0_, LID_, EC0_, TPM_). The Windows location paths are preserved separately; full namespace-path equivalence is not assumed. See [reconciliation report](inventories/windows-pnp-acpi-declaration-reconciliation.md) and [machine-readable records](data/windows-pnp-acpi-declaration-reconciliation.jsonl).
+
+**Boundary:** the four unresolved names are not proven absent from firmware. EC0_ and TPM_ are referenced by DSDT External declarations, but their Device declarations were not found in the indexed source inventory. The thermal-zone matches are AML ThermalZone() objects, not Device() objects. Conditional runtime availability remains unassessed.
+
+### 2.4 Representative ACPI objects already mapped
 
 | ACPI path / object | Identifier or role | Current evidence |
 |---|---|---|
@@ -57,7 +63,7 @@ Existing reports remain the primary evidence sources. This document is a consoli
 
 This is a representative set, not a complete ACPI device inventory. The complete table must be generated from all relevant loaded tables and reconciled with runtime namespace and bus enumeration.
 
-### 2.4 PCI and MMIO
+### 2.5 PCI and MMIO
 
 **Documented:** the consolidated hardware map records main PCI functions, selected ACPI companions, drivers, and VMD topology.
 
@@ -65,7 +71,7 @@ This is a representative set, not a complete ACPI device inventory. The complete
 
 **Confirmed ACPI resource correlation:** DSDT PRRE._CRS uses SBRG=0xFD000000 and a 0x00690000-byte region, ending at 0xFD68FFFF, matching the Linux /proc/iomem reservation fd000000-fd68ffff : PNP0C02:02. This establishes an ACPI-reserved sideband window, not the current P2SB PCI BAR0 value or enumeration state.
 
-### 2.5 GPIO and touchpad event path
+### 2.6 GPIO and touchpad event path
 
 **Confirmed static mapping:** TPD0 uses GPIO 322; Intel pinctrl maps it to pad 228 in GPP_E. The INTC1055 match uses tgllp_soc_data; the four community windows map to ACPI CML0/CML1/CML4/CML5 resources.
 

@@ -1,6 +1,6 @@
 # Windows ACPI Device Property and Dynamic-State Audit — Four Reconciled Nodes
 
-**Firmware source:** `ACPI_DUMP/dsdt.dsl.orig` (DSDT).  
+**Checked-in AML source:** `ACPI_DUMP/dsdt.dsl.orig` (DSDT disassembly; its TPM initializers match the active-Linux side of the documented firmware-vs-active comparison, so it must not be labelled as the raw firmware-FV default set).  
 **Windows reference:** PnP snapshot created 2027-01-01 03:48:18 UTC.  
 **Machine-readable records:** [windows-pnp-acpi-declaration-reconciliation.jsonl](../data/windows-pnp-acpi-declaration-reconciliation.jsonl).
 
@@ -8,7 +8,7 @@
 
 This is a focused property audit of four Windows ACPI devnodes whose terminal names required ACPI NameSeg underscore-padding normalization: `AC0_`, `LID_`, `EC0_`, and `TPM_`. It records the AML declarations and method bodies found in the DSDT. It does not claim that Windows called every method, that all values were evaluated in this boot, or that other SSDTs cannot alter the namespace or referenced globals.
 
-The raw Windows location path remains separate from the AML namespace path. Linux driver behavior is not used as the normative reference.
+The raw Windows location path remains separate from the AML namespace path. Linux driver behavior is not used as the normative reference. The raw firmware-FV DSDT and the active Linux DSDT have different TPM initializers; the comparison is recorded in [dsdt-firmware-vs-linux-comparison-2026-12-27.md](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md). Windows remains the normative behavioral reference.
 
 ## Results
 
@@ -79,71 +79,90 @@ No `_STA` or `_CID` declaration was found in the EC0 Device body.
 
 **Confirmed from source:** EC0 is a PNP0C09 device with GPE 0x6E, the two standard I/O resource ranges, and the listed additional memory-mapped regions. The DSDT has numerous later Scope blocks extending EC0 with methods and query handlers.
 
-**Unknown:** which EC0 methods Windows actually invokes, which of the SystemMemory windows are accessed in a given Windows session, and the hardware/firmware ownership semantics of each memory window beyond what the AML fields and callers establish.
+#### EC-backed methods used by AC0 and LID
+
+- `ACAP()` (DSDT line 134527) computes `EPWS & 1` and returns that bit. `EPWS` is an 8-bit FieldUnit at offset `0x01) in `ECW1`: SystemMemory base `0xFE0D0380`, effective address `0xFE0D0381`. Thus AC0._PSR ultimately reports bit 0 of this SystemMemory-backed field. The ASL address space is SystemMemory, not EmbeddedControl.
+- `RPIN(Arg0, Arg1)` (line 134979) serializes access with mutex `MUEC`; computes a selector as `((Arg0 - 0x41) << 4) | Arg1` when `Arg0 >= 0x41`, otherwise `(Arg0 << 4) | Arg1`; writes it to `CDT2`, clears `CDT1`, sets `CMD1=0x87`, `ESEM=0x0F), then polls `CMD1` while sleeping 1 ms per iteration with a counter initialized to `0x0300`. On completion it returns `EDA1`; on timeout or mutex-acquire failure it returns `Ones`.
+- The LID method calls `RPIN(One, One)`. For those arguments the encoded selector is `0x11`; the call uses the EC command protocol above. `EDA1` is the response field at offset `0x40) in the ECW2 view (base `0xFE0D0700`).
+- This establishes the AML call/data path, not the physical identity of the pin selected by selector `0x11`, nor proof that Windows invoked the method in the captured session.
+
+**Unknown:** which EC0 methods Windows actually invokes, which of the SystemMemory windows are accessed in a given Windows session, the hardware/firmware ownership semantics of each memory window, and the physical pin mapping represented by RPIN selector `0x11`.
 
 ### 4. TPM — `\\_SB.TPM`
 
-Primary declaration: DSDT lines 133250 onward.
+Primary declaration: checked-in DSDT lines 133250 onward. The method bodies are common to the firmware/active comparison, but several global initializers differ between the raw firmware-FV DSDT and the active Linux DSDT.
 
 | Object | AML definition | Result / behavior |
 |---|---|---|
 | `_HID` | Method, line 133254 | Returns `0x01013469` if `TCMF` is nonzero; else returns `0x310CD041` if `TTDP == 0`; otherwise returns `MSFT0101`. |
 | `_STR` | Method, line 133289 | Returns “TPM 1.2 Device” when `TTDP == 0`; otherwise “TPM 2.0 Device”. |
 | `_UID` | Static Name, line 133301 | `1`. |
-| `_CRS` | Method, line 133338 | Selects a resource template based on `AMDT`, `DTP1`, `TTPF`, and `TMRQ`. |
-| `_SRS` | Method, line 133394 | When `TMRQ` is neither 0 nor 0xFFFFFFFF, updates the interrupt in the resource template and TPM interrupt configuration fields. |
+| `_CRS` | Method, line 133338 | Selects resource template using `AMDT`, `DTP1`, `TTPF`, and `TMRQ`. |
+| `_SRS` | Method, line 133394 | When `TMRQ` is neither 0 nor 0xFFFFFFFF, updates `TMRQ` and interrupt fields. |
 | `_STA` | Method, line 133447 | Returns `0x0F` for `TTDP == 0` or `TTDP == 1` when `TPMF` is nonzero; otherwise returns zero. |
 
 No `_CID` declaration was found in the TPM Device body.
 
-#### Static DSDT initializers
+#### Two distinct initializer sets
 
-The following values are declared in the DSDT global namespace at lines 1509–1526:
+The firmware-vs-active comparison records these differences:
 
-| Name | Initial value |
-|---|---:|
-| TCMF | 0 |
-| TTDP | 1 |
-| TPMF | 1 |
-| AMDT | 0 |
-| DTP1 | 1 |
-| TTPF | 0 |
-| TPMB | 0xFFFFFFFF |
-| TPBS | 0x1000 |
-| TPMC | 0xFFFFFFFF |
-| TPCS | 0x1000 |
-| TPMM | 0xFED40000 |
-| FTPM | 0xFED40040 |
+| Variable | Raw firmware-FV DSDT | Active Linux DSDT |
+|---|---:|---:|
+| `TTPF` | 1 | 0 |
+| `TTDP` | 0 | 1 |
+| `FTPM` | 0xFFFFFFFF | 0xFED40040 |
+| `AMDT` | 0 | 0 |
+| `TPMF` | 0 | 1 |
+| `DTP1` | 0 | 1 |
+| `TMRQ` | 0xFFFFFFFF | 0 |
 
-Evaluating the TPM methods against these **static initializers only** gives the following initial-branch inference:
+Other relevant initializers are `TCMF=0) in both sets and `TPMM=0xFED40000` in the checked-in DSDT. Source: [firmware-versus-active DSDT comparison](../../touchpad/dsdt-firmware-vs-linux-comparison-2026-12-27.md), lines 86–102. The checked-in `ACPI_DUMP/dsdt.dsl.orig` has the active-Linux values in the table above; it must not be treated as the raw firmware-FV initializer set.
 
-- `_HID`: `0x310CD041` (`TCMF=0`, `TTDP=1)).
-- `_STR`: “TPM 2.0 Device” (`TTDP=1)).
-- `_STA`: `0x0F` (`TTDP=1`, `TPMF=1)).
-- `_CRS`: returns `CRSD` because `AMDT=0` and `DTP1=1`; this template describes SystemMemory base `0xFED40000`, length `0x5000` (lines 133313–133319 and 133354–133361).
+#### Static branch evaluation — not runtime execution
 
-This is a static branch evaluation, **not** a runtime observation. The source audit must still establish whether another table, initialization method, or OS interaction changes these globals before Windows evaluates the TPM object. Do not equate the default AML initializer with a captured Windows value without runtime evidence.
+**Raw firmware-FV DSDT initializers:**
+- `_HID` → `0x310CD041` (`TCMF=0), `TTDP=0`).
+- `_STR` → “TPM 1.2 Device”.
+- `_STA` → `0` because `TPMF=0).
+- `_CRS` → `CRID`: SystemMemory `0xFED40000`, length `0x5000`, because `AMDT=0), `DTP1=0), `TTPF=1), and `TMRQ=0xFFFFFFFF).
+
+**Checked-in DSDT / active-Linux initializer set:**
+- `_HID` → `MSFT0101` (`TCMF=0), `TTDP=1`).
+- `_STR` → “TPM 2.0 Device”.
+- `_STA` → `0x0F` because `TTDP=1), `TPMF=1).
+- `_CRS` → `CRSD`: SystemMemory `0xFED40000`, length `0x5000`, because `AMDT=0), `DTP1=1).
+
+These are evaluations of static initializers only. They are not observations of the values at Windows method invocation time.
+
+#### Cross-layer constraint from Windows PnP
+
+The Windows PnP snapshot contains a present TPM devnode with hardware ID `ACPI\\MSFT0101`, service `TPM`, and Microsoft `tpm.inf` driver. Given this AML:
+- The `MSFT0101` branch of `_HID` requires `TCMF=0) and `TTDP != 0) when Windows evaluates `_HID`.
+- A present result from this `_STA` method additionally requires `TPMF != 0) and `TTDP` equal to 0 or 1.
+
+The Windows observation is consistent with the checked-in active-Linux initializer set, but inconsistent with the raw firmware-FV initializer set **if those raw values were left unchanged until Windows enumeration**. Therefore, some pre-enumeration fixup/initialization or a different table path must account for the difference. Its exact stage, mechanism, and timing are **Unknown**. Do not attribute it to a particular UEFI module or bootloader without evidence.
 
 ## Cross-layer implications
 
-- Windows PnP reports an ACPI TPM devnode with hardware ID `ACPI\\MSFT0101`, bound to Microsoft's `TPM` service and `tpm.inf`. The DSDT's static-initializer branch predicts `MSFT0101` only when `TCMF=0` and `TTDP != 0`; this is consistent with the Windows snapshot but does not prove which runtime evaluation path produced it.
+- Windows PnP reports an ACPI TPM devnode with hardware ID `ACPI\\MSFT0101`, bound to Microsoft's `TPM` service and `tpm.inf`. This constrains the runtime `_HID` branch to `TCMF=0` and `TTDP != 0`; it matches the active-Linux initializer set, not the raw firmware-FV initializer set.
 - Windows PnP reports the AC adapter as `ACPI\\ACPI0003`, consistent with the static DSDT `_HID`.
 - Windows PnP reports the lid as `ACPI\\PNP0C0D`, consistent with the static DSDT `_HID`.
 - Windows PnP reports the EC as `ACPI\\PNP0C09`, consistent with the static DSDT `_HID`.
 
 ## Evidence classification
 
-**Confirmed from DSDT source:** the declarations, source-line locations, method branches, resource templates, and static initializer values listed above.
+**Confirmed from checked-in DSDT source:** the declarations, source-line locations, method branches, resource templates, and active-Linux-side initializer values listed above. The raw firmware-FV initializer values are separately reported by the firmware-vs-active comparison.
 
 **Observed from Windows PnP snapshot:** the four ACPI devnodes are present and their recorded hardware IDs/services.
 
-**Inferred:** the TPM default-branch values obtained by evaluating methods against the DSDT static initializers.
+**Inferred:** TPM method branches obtained by evaluating each initializer set; the Windows PnP TPM identity requires a pre-enumeration state consistent with the active-Linux-side values.
 
 **Unknown:** actual Windows method call order, evaluated values in the captured boot, any pre-evaluation mutation by other firmware tables or runtime methods, and whether all optional TPM resource branches are used by any supported platform configuration.
 
 ## Next steps
 
-1. Trace every writer/reference of `TCMF`, `TTDP`, `TPMF`, `AMDT`, `DTP1`, and `TTPF` across all available AML tables; inspect missing runtime SSDT11 separately.
-2. Trace the implementation of `EC0.RPIN` and `EC0.ACAP`, including the exact FieldUnits and OperationRegion backing each method.
+1. The 12 available SSDT ASL sources were searched for all TPM selection globals; no references were found. One 3,573-byte SSDT source with OEM Table ID `xh_adlLP` remains undisassembled. Recover/disassemble it before treating the AML writer search as complete.
+2. Trace the physical/hardware implementation behind the `EPWS` SystemMemory field and the RPIN selector `0x11`; AML establishes the command and field path, not the underlying electrical pin or update mechanism.
 3. Build the same property/conditional audit for the remaining Windows ACPI devnodes, then extend the inventory to firmware-described objects absent from this Windows snapshot.
 4. Correlate method calls and evaluated values using Windows evidence; Linux observations remain secondary only.

@@ -377,7 +377,7 @@ The following candidates are now identified as PEI Services `AllocatePool`, not 
 
 - Object SHA-256: `1f0724fee567bbd9c4a9d25d1bbcd6e2bc6b91b76bc3bc54aa53d7e414cfaf09`.
 - The corresponding function at `0xFFFCE2EA` follows the same pattern: `EBP=PeiServices**`; `ECX=[EBP]` is the PEI Services table.
-- Call `0xFFFCE3D7` uses slot `+0x4C` with `PeiServices**`, size returned by helper `0xFFFCDBF7` (the same `0x70`-sized allocation path), and output pointer `ESP+0x1C`.
+- Call `0xFFFCE3D7` uses slot `+0x4C` with `PeiServices**`, size returned by helper `0xFFFD299C` (`mov eax,0x70`), and output pointer `ESP+0x1C`.
 - **Confirmed:** `EFI_PEI_SERVICES.AllocatePool`, not PCD setter.
 
 ### AmiTcgPlatformPeiAfterMem

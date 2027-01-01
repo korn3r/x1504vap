@@ -121,3 +121,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — section 14 corrects the C56C interface offset mapping and documents the confirmed write to 0xFE001022 versus the still-unknown bit-2 source at 0xFE001024.
 
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — section 15 narrows the C56C wrapper context to FSPM_ARCH_UPD.NvsBufferPtr and documents the unresolved +0xF97C address base.
+
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — the VTF's previously unknown GUID is confirmed as `EFI_PEI_CORE_FV_LOCATION_PPI`; its descriptor-list scan selects an FV for the PEI Foundation entry resolver. Runtime selected FV and FSP-M UPD remain unknown.

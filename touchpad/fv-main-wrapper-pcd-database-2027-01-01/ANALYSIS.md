@@ -242,3 +242,8 @@ The same callback registration/cancellation pattern is present in the other arch
 - In the FSP-M PCD_PPI table, entries 28 and 29 are `0xFFB36FCA` and `0xFFB36FED`, matching `CallbackOnSet` (`+0x6C`) and `CancelCallback` (`+0x70`). In the FV_BB1 table, the corresponding entries are `0xFFFCB122` and `0xFFFCB145`.
 
 These are static callback registrations in PcdPeim images; they do not prove that the callback fires at runtime.
+### Callback argument interpretation
+
+EDK II's `PCD_PPI_CALLBACK` ABI is `(Guid, CallBackToken, TokenData, TokenDataSize)`. The firmware callback at `0x286` reads a WORD through its third argument (`[EBP+0x10]`, `TokenData`) and uses that WORD to match the SKU-delta table. In this FV_MAIN_WRAPPER Raw database, token `0x30004` is DATA/UINT16 (`0x02003886`). **Strong inference:** token `0x30004` carries the 16-bit SKU selector that triggers this one-shot callback. Its symbolic PCD name remains unknown.
+
+References: [EDK II PCD PPI header](https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h), [EDK II PEI callback dispatch](https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c).

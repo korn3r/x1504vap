@@ -233,3 +233,15 @@ The fixed callsites around `0xFFC81Bxx–0xFFC824xx` include addresses for 00:1F
 - Whether either object-based caller can supply encoded base 0x000FD000 (BDF 00:1F.5, register base 0).
 - Whether the routine executes during this platform's TempRamInit path.
 - Whether any caller writes 00:1F.5:0xDC before VTF reads it. Note that VTF's read occurs before TempRamInit, so FSP-T writes cannot explain the earlier VTF sample in the same boot; they can only affect later state or a subsequent boot/reset path.
+
+
+## Follow-up: provenance of the two object-based 0xDC writer callers
+
+The object-based calls at 0xFFC860D1 and 0xFFC86167 were expanded one layer:
+
+- 0xFFC8607E (called by higher-level wrappers 0xFFC861C0/0xFFC861E7/0xFFC8620E and byte/word accessors) receives an object pointer in its first stack argument. In its PCI-config path it loads a pointer from `[object+0x4C]`, then forwards the two DWORDs at that pointed-to object (`[ptr]`, `[ptr+4]`) as the 64-bit encoded PCI base to 0xFFC85BB2.
+- 0xFFC86110 has the same object layout and forwards the same base pair to 0xFFC85BB2.
+- The relevant object also supplies fields at offsets +0x3C, +0x40, +0x42, +0x44, and +0x48 to select access mode/width and operation parameters. Their full structure identity and producer are not yet established.
+- The mode-0 branches in 0xFFC8607E/0xFFC86110 build an MMIO address from object fields and do not call the PCI-config writer. The 0xDC write path is reached only through the alternate PCI-config mode.
+
+This narrows the next trace target to the producer of the object passed into 0xFFC8607E/0xFFC86110, specifically its `+0x4C` pointer and the two DWORD encoded base values. It still does not establish that the encoded base is 0x000FD000 (00:1F.5), nor that this operation executes during TempRamInit.

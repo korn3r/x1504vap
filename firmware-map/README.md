@@ -125,3 +125,5 @@ The current Linux configuration is useful for device enumeration and hardware co
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — the VTF's previously unknown GUID is confirmed as `EFI_PEI_CORE_FV_LOCATION_PPI`; its descriptor-list scan selects an FV for the PEI Foundation entry resolver. Runtime selected FV and FSP-M UPD remain unknown.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — Volume Top's final call matches the PI EFI_PEI_CORE_ENTRY_POINT ABI; its 0x24-byte context matches EFI_SEC_PEI_HAND_OFF layout and it consumes the standard EFI_PEI_CORE_FV_LOCATION_PPI with BFV fallback. Runtime selected FV remains unknown.
+
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-T TempRamInit output registers resolve the primary CAR range and PPI-list source address (0xFEF3FFC0); VTF fills descriptor 0/1 interface pointers with TempRamInit end and the recovered ADLUPD_T pointer. FV-location descriptor contents remain unknown.

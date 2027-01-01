@@ -453,3 +453,43 @@ The FV_BB PEI APRIORI file places NvramPei at position 3 and PegaPeim at positio
 2. Inspect all code that can write selectors D0–D3 after PegaPeim's PEI execution and before PegaBsDxe's DXE entrypoint.
 3. Trace the platform/board configuration controlling SiInitPreMem's port-0x74/0x75 sequence, without assigning undocumented meanings to indices 0x0A/0x0B.
 4. Keep any proposed runtime inspection of `0xFE001024` read-only and first establish the address mapping; do not use arbitrary `devmem` reads or direct port I/O as a substitute for mapping evidence.
+
+
+## 13. Address-family and indirect-write follow-up (2027-01-01)
+
+A second pass searched the repository for the surrounding address family (`0xFE001000`, `0xFE001004`, `0xFE001008`, `0xFE001010`, `0xFE001018`, `0xFE001020`, `0xFE001024`, `0xFE001028`, `0xFE001030`, `0xFE001040`) and rechecked the known generic memory-access interface in the SiInitPreMemFsp C56C record.
+
+### 13.1 What the address-family search adds
+
+- The indexed repository search returns no additional exact references for `0xFE001004`, `0xFE001008`, `0xFE001010`, `0xFE001018`, `0xFE001028`, `0xFE001030`, or `0xFE001040`.
+- Search for `0xFE001000` finds unrelated page-table/address-mask instructions in two images; those instructions do not establish an access to the PegaPeim state byte.
+- Existing direct references remain concentrated on `0xFE001020`, `0xFE001022`, and `0xFE001024`.
+- This is a repository code-search result, not a byte-complete census of every extracted executable. Literal pools, computed addresses, pointer-based writes, and unindexed binary artifacts can be missed.
+
+### 13.2 Generic memory-write interface is not yet a bit-2 writer
+
+The SiInitPreMemFsp C56C record exposes generic memory accessors, including:
+- destination interface slot `+0x24`: memory write8;
+- destination interface slot `+0x28`: memory write16;
+- destination interface slot `+0x20`: memory read32.
+
+The traced callers pass `0xFE001020` or `0xFE001954` to the read32 method, and `0xFE001022` to the write8 method. The latter masks the value with `0x7A` before writing. No traced call passes `0xFE001024` to the write8/write16 methods. Therefore the existence of a generic indirect writer is confirmed, but a callsite using it to modify the bit-2 gate is not identified.
+
+### 13.3 Updated evidence classification
+
+**Confirmed**
+- The address family has known direct consumers/writers at +0x20, +0x22 and +0x24 as documented above.
+- The C56C interface includes generic memory write methods.
+- The traced C56C write callsite targets +0x22, not +0x24.
+- No additional literal address-family matches in the repository search identify a writer of bit 2 at +0x24.
+
+**Unknown**
+- Whether another caller passes +0x24 (or an equivalent computed pointer) to a generic write method.
+- Whether a whole-structure copy or wider store initializes +0x24.
+- Whether the address range is a memory-mapped hardware register, firmware shared state, or another mapped object. No semantic label is assigned.
+
+### 13.4 Next bounded targets
+
+1. Search every caller of the C56C memory write8/write16 interface, not just the SiInitPreMemFsp callsites, and record the address argument dataflow.
+2. Inspect remaining firmware modules for whole-block initialization/copy patterns whose destination can alias `0xFE001020–0xFE001027`.
+3. Keep the bit-2 source classified Unknown until a concrete store or producer dataflow is found.

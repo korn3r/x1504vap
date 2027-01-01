@@ -396,3 +396,15 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - **Volume Top entry preamble audit (2027-01-02):** TE metadata confirms entry VA `0xFFFFAED8` (ImageBase `0xFFFFAC58`, EntryPoint RVA `0x280`). The startup sequence performs CF8/CFC/CF9 I/O, RDTSC/MMX saves, GDT/CR0/CR4/segment setup, then far-jumps to `0xFFFFAF40`; POST/PIC setup proceeds through `0xFFFFE088/0xFFFFE098` before reaching FSP-T selector `0xFFFFAF4A`. No direct store to the three VTF UPD blocks or tracked PD_T fields was found in this preamble. The raw FV_BB1 archive is tracked, but reset-vector bytes and the SEC/bootblock transfer into the TE entrypoint are not yet represented by a tracked disassembly. `0xFFFFFFFC=0xFFFC0000` is BFV-base evidence, not a decoded reset-vector branch. See `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.
+
+
+## 2027-01-02 reset-vector and early VTF handoff
+
+A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../touchpad/vtf-reset-entry-2027-01-02/):
+
+- The reset vector at aggregate file offset `0xFFFFF0` decodes as `jmp 0xAED8`; under the reset CS base `0xFFFF0000`, this reaches primary VTF entry `0xFFFFAED8`.
+- Primary and backup VTF TE bodies (16,912 bytes each, aggregate offsets `0xFFADE8` and `0xFBADE8`) produced no differences in the user-run `cmp` checks.
+- The far pointer at `0xFFFFB0AE` encodes offset `0xFFFFAF40`, selector `0x0010`; the VTF switches into the 32-bit path there.
+- The early 32-bit path performs the PCI `00:1F.5:0xDC` bit-`0x10` test, selects/validates the FSP-T FV, locates the FSP_INFO_HEADER, selects one of three stack slots, and jumps to TempRamInit.
+
+**Evidence boundary:** this confirms the static reset-to-VTF transition and the three-way FSP-T handoff structure. It does not prove that the selected `ADLUPD_T` bytes are immutable before TempRamInit. Runtime mutation remains open; see the linked analysis for exact offsets and limitations.

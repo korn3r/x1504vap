@@ -226,3 +226,21 @@ The uploaded files in `FW_DUMP/fvbb1-full-disasm/` were fetched and checked agai
 The targeted re-check reproduced the key instruction sequences already documented above: `0xFFFFBA1C` copies/updates the three-entry descriptor list and conditionally assigns the ADLU/PD_T pointer to the FC4DD4F2 entry; `0xFFFFC091` uses the PEI Services slot at `+0x20`; and the HOB helper cluster is present at `0xFFFFC342`–`0xFFFFC401`. No new direct code reference to the FC4DD4F2 GUID address `0xFFFFE160` was found in the listing; the GUID remains a data-table entry.
 
 No change to the evidence assessment in Sections 7–8 is warranted from this upload alone. The producer of the incoming XMM6 value and the dynamic image that receives the descriptor list remain the highest-priority unresolved paths.
+
+## 12. SEC handoff ABI and FV-location PPI scan cross-check (2027-01-01)
+
+The Volume Top path has been cross-checked against the PI PEI Foundation entry ABI.
+
+At 0xFFFFBD78, the routine pushes the prepared PPI-list pointer (EDI), then the handoff pointer (EBX), and calls the image entrypoint. The resulting IA32 EFIAPI arguments are SecCoreData=EBX and PpiList=EDI. This matches EFI_PEI_CORE_ENTRY_POINT.
+
+0xFFFFBB74 constructs a 0x24-byte stack object and writes DataSize=0x24. The DWORD offsets match EFI_SEC_PEI_HAND_OFF: +0x04 BootFirmwareVolumeBase, +0x08 BootFirmwareVolumeSize, +0x0C TemporaryRamBase, +0x10 TemporaryRamSize, +0x14 PeiTemporaryRamBase, +0x18 PeiTemporaryRamSize, +0x1C StackBase, +0x20 StackSize. The assigned values and arithmetic are detailed in the FSP dispatch boot-path report; structural match is strong, while every runtime range/value has not been independently validated.
+
+The descriptor-list source returned by 0xFFFFBA1C is scanned for 52888EAE-5B10-47D0-A87F-B822ABA0CAF4. If present, the first DWORD in the PPI interface is passed as candidate FV address to the image resolver; handoff BFV base is retained as fallback. If absent, BFV base is used for both inputs.
+
+The source list pointer is computed as Arg2 + floor((Arg1 - floor(Arg1/2))/2). The local 0x24-byte copy at 0xFFFFE118 is only a snapshot of the first three descriptors; the returned/scanned list pointer remains the source pointer.
+
+Confirmed: entry ABI, handoff-sized structure, standard PPI GUID comparison, interface first-DWORD consumption and BFV fallback.
+
+Strongly inferred: this is the SEC-to-PEI Foundation handoff and the selected image is the PEI Core.
+
+Unknown: runtime PPI-list address/content, actual FV-location PPI presence/value, BFV base, selected FV and entrypoint. See the FSP dispatch boot-path analysis.

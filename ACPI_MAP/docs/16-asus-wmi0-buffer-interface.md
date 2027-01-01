@@ -381,3 +381,13 @@ Static disassembly of FV_MAIN_WRAPPER module PegaBsDxe (PE32+ x86-64, SHA-256 `8
 - Writes the allocated address to `[RAMB+0x2A]`, i.e. PMIM.
 
 This explains the firmware-side PMIM producer and matches the size/type of the observed runtime WMIA region. PegaBsDxe reads RAMB; it does not initialize D0–D3 in the inspected path. The RAMB writer remains unknown. Full instruction-level evidence: [WMI0 RAMB/PMIM provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 3.5 Runtime ACPICA confirmation (2027-01-01)
+
+Read-only user queries returned:
+
+- `evaluate \\_SB.RAMB` → `0x73EFE018`.
+- `evaluate \\_SB.PMIM` → `0x73EF5000`.
+
+Therefore RAMW occupies `0x73EFE018–0x73EFE117`; PMIM is stored at `0x73EFE042` and contains the WMIA base `0x73EF5000`. WMIA occupies `0x73EF5000–0x73EFDFFF`. Both intervals are within the previously observed ACPI NVS reservation `0x73E11000–0x73EFEFFF`, and do not overlap. The RAMB value is now runtime-confirmed; its firmware initializer and the owner of the 0x100-byte RAMW backing structure remain unknown. See [the full provenance audit](../../firmware-map/inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).

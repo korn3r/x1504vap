@@ -221,3 +221,49 @@ The context argument used by the C56C wrappers is not established as an uncondit
 - The raw firmware default at this field is zero; runtime caller-supplied FSPM_UPD may differ.
 
 The generic C56C wrappers use this context pointer and compute effective address `*(UINT32 *)(Context+0xF97C) + caller_offset`. The C56C callbacks then perform the memory access at that address. The runtime NvsBufferPtr and its `+0xF97C` field value are not established. See the RAMB/PMIM provenance audit, section 15, and the relocation-map report's FSPM_ARCH_UPD analysis.
+
+
+## 10. Resolve the eight indirect calls through context-interface slot +0x64 (2027-01-01)
+
+The eight callsites previously grouped as possible PCD pointer setters all dispatch through the copied C56C interface table at `context+0x14784`. The table initializer assigns source record offset `+0x80` to `0xFF7F4A28`; because the copy begins at source record `+0x1C), this becomes context-interface slot `+0x64`.
+
+Function `0xFF7F4A28` is a DWORD fill routine, not a PCD method:
+
+```asm
+ff7f4a28: mov ecx,DWORD PTR [esp+0x8]  ; count in DWORDs
+ff7f4a2c: test ecx,ecx
+ff7f4a30: mov eax,DWORD PTR [esp+0xc]  ; fill value
+ff7f4a34: push edi
+ff7f4a35: mov edi,DWORD PTR [esp+0x8]  ; destination
+ff7f4a39: rep stos DWORD PTR es:[edi],eax
+ff7f4a3b: pop edi
+ff7f4a3c: mov eax,DWORD PTR [esp+0x4]  ; return destination
+ff7f4a40: ret
+```
+
+Its effective cdecl argument contract is `(Destination, DwordCount, FillValue)`; the count is in DWORDs, not bytes. This resolves the apparent slot-number coincidence: PCD_PPI.SetPtrEx also occupies offset `+0x64` in the standard PCD_PPI layout, but the object at `context+0x14784` is the C56C private memory/I/O callback table, and its slot `+0x64` points to this fill routine.
+
+### Callsite argument decoding
+
+| Callsite | Destination | DWORD count | Fill value | Bytes written |
+|---|---|---:|---:|---:|
+| `0xFF81A26D` | local buffer at `[ESP+0x114]` (after stack adjustment) | `0x20` | `0` | `0x80` |
+| `0xFF861656` | local buffer at `[ESP+0x94]` (after stack adjustment) | `0x20` | `0` | `0x80` |
+| `0xFF8625BE` | local buffer at `[ESP+0x44]` (before call) | `2` | `0x0A` | `8` |
+| `0xFF862B87` | local buffer at `[ESP+0x58]` (before call) | `2` | `0x0A` | `8` |
+| `0xFF86C409` | local buffer at `[ESP+0x650]` (before call) | `0x120` | value in `ECX` | `0x480` |
+| `0xFF86D56F` | local buffer at `[ESP+0x114]` (before call) | `4` | `0x7FFFFFFF` | `0x10` |
+| `0xFF86D581` | local buffer at `[ESP+0x130]` (before call) | `4` | `0` | `0x10` |
+| `0xFF86F429` | local buffer at `[ESP+0x4C]` (before call) | `2` | `0x0A` | `8` |
+
+The destination stack offsets above are descriptive local-buffer locations at the callsites; the authoritative argument order is established by the callee's stack reads. The `0xFF86C409` fill value is dynamically supplied in ECX.
+
+### Evidence classification
+
+- **Confirmed:** C56C record `+0x80` is initialized to `0xFF7F4A28); the `0xB8)-byte record copy maps it to context-interface `+0x64`.
+- **Confirmed:** `0xFF7F4A28` fills a destination with a repeated DWORD value and returns the destination pointer.
+- **Confirmed:** all eight listed indirect calls use this interface slot; they are not PCD_PPI.SetPtrEx calls and provide no evidence of writes to DynamicEx token `0x30005`.
+- **Correction:** the immediate values `0x20`, `0x120), `4), and `2` are DWORD counts, not byte lengths. The resulting byte counts are respectively `0x80`, `0x480`, `0x10), and `8`.
+- **Unknown:** the higher-level purpose of each initialized buffer and the semantic meaning of the dynamic fill value at `0xFF86C409`.
+
+This supersedes any tentative interpretation of these eight `+0x64` calls as PCD pointer setters.

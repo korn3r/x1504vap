@@ -5119,3 +5119,40 @@ Withdraw the immediately preceding note claiming `[ESP+0x48]` is outside the cop
 - **Confirmed (static):** FSP-M also fails the MemoryDiscovered callback's non-AllocatePages path because DWORD4=1, although its DWORD5 passes the two preceding masks.
 - **Confirmed (static):** neither route in this RomLayoutPei implementation is shown publishing FSP-M via its FV-info processing path.
 - **Still unknown:** the actual early mechanism that makes the FSP-M image available to the platform PEI environment and the indirect caller of `FspMemoryInit`. The MemoryDiscovered notification is post-memory and cannot explain the initial PreMem launch.
+
+
+## Follow-up: API-mode hypothesis and bounded Volume Top caller audit (2027-01-01)
+
+### Intel FSP boot-mode requirements
+
+Intel FSP EAS v2.4 Errata A distinguishes mandatory API Mode (§7.1) from optional Dispatch Mode (§7.2). In API Mode, the bootloader calls `FspMemoryInit()` after `TempRamInit()` and before continuing platform initialization. In Dispatch Mode, the bootloader provides the FSP-M PEI FV to a PEI environment and dispatches its PEIMs; the specification's normal flow uses the FSP-M PEI Core, while the alternate flow permits a bootloader PEI Core in BFV and requires the bootloader to install FSP-M `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` when ready. The specification also requires valid DynamicEx PCD values before FSP-M FV publication when those are needed.
+
+Both local FSP-M headers have `ImageAttribute=0x0003`, which establishes support/capability bits but does not select the active flow. Therefore API Mode remains a live hypothesis, not a conclusion.
+
+### Volume Top code audit
+
+Source: Volume Top TE SHA-256 `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`, archive path `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/disassembly.asm`.
+
+The audited SEC/Volume Top path:
+- constructs the SEC-to-PEI handoff and CAR PPI list;
+- scans the PPI list for `EFI_PEI_CORE_FV_LOCATION_PPI`;
+- falls back to BFV when no matching descriptor is found;
+- resolves the selected PE/TE PEI Foundation entry and invokes it at `0xFFFFBD78` with the handoff and PPI list.
+
+No FSP-M `FspMemoryInit` invocation or FSP-M entrypoint calculation was identified in the reviewed Volume Top disassembly. The dynamic call at `0xFFFFBD78` is the resolved PEI Core entrypoint, not an identified FSP-M API call. This is a bounded static finding for this TE image, not a firmware-wide proof that no other SEC/bootblock code invokes FSP-M.
+
+### Reconciled candidate paths
+
+1. **Dispatch Mode:** local evidence currently shows the VTF's CAR PPI list has only three entries, terminates at the third, and contains no `EFI_PEI_CORE_FV_LOCATION_PPI`; the resolver therefore follows BFV fallback and strongly indicates BB1 PEI Core. The BB1 `RomLayoutPei` FV-info publisher has been audited at instruction level: FSP-M ROML records 6 and 21 fail the initial loop's DWORD5 bit-0x02 gate; the MemoryDiscovered callback also fails the FSP-M records' DWORD4-zero predicate after the DWORD5 masks pass. Thus neither analyzed RomLayoutPei route establishes FSP-M FV publication. The 49EDB1C1 publisher inside FSP-M `FspInitPreMem` publishes the FSP-S FV, not FSP-M; FV_BB `FspmWrapperPeim` publishes only measurement-exclusion metadata.
+2. **API Mode:** architecturally plausible because API Mode is mandatory and Dispatch Mode optional in EAS, but no actual caller has been located. The VTF disassembly does not contain the call. A possible caller must therefore be sought in code executed before or outside the analyzed Volume Top path (reset/SEC/bootblock/FSP-T integration) or in another platform-specific mechanism.
+3. **Custom flow:** remains possible until the caller and runtime FSP-M entry selection are identified.
+
+### Next search scope
+
+Do not limit the caller search to PEI PEIMs. Search the complete reset/SEC path and all firmware executable objects for code that:
+- obtains an FSP-M base from ROML/flash metadata or a platform-specific pointer;
+- reads `FspMemoryInitEntryOffset` from the FSP_INFO_HEADER (header offset +`0x38`), or otherwise computes base+`0x220`;
+- invokes the computed address with the FSP API ABI, including the UPD argument and HOB-list output argument;
+- selects primary `0xFFB30000` versus backup `0xFF7E2000` and supplies the actual configuration pointer.
+
+Do not infer that FvBb1Pei's later PCD write is the API caller: its observed PcdFspmBaseAddress write occurs in a BB1 PEIM, while the caller may need to run earlier. Keep runtime `FSPM_UPD`, ADLU/PD_M provenance, and `NvsBufferPtr` unresolved until an actual argument-producing callsite is found.

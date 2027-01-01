@@ -736,10 +736,10 @@ The current Windows evidence is useful but is **not yet a complete Windows ACPI/
 
 | Windows-side identity | Firmware declaration / relationship | Evidence and boundary |
 |---|---|---|
-| `ACPI\\ASUS2018` | DSDT `\\_SB.ASUP`, `_HID = "ASUS2018"` | Windows device inventory associates it with `asussci2.inf` version `3.1.73.0`. The INF also matches `ACPI\\ASUS2025`; that INF match alone does not prove an ASUS2025 device is present. |
-| `ACPI\\ASUP1301` | DSDT `\\_SB.PC00.I2C1.TPD0`; `_INI` selects `ASUP1301` for `TPDT=5, TCTP=8` | Windows device inventory records a separate `ACPI\\VEN_ASUP&DEV_1301` / `ACPI\\ASUP1301` device associated with `oem36.inf`. Do not conflate it with ASUS2018 or the ASUS WMI control device. |
-| `ACPI\\PNP0C14\\ATK_0` | DSDT `\\_SB.ATKD`, `_HID = PNP0C14`, `_UID = "ATK"` | `AsusWmiAcpi.sys` passes this instance name to `IoWMIExecuteMethod`; this is the ASUS WMI management/control path. It is not the ASUP1301 HID/I²C data path. |
-| WMI0 / UAT2 instance names | DSDT root devices `\\WMI0` and `\\UAT2`, both `PNP0C14` | Their AML declarations are indexed, but Windows runtime instance names and consumers have not yet been mapped. |
+| `ACPI\ASUS2018` | DSDT `\_SB.ASUP`, `_HID = "ASUS2018"` | Windows device inventory associates it with `asussci2.inf` version `3.1.73.0`. The INF also matches `ACPI\ASUS2025`; that INF match alone does not prove an ASUS2025 device is present. |
+| `ACPI\ASUP1301` | DSDT `\_SB.PC00.I2C1.TPD0`; `_INI` selects `ASUP1301` for `TPDT=5, TCTP=8` | Windows device inventory records a separate `ACPI\VEN_ASUP&DEV_1301` / `ACPI\ASUP1301` device associated with `oem36.inf`. Do not conflate it with ASUS2018 or the ASUS WMI control device. |
+| `ACPI\PNP0C14\ATK_0` | DSDT `\_SB.ATKD`, `_HID = PNP0C14`, `_UID = "ATK"` | `AsusWmiAcpi.sys` passes this instance name to `IoWMIExecuteMethod`; this is the ASUS WMI management/control path. It is not the ASUP1301 HID/I²C data path. |
+| WMI0 / UAT2 instance names | DSDT root devices `\WMI0` and `\UAT2`, both `PNP0C14` | Their AML declarations are indexed, but Windows runtime instance names and consumers have not yet been mapped. |
 
 Sources: [Windows driver analysis](../../ACPI_MAP/research/windows-driver-analysis.md), [Windows driver / ACPI correlation audit](../../ACPI_MAP/research/windows-driver-acpi-correlation-audit.md), and the DSDT baseline above.
 

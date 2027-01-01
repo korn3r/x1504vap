@@ -40,7 +40,9 @@ Follow-up to the PCD database v7 decode for the FV_BB1 PcdPeim Raw section:
   - token-space GUID pointer `0x1740`;
   - DynamicEx token `0x30004`;
   - callback address `0x286`.
-- This is consistent with registering the SKU-delta routine as a callback for the PCD token used to select the SKU. The exact API identity should remain provisional until helper `0x972` and the PCD interface method are mapped against the protocol ABI.
+- **Confirmed:** helper `0x972` is the PCD_PPI `CallbackOnSet` wrapper (registration flag `1`). It registers callback `0x286` for token `0x30004` in token space `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`. The PCD_PPI table maps this method to slot `+0x6C`.
+- **Confirmed:** after applying the SKU-delta records, the callback at `0x286` calls helper `0x995` with the same GUID/token/callback tuple. Helper `0x995` uses flag `0` and cancels the registration; it does not set the PCD value of token `0x30004`.
+- **Inferred:** token `0x30004` is the SKU-selection trigger. Its Raw descriptor is DATA/UINT16, consistent with the callback reading a WORD selector, but its symbolic PCD name remains unknown.
 - The alternative branch locates several PPIs and invokes helpers `0x15C9` / `0x15A0` with static descriptors at `0x1884`, `0x1860`, `0x1890`, and `0x186C`. The two known descriptors at `0x1884` and `0x1890` correspond to the PCD PPIs previously decoded. Do not infer successful runtime installation from static descriptor references.
 
 ## PCD values and SKU delta findings
@@ -70,8 +72,9 @@ The complete SKU delta parser output in `cmd-output.txt` showed:
 ## Evidence limits
 
 - Confirmed: GUID-HOB lookup helper; SKU delta traversal and byte-write loop; local-token descriptor types and offsets; no matches in the parsed SKU delta entries.
-- Observed: static callback-registration callsite references token `0x30004` and callback `0x286`.
-- Inferred: the callback is intended to apply SKU deltas when the SKU-selection PCD changes.
+- Confirmed: PcdPeim statically registers callback `0x286` on token `0x30004`, and the callback reads token `0x30005` and applies SKU-delta byte writes.
+- Confirmed: the callback cancels its own registration after processing.
+- Unknown: whether registration succeeds and callback executes on this platform, which module writes token `0x30004`, and the runtime contents/size of token `0x30005`.
 - Unknown: runtime HOB creation/contents, callback registration success, selected runtime SKU, and any later writes to the three BOOLEAN PCDs.
 
 
@@ -90,6 +93,7 @@ For IA32 (4-byte function pointers), the two PEI PCD interfaces have different S
 - SetBool: +0x50
 - SetBoolEx: +0x68
 - CallbackOnSet: +0x6C
+- CancelCallback: +0x70
 
 ### gEfiPeiPcdPpiGuid / EFI_PEI_PCD_PPI (01F34D25-4DE2-23AD-3FF3-36353FF323F1)
 
@@ -1499,3 +1503,16 @@ This shifts the next writer search toward the producer of the SKU-delta/configur
 ### PCD interface GUID cross-reference inventory (2027-01-01)
 
 Committed input: `touchpad/pcd-30005-setter-audit-2027-01-01/pcd-interface-guid-crossref.jsonl` (Git blob SHA `04d38ec5e553ba7e8ff3bdffacae2108557b4274`). Parsed result: 116 object records, 0 JSON parse errors, 207 `+0x30` call candidates, 179 `+0x4C` candidates, 16 `+0x64` candidates. 52 objects have at least one PCD GUID hit (43 `PCD_PPI` hit records and 30 `EFI_PEI_PCD_PPI` hit records; objects can contain both). The GUID hit is an object-level `.data` occurrence, not by itself proof that a particular call receiver was acquired with that GUID. Confirm the lookup dataflow per callsite. For `PlatformInitPreMem` SHA `f9c77d...`, the helper-to-lookup dataflow and exact bytes at `.data+0x1E0` establish the `PCD_PPI` receiver and validate the `+0x4C` call at `0xFFC99BF9`.
+
+### Callback implementation cross-check (2027-01-01)
+
+The FSP-M PcdPeim PCD_PPI function table is in `.data` immediately after `PCD_PPI_GUID`; entries 28 and 29 point to `0xFFB36FCA` and `0xFFB36FED`. These are the callback-register and callback-cancel wrappers respectively. The wrappers pass flag `1` / `0` to common helper `0xFFB37485`, which resolves the DynamicEx token and adds/removes the callback address in the per-token callback slots (eight slots are scanned).
+
+Callsite pair:
+- Register: `0xFFB36BE7–0xFFB36BF6`, callback `0xFFB368DE`, token `0x30004`, token-space GUID pointer `0xFFB37D98`.
+- Cancel: `0xFFB36A17–0xFFB36A26`, same callback/token/GUID.
+- GUID bytes at `0xFFB37D98`: `49 F0 AF A1 EB FD 2A 44 B3 20 13 AB 4C B7 2B BC` = `A1AFF049-FDEB-442A-B320-13AB4CB72BBC`.
+
+The FV_BB1 primary/backup copy has the same structure: PCD_PPI table entries 28/29 point to `0xFFFCB122` / `0xFFFCB145`; it registers callback `0xFFFCaa36` on token `0x30004` at `0xFFFCAD3F–0xFFFCAD53` and cancels it at `0xFFFCAB6F–0xFFFCAB83`.
+
+Static registration is confirmed; runtime callback execution is not.

@@ -220,3 +220,15 @@ These findings are examples of the internal implementation graph. PPI/HOB GUIDs 
 - Cross-check of all 157 current SSDT Device declaration records finds no matching terminal names for these seven UIDs.
 - Do not infer Device existence or runtime participant behavior from GHID mapping or INF model support. Missing xh_adlLP/SSDT11 AML and other platform variants remain coverage gaps.
 - Next: search by returned INTC _HID values across all tables and recover SSDT11; then audit WMI0/UAT2/ATKD/WFDE/WFTE separately.
+
+### 2.10 Windows PNP0C14 endpoint audit
+
+**Completed:** [Windows PNP0C14 endpoint audit](inventories/windows-pnp0c14-wmi-endpoint-audit.md).
+
+- Five distinct providers (WMI0, UAT2, ATKD, WFDE, WFTE) are declared in DSDT and present in the supplied Windows PnP snapshot. Do not merge their _WDG/GUID namespaces.
+- ATKD _WDG contains GUID 97845ED0-4E6D-11DE-8A39-0800200C9A66, an exact match to the GUID embedded in AsusWmiAcpi.sys; AML target is three-argument WMNB under \\_SB.ATKD. Strong provider linkage; runtime calls still need tracing.
+- WMI0 _WDG is 0x1B8 bytes / 22 records and contains WM05/06/07 GUIDs, distinct from the ASUS ATKD GUID. WMI0 also declares SystemMemory region \\WMIA at \\_SB.PMIM.
+- UAT2 exposes ASMS command dispatch, including EC-backed MSCF/MCUT/MBTT helper paths. WFTE WMTE can update shared PDAT and notify WFDE; WFDE _WED returns PDAT for event 0xD0.
+- Windows PnP instance ATK differs from prior driver string ATK_0; retain the discrepancy unresolved. Microsoft WmiAcpi PnP binding is not AsusWmiAcpi.sys.
+
+Next: complete WMI0 GUID/object-ID/method map, then trace Windows ASUS user-mode → kernel driver → ATKD WMNB calls and audit UAT2/WFDE/WFTE consumers.

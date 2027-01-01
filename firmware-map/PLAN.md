@@ -210,3 +210,6 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [ ] Audit every caller of the SiInitPreMemFsp C56C generic memory write8/write16 interface; determine whether any passes 0xFE001024 or an alias. Current traced write8 caller targets 0xFE001022 only.
 - [ ] Search remaining firmware images for whole-block initialization/copy destinations aliasing 0xFE001020–0xFE001027. Keep bit 2 at +0x24 Unknown until a concrete writer is found.
+
+- [ ] Resolve the physical/mapped base at SiInitPreMemFsp context+0xF97C. C56C helper wrappers compute this base plus a caller-supplied offset; do not assume the base aliases 0xFE000000 or any other region without evidence.
+- [ ] Audit C56C write8/write16/write32 calls with the corrected slots (+0x28/+0x2C/+0x30) for any target aliasing 0xFE001024. The confirmed direct write8 call at 0xFFB5A6D9 targets 0xFE001022.

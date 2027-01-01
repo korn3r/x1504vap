@@ -4848,3 +4848,52 @@ Source: same `PlatformInitPreMem` TE image and disassembly listed above.
 
 ### Next
 Identify the provider/database for token space `72D1FFF7-192A-B942-955A-67536EA42A9F` by searching PCD database initialization and token-space GUID descriptors across the firmware volumes. Then resolve the returned pointer consumers at `0xFFC94D2C` onward. Do not assign FSPM_UPD semantics until the pointer layout or data flow proves it.
+
+
+## Correction — PlatformInitPreMem token-space GUID byte order and returned-pointer consumers (2027-01-01)
+
+This section supersedes the immediately preceding PlatformInitPreMem note's incorrect GUID decode.
+
+### Correct GUID decode
+
+- The 16 bytes beginning at VA 0xFFC9B0B8 are: F7 FF D1 72 2A A4 19 42 B9 95 5A 67 53 6E A4 2A.
+- EFI_GUID byte order decodes these bytes as 72D1FFF7-A42A-4219-B995-5A67536EA42A.
+- This exactly matches the token-space GUID already documented in touchpad/pcd-db-followup-2026-12-30/ANALYSIS.md, where it is identified as PCD database GUID-table index 2.
+- The previous decode 72D1FFF7-192A-B942-955A-67536EA42A9F was incorrect and must not be used.
+
+### Existing cross-module evidence
+
+The repository already establishes use of this same GUID in:
+- PlatformConfigTool (main TE SHA 94a34f173231df799b57c867b2df732bf056ac112302789497441e6085ab56d7): PI EFI_PEI_PCD_PPI DynamicEx SetPtr/GetPtr for tokens 0x50000017 and 0x50000019, and SetPtr for 0x5000001A.
+- The same PlatformConfigTool image writes DynamicEx token 0x50000015 via SetBool(+0x34).
+- The PCD database Raw section is BuildVersion 7, GUID table offset 0xEA4, GUID table count 10; the GUID is documented as GUID-table index 2.
+These are shared token-space identity evidence, not proof that the different token IDs have the same meaning.
+
+### PlatformInitPreMem returned-pointer data flow
+
+Source: PlatformInitPreMem TE SHA f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4.
+
+- At 0xFFC94D16–0xFFC94D1B, code requests DynamicEx token 0x50000023 through the PI PCD PPI GetPtr wrapper 0xFFC9998A; returned EAX is saved in ESI.
+- At 0xFFC94D20–0xFFC94D27, it requests token 0x50000024; returned EAX is saved in EDI.
+- At 0xFFC94D33–0xFFC94D39, it passes ESI as the value argument to a PCD setter at method slot +0x44, with standard platform token 0x13D.
+- At 0xFFC94D41–0xFFC94D47, it passes EDI as the value argument to the same setter slot, with standard platform token 0x13F.
+- The same two-token sequence is duplicated at 0xFFC9633A–0xFFC9636B, 0xFFC96DEE–0xFFC96E1F, and 0xFFC9794C–0xFFC9795D (the last sequence continues beyond the shown range).
+- Thus the two DynamicEx GetPtr results are not merely checked: they are forwarded as values to two standard PCD setter calls. This provides a concrete consumer relationship between {72D1FFF7-A42A-4219-B995-5A67536EA42A, 0x50000023/24} and platform tokens 0x13D/0x13F.
+
+### Assessment
+
+**Confirmed static**
+- Correct token-space GUID is 72D1FFF7-A42A-4219-B995-5A67536EA42A.
+- GetPtr tokens 0x50000023 and 0x50000024 return pointers which are passed as values to PCD setter calls for tokens 0x13D and 0x13F, respectively.
+- This module uses the same GUID-table-index-2 token space as PlatformConfigTool.
+
+**Unknown**
+- Symbolic names and exact types/sizes for DynamicEx tokens 0x50000023 and 0x50000024.
+- Whether the returned pointers point to FSP-M UPD, FSP-S UPD, vendor policy blocks, or other structures. No such semantic assignment is justified yet.
+- Exact symbolic names and consumers of standard tokens 0x13D and 0x13F.
+- Whether the pointers are non-NULL or the setter calls succeed at runtime.
+
+**Next**
+- Decode the FV_BB1 PCD database ExMap rows for GUID-table index 2 and token IDs 0x50000023/24, including local-token descriptors, data-size table entries, and any default pointer/value storage.
+- Independently resolve standard platform tokens 0x13D/0x13F in the same database.
+- Then trace downstream consumers of the two standard tokens and compare their data layouts with the FSPM_UPD/FSPS_UPD structures. Do not equate these with FSP UPDs until the database descriptors and consumers support it.

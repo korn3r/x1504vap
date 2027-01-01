@@ -221,3 +221,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [ ] Resolve the SEC-side `EFI_PEI_CORE_FV_LOCATION_PPI` descriptor-list producer and runtime `PeiCoreFVLocation` value. Map the fallback field to `EFI_SEC_PEI_HAND_OFF` and determine whether VTF enters the BB1 PEI Core or primary/backup FSP-M PEI Core. Only then trace the selected FSP-M entry's `FSPM_UPD` argument and runtime `NvsBufferPtr`.
 
 - [ ] Resolve runtime inputs to the SEC-to-PEI handoff in Volume Top: original ECX/EDX values, 0xFFFFFFFC value, PPI-list source pointer, EFI_PEI_CORE_FV_LOCATION_PPI descriptor and interface value. Then identify actual BFV/FSP-M FV and PEI Core entrypoint. Static candidates alone do not prove selected FV.
+
+- [ ] Trace who initializes the CAR-resident PPI descriptor array at the primary TempRamInit-derived address 0xFEF3FFC0. VTF writes the first two interface pointers but does not initialize descriptor flags/GUID pointers. Identify the descriptor carrying EFI_PEI_CORE_FV_LOCATION_PPI and its runtime interface value. Also resolve the anomalous handoff +0x1C StackBase calculation (0x0000BF00).

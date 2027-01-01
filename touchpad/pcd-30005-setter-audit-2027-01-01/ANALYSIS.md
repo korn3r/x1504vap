@@ -245,3 +245,8 @@ The local-token Set16 path was also checked because FV_MAIN_WRAPPER token `0x300
 - The strict scan of the 43 `PCD_PPI_GUID`-hit objects found no literal local token `0x1E2` or DynamicEx token `0x30004` in the reviewed `+0x40` Set16 call windows. Other `+0x40` calls in `SiInitPreMemFsp`, `SiliconPolicyPeiPreMem`, and `SbPei` remain unclassified unless their receiver is proven to be PCD_PPI.
 
 **Conclusion:** the standard/local `PCD_PPI.Set16` examples found so far write other platform tokens. No writer of the callback trigger token `A1AFF049-...:0x30004` is confirmed. Dynamic token arguments or direct PCD database writes remain possible.
+### Callback ABI reference
+
+EDK II `PCD_PPI_CALLBACK` passes `(Guid, CallBackToken, TokenData, TokenDataSize)`. The firmware callback reads a WORD through `TokenData` (`[EBP+0x10]`). In the FV_MAIN_WRAPPER Raw database, token `0x30004` is DATA/UINT16. This strongly supports interpreting `0x30004` as the SKU selector monitored by the callback, while its symbolic name remains unknown.
+
+References: https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Ppi/Pcd.h ; https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Universal/PCD/Pei/Service.c

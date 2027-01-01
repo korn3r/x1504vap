@@ -355,3 +355,6 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 
 - **Correction: FSP-T FE03xxxx path is not an external vtable (2027-01-01):** the stack argument at `0xFFC835B0` resolves to the static descriptor returned by `0xFFC81CF0` (`0xFFC86750`), whose first DWORD points to method table `0xFFC86758`; slot `+0x38` dispatches `0xFFC8620E`. The FE03xxxx arrays are passed as data values to PCI config writes through `0xFFC82086` / `0xFFC86668` (CF8/CFC), not dereferenced as runtime interface pointers. PD_T+0x88/+0xAC are read and their low bytes feed index selection; the high-bit semantics remain unresolved. The earlier runtime-region-vtable interpretation is withdrawn. Full correction: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+- **FSP-T PCI target selection mapped (2027-01-01):** `0xFFC823AA` maps index 0–6 to encoded PCI targets `00:1E.0`, `00:1E.1`, `00:19.2`, `00:11.0`, `00:11.1`, `00:11.2`, `00:11.3`. `0xFFC821F1` selects either the encoded PCI address or an FE03xxxx array value based on bit `index` in PCR port `0xCB`, offset `0x618` (`0xFFC86438`). For the raw PD_T values at +0x88/+0xAC, the low byte is zero, so the index passed to these helpers is 0; actual runtime branch and target remain unobserved. Detailed map and call chain: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

@@ -580,7 +580,11 @@ These are examples with existing subsystem evidence; they are not a complete HID
 6. Reconcile static declarations with Windows ACPI namespace/device enumeration and driver bindings. Record Linux results only as secondary comparison.
 7. Extend the inventory to alternative firmware ACPI tables and variants where source evidence exists.
 
-## 9. Source links
+## 9. Machine-readable export
+
+The DSDT path/property index is also exported as [`data/acpi-devices-dsdt.jsonl`](../data/acpi-devices-dsdt.jsonl). It contains one metadata record and 400 device-declaration records. Each record preserves source line, full path, parent path, and direct `Name()`/`Method()` declarations for selected standard properties. Conditional assignments inside method bodies are intentionally not flattened into static properties.
+
+## 10. Source links
 
 - [DSDT firmware baseline ASL](../../ACPI_DUMP/dsdt.dsl.orig)
 - [ACPI table inventory](../../ACPI_MAP/docs/01-acpi-tables.md)

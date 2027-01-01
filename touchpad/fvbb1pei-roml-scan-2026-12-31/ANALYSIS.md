@@ -433,3 +433,12 @@ Results:
 The FvBb1Pei ROML HOB is a type-4 GUID Extension HOB under 00781CA1-5DE3-405F-ABB8-379C3C076984. Its producer uses PEI Services CreateHob at slot +0x34; no InstallPpi call was identified in the inspected image. It carries ROML metadata but is not a standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI publication.
 
 The separate 49EDB1C1... FV_INFO publisher in FSP-M's FspInitPreMem scans for FV extension-header FvNameGuid 1B5C27FE... and publishes the FSP-S FV. It is downstream of FSP-M dispatch, not the bootstrap for exposing FSP-M itself. See the FSP dispatch boot-path reconstruction.
+
+
+## RomLayoutPei FV_INFO publisher cross-reference (2027-01-01)
+
+The FvBb1Pei ROML HOB GUID is 00781CA1-5DE3-405F-ABB8-379C3C076984. RomLayoutPei contains the same GUID at data VA 0xFFFD335C, and helper 0xFFFCDFAF compares HOB GUIDs against it. Its main path obtains the HOB list, processes candidate 0x28-byte records, and invokes an FV_INFO publisher for eligible entries.
+
+The publisher validates _FVH at FVBase+0x28 and installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1-BF21-4761-BB12-EB0031AABB39) with FvFormat, FvInfo and FvInfoSize. It also registers MemoryDiscovered notifications to process further candidate structures.
+
+The FSP-M ROML record at index 21 (base 0xFF7E2000, size 0x150000, field +0x20=1, flags +0x24=0x0200) has not yet been proven to pass the RomLayoutPei predicates. See the FSP dispatch boot-path analysis for exact offsets and remaining checks.

@@ -1542,3 +1542,41 @@ Evidence classification:
 - **Observed (single Linux boot):** all four values above, read-only.
 - **Confirmed decode:** global HPET enable=1; Timer 2 FSB capability=1; FSB enable=0; interrupt enable=0.
 - **Unknown:** whether the comparator value is ever used by HPET hardware while Timer 2 interrupts are disabled; whether firmware or OS later changes these registers; whether other timers are configured. This is a post-boot snapshot, not a record of every earlier firmware state.
+
+
+## Runtime HPET Timer 0/1 snapshot (2027-01-02)
+
+User supplied read-only Linux MMIO values from one boot/session:
+
+- General Capabilities/ID low DWORD 0xFED00000 = 0x8086A701.
+- General Interrupt Status 0xFED00020 = 0.
+- Timer 0 config low/high DWORDs: 0xFED00100 = 0x00008030, 0xFED00104 = 0x00F00000.
+- Timer 0 comparator low/high: 0xFED00108 = 0x07160FB4, 0xFED0010C = 0.
+- Timer 0 FSB route low/high: 0xFED00110 = 0x0000016C, 0xFED00114 = 0xFEE00000.
+- Timer 1 config low/high: 0xFED00120 = 0x00008000, 0xFED00124 = 0x00F00000.
+- Timer 1 comparator low/high: 0xFED00128 = 0xFFFFFFFF, 0xFED0012C = 0.
+- Timer 1 FSB route low/high: 0xFED00130 = 0, 0xFED00134 = 0.
+
+### Capability decode
+
+From IA-PC HPET Specification 1.0a:
+- General Capabilities/ID 0x8086A701: vendor ID 0x8086 (Intel), revision 0x01, NUM_TIM_CAP=7 (8 timers implemented), 64-bit main counter capability bit 13 set, legacy replacement capability bit 15 set.
+- Timer 0 and Timer 1 config high DWORD 0x00F00000 is the interrupt-route capability bitmap. Bits 20-23 are set, so both timers advertise support for those IOAPIC routes. This is a capability bitmap, not the currently selected route.
+- Timer 0 config low DWORD 0x8030: bit 15 FSB interrupt-delivery capability set; bits 5 and 4 (comparator size / periodic capability) set; bit 14 FSB enable clear; bit 2 interrupt enable clear; selected IOAPIC route bits 13:9 are zero.
+- Timer 1 config low DWORD 0x8000: FSB capability bit 15 set; FSB enable bit 14 clear; interrupt enable bit 2 clear; selected IOAPIC route bits 13:9 zero.
+- Timer 0 FSB route register is 64-bit: low DWORD is FSB message data (0x0000016C); high DWORD is FSB message address (0xFEE00000). The full value is 0xFEE000000000016C. The message address is the local APIC FSB message address; data is 0x16C. This route is programmed but inactive because Timer 0's FSB enable bit 14 is clear and its normal interrupt enable bit 2 is also clear.
+- Timer 1 FSB route register is zero.
+- General Interrupt Status is zero in this snapshot. This is a momentary status read, not historical evidence that no timer interrupt ever occurred.
+
+### Interpretation
+
+In this post-boot snapshot neither Timer 0 nor Timer 1 is configured to generate interrupts: both have INT_ENB_CNF=0 and FSB_EN_CNF=0. Timer 0 nevertheless retains an FSB message address/data pair. Timer 1 has no programmed FSB route and comparator 0xFFFFFFFF. Both expose IOAPIC route capability mask 0x00F00000, but the selected route field is zero and interrupts are disabled.
+
+The Timer 0 comparator value 0x0000000007160FB4 is observed, but without a simultaneous main-counter value and enabled interrupt state it cannot establish a pending or scheduled event. Timer 1 comparator value is 0x00000000FFFFFFFF.
+
+The previous Timer 2 snapshot from another user-supplied command batch must not be assumed simultaneous with this Timer 0/1 snapshot unless the user confirms same boot. Treat all batches as separate boot/session captures by default.
+
+Evidence classification:
+- Observed (one Linux snapshot): all register values above.
+- Confirmed decode: Intel vendor/revision; 8 timers; 64-bit main counter and legacy replacement capability; Timer 0/1 IOAPIC route capability mask; both timers' interrupt and FSB enable bits clear; Timer 0 FSB route programmed as address/data.
+- Unknown: whether these values were programmed by BIOS, FSP, OS, or another runtime component; whether Timer 0 comparator is used for polling or was stale; whether Timer 2 snapshot is from the same boot.

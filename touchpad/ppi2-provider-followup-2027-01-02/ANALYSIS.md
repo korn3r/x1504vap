@@ -332,3 +332,41 @@ This matches the data shape expected by `EFI_SEC_PLATFORM_INFORMATION2_PPI.GetIn
 - **Inferred:** this is FspInit's later SEC Platform Information2 PPI provider and can supply CpuMpPei after FspInit dispatch.
 - **Unknown:** runtime value of `[EDI+0x688]`, whether the branch executes and InstallPpi succeeds, exact semantic type/provenance of the object at `EDI+0x688`, and which PPI2/PPI1 branch VTF C13E takes before this point.
 - **Important:** the previous subsection's “no direct code xref to PPI2 data offset 0x4780” remains literally true but was an incomplete reachability analysis. The descriptor pointer at `0x4B68` is the code-referenced object and its GUID pointer resolves to `0x4780`.
+
+## PPI2 publisher mode gate and PD_S field provenance (2027-01-02)
+
+Cross-reference with the existing FSP_GLOBAL_DATA / ADLU-PD_S audit refines the previous opaque-pointer description.
+
+### EDI is the selected ADLU/PD_S object
+
+The main FspInit routine at RVA `0x7C9`:
+- reads FSP_GLOBAL_DATA pointer from `[0xFED00148]`;
+- tests FspMode at shared-context `+0x15`;
+- in the zero/API-mode branch, selects EDI from CoreStack `[CoreStack+0x34]` when non-NULL, otherwise from `FSP_INFO_HEADER.ImageBase + CfgRegionOffset`;
+- stores EDI as shared-context `+0x60`.
+
+The same FspInit image validates shared-context `+0x60` as `ADLU/PD_S` in its later validator at RVA `0x40CB–0x4142`. Therefore EDI is the selected PD_S object pointer, not an arbitrary untyped buffer.
+
+### Adjacent PD_S fields have distinct consumers
+
+- `PD_S+0x688`: tested at RVA `0x87A`; if nonzero, FspInit installs PPI2 descriptor `0x4B68`. PPI2 method RVA `0x67D` reads this pointer and uses its first DWORD as record count, then copies the count-plus-record payload. This is consistent with a pointer to the SEC Platform Information2 CPU-record payload. Exact producer and default value remain unknown.
+- `PD_S+0x68C`: read at RVA `0x88D`; copied to global `0x4C00` and used by the separate seven-method 5CB9 proxy path. This is not the PPI2 data pointer.
+
+The fields are adjacent but must not be conflated.
+
+### FspMode gate
+
+The PPI2 InstallPpi path at RVA `0x883` is inside the `FspMode == 0` branch:
+- RVA `0x7D5` tests shared-context byte `+0x15`.
+- Nonzero (Dispatch Mode) branches to RVA `0x8FE`, bypassing the PD_S setup and the PPI2 descriptor installation at `0x883`.
+- Zero (API Mode) continues through EDI/PD_S setup and conditionally installs PPI2 if `PD_S+0x688 != 0`.
+
+The PPI2 interface method at RVA `0x67D` separately checks FspMode. Its API-mode branch uses PD_S+0x688; its Dispatch-Mode branch attempts LocatePpi for PPI1 GUID at RVA `0x4840` and processes that result. The latter branch is present in the method body, but the reviewed FspInit entry path does not install this descriptor in Dispatch Mode. Do not infer a runtime invocation of that branch from its static presence.
+
+### Updated conclusion
+
+- **Confirmed:** EDI is selected ADLU/PD_S; `PD_S+0x688` is the conditional PPI2 payload pointer; `PD_S+0x68C` is a distinct 5CB9 proxy source pointer.
+- **Confirmed:** FspInit's own PPI2 descriptor publication is reachable only in FspMode 0 / API Mode and only when `PD_S+0x688 != 0`.
+- **Confirmed:** FspMode 1 / Dispatch Mode bypasses this InstallPpi call in the reviewed entry path.
+- **Unknown:** runtime FspMode, PD_S+0x688 default/runtime value, producer/format of its payload, and whether the conditional InstallPpi succeeds.
+- **Timing:** even the API-mode publication is after MemoryDiscovered due FspInit DEPEX, so it remains too late for VTF TemporaryRamDone PPI2 lookup on standard PEI order.

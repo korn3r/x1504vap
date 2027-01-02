@@ -519,3 +519,20 @@ Therefore the most likely explanation is **no FspSiliconInit API call is require
 ### Correct next question
 
 Do not keep treating the caller of FspSiliconInit as mandatory. First discriminate the boot mode: establish whether the actual FSP-M PEIM dispatch chain runs and initializes FspMode=1. If so, follow FSP-S FspInit's PPI1 branch and its runtime LocatePpi result. If API Mode is independently demonstrated, resume the external API-caller and non-NULL FspsUpdDataPtr search.
+
+
+## 2027-01-02 runtime observation: FSP_GLOBAL_DATA pointer and Linux physical-memory map
+
+User runtime observations on the target Linux system:
+
+- Read of the fixed shared slot `0xFED00148` via `sudo busybox devmem 0xFED00148 32` returned `0x5DD51C00`.
+- Attempts to read `0x5DD51C00` and `0x5DD51C15` via BusyBox devmem failed with `mmap: Operation not permitted`.
+- Kernel config reports `CONFIG_STRICT_DEVMEM=y` and `CONFIG_IO_STRICT_DEVMEM=y`.
+- Root-readable `/proc/iomem` places `0x5DD51C00` inside `0x00100000-0x610ECFFF : System RAM`.
+- The earlier unprivileged `/proc/iomem` output showed zeroed addresses; root output revealed the actual ranges. Do not interpret the unprivileged zeroed ranges as physical address boundaries.
+
+**Confirmed:** the shared slot currently contains the 32-bit value `0x5DD51C00`; that address lies within the System RAM range reported by Linux. Strict /dev/mem restrictions explain why BusyBox devmem cannot mmap the target page.
+
+**Unknown:** whether the bytes at that address still represent the PEI-era FSP_GLOBAL_DATA object. Linux may have reused or overwritten the memory after firmware handoff. No runtime read of the signature, version, or FspMode was obtained. Do not infer the current FspMode from the pointer value or from the static Dispatch Mode path.
+
+**Safety/evidence boundary:** do not disable strict devmem or force-read this System RAM page merely to obtain the old structure; first establish whether the allocation survives the firmware-to-OS handoff. A pre-OS capture or a validated reserved-memory handoff would be stronger evidence.

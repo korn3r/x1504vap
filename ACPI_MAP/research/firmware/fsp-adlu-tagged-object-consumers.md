@@ -648,3 +648,20 @@ Primary source: FV_FSP_M PeiCore TE image, SHA-256 `2a68b3a79f38d877b13142c699b3
 **Unknown / requires reconciliation:** why SiInitPreMemFsp's callback treats this GUID pointer as an object pointer; whether the call path has an alternate callback ABI or another invocation path; whether the range-builder's object dereferences are gated off for the relevant callback; which PEI Core instance is active for this FSP-S dispatch sequence; and whether callback invocation occurs at runtime.
 
 Evidence scope: one exact FV_FSP_M PeiCore binary. The separate FV_BB1 PeiCore has its own NotifyPpi implementation at `0xFFFC38B9`; it has not yet been compared instruction-by-instruction for ECX behavior in this section.
+
+
+### FV_BB1 PeiCore cross-check
+
+The separate FV_BB1 PeiCore disassembly was checked independently:
+`FW_DUMP/objdump-archive/objects/512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea/disassembly.asm`.
+
+- Public `NotifyPpi` entry: `0xFFFC38B9`; it calls internal routine `0xFFFC37B2`.
+- Notification walker: `0xFFFC392B`.
+- `0xFFFC3958–0xFFFC3960`: current notify descriptor is loaded into EBX and ECX is loaded from `[EBX+4]`.
+- `0xFFFC3974–0xFFFC3990`: the descriptor GUID is compared against the newly installed PPI GUID.
+- `0xFFFC39A1–0xFFFC39B2`: PEI Services pointer and callback arguments are prepared, then callback pointer `[EBX+8]` is called. No instruction overwrites ECX after the GUID-pointer load and before this call.
+- `0xFFFC39B5` restores ECX after callback return.
+
+**Confirmed in both inspected PEI Core implementations:** FV_FSP_M and FV_BB1 notification walkers load ECX from the notify descriptor's GUID field (+4) and call its callback (+8) without replacing ECX. This is not a one-image anomaly.
+
+The mismatch with SiInitPreMemFsp's subsequent object/vtable use therefore remains real in both available Core implementations. This does not yet explain whether the callback path is reached, whether the object dereferences are conditionally bypassed, or whether the callback was authored for a nonstandard/assumed ECX contract that these Core dispatchers do not satisfy.

@@ -290,3 +290,24 @@ The recursive frame then treats its fourth argument as the object used by the ty
 **Unknown:** exact stack-slot lineage at the recursive call after intervening stack adjustments; whether the recursive argument equals `[0xFFBD3FB0]` or a transformed object; global `0xFFBD3FB0`'s contents/meaning; final runtime range and InstallPeiMemory result.
 
 Next step is to resolve `0xFFBD3FB0` in the FSP-S image's data/relocation map and trace all references to that global, then do a stack-delta-aware dataflow through the range-building branches. Do not equate this object with PD_M StackBase/StackSize or an EFI memory descriptor yet.
+
+
+## Global `0xFFBD3FB0` data-section resolution (2027-01-02)
+
+Resolved the address used by the range-builder initialization to the SiInitPreMemFsp TE image's own `.data` section.
+
+Image object SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; metadata identifies ImageBase `0xFFB38F4C`, `.data` RVA `0x94D20`, VA `0xFFBCDC6C`, raw size `0x72C0`.
+
+- Global VA: `0xFFBD3FB0`.
+- Image-relative RVA: `0x9B064`.
+- Offset within `.data`: `0x6344`.
+- `.data` section blob SHA-1: `b9ac64403b46b0ce3a3feed38c3117a481482366` (29,376 bytes).
+- Initial bytes at `.data+0x6344`: `FF FF 00 00 00 00 00 00 09 0A 0B 0C 0D 0E 0F 10 ...`; initial DWORD is `0x0000FFFF`. This is not a valid pointer to the range object by itself.
+- In the full disassembly, the only direct absolute-address occurrence of `0xFFBD3FB0` is the load at `0xFFB54FE8`; it is copied to a local at `0xFFB54FEF`. No direct absolute store to this global was found by literal-address scan. This does not exclude writes through a computed base/pointer or other phases.
+- `.reloc` section blob SHA-1: `b836c228629557aeafa315c0622989538b656c66` (6,528 bytes). The existence of relocations does not by itself establish a writer for this data slot.
+
+**Confirmed:** `0xFFBD3FB0` is inside the SiInitPreMemFsp image's initialized `.data`, at offset `0x6344), with initial DWORD `0x0000FFFF`; one direct code reference loads it.
+
+**Unknown:** whether the slot is modified indirectly at runtime; semantic meaning of the initial `0xFFFF`; whether it is an input range endpoint, sentinel, or part of a larger state object; how the recursive argument is ultimately derived from it.
+
+Next step: inspect all code that accesses the surrounding `.data` object by base/index or copies it into stack locals, and trace the writes to the related locals through the recursive range-builder. Do not treat `0xFFBD3FB0` as a pointer or a memory base without further evidence.

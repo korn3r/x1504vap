@@ -625,3 +625,26 @@ This section supersedes the earlier `Unknown` provider statement for `9ECAFD30-2
 **Observed, not runtime-confirmed:** the callback registration can target either GUID based on config bit 2; its body then looks up MasterBootMode PPI in either case.
 
 **Unknown:** runtime config bit 2, actual InstallPpi/NotifyPpi ordering and statuses, whether callback runs, callback ECX meaning/source, and whether the range-builder receives a non-NULL interface through any other path.
+
+
+## PEI Core NotifyPpi dispatcher: incoming ECX is loaded from the notification GUID field (2027-01-02)
+
+Primary source: FV_FSP_M PeiCore TE image, SHA-256 `2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db`, ImageBase `0xFFB30B7C`; disassembly object `FW_DUMP/objdump-archive/objects/2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db/disassembly.asm`.
+
+- PEI Services `NotifyPpi` public entry is `0xFFB341ED`. It loads the service arguments from the stack and calls internal routine `0xFFB340E6` with flag 0.
+- The callback-notification walker is `0xFFB3425F`. In its descriptor iteration:
+  - `0xFFB34289`: loads the current notification descriptor pointer from the notification array into EBX.
+  - `0xFFB34292–0xFFB34295`: loads `[EBX+4]` into ECX. For an `EFI_PEI_NOTIFY_DESCRIPTOR`, offset +4 is the GUID pointer.
+  - `0xFFB342A8–0xFFB342C4`: compares the descriptor GUID against the newly installed PPI GUID.
+  - `0xFFB342D2`: executes SIDT to recover the PEI Services pointer.
+  - `0xFFB342D8–0xFFB342E6`: pushes the PPI interface, notification descriptor, and PEI Services pointer, then calls the callback pointer at `[EBX+8]`.
+  - There is no intervening write to ECX between loading `[EBX+4]` and the indirect callback call. Thus this PeiCore implementation enters the callback with ECX holding the notification descriptor's GUID pointer.
+- This is a concrete implementation-level explanation for the callback's incoming ECX. For the SiInitPreMemFsp callback registered at `0xFFB572EF`, that value is expected to be the selected GUID address (`0xFFBCE520` for `9ECAFD30-...` or `0xFFBCE3F0` for MasterBootMode `7408D748-...`) when this dispatch path invokes it.
+- This creates an unresolved semantic mismatch with the downstream static use: callback `0xFFB572EF` saves incoming ECX at `[EBP-4]`; the range-builder later treats that inherited value as an object pointer, dereferences its first DWORD as a vtable pointer, and accesses vtable slots `+0x80` and `+0x58`. The two known GUID addresses contain GUID bytes, not a demonstrated object/vtable. Do not relabel either GUID as an interface object.
+- The dispatcher sequence proves the register value at the callback callsite in this PeiCore image. It does not prove that this specific callback is actually invoked on the active boot, that the callback reaches the range-builder, or that a different PEI Core implementation is used for the relevant FSP-S path.
+
+**Confirmed statically:** PeiCore callback walker loads ECX from notification descriptor +4 (GUID pointer) and does not overwrite ECX before calling callback at descriptor +8. Public NotifyPpi entry is `0xFFB341ED`.
+
+**Unknown / requires reconciliation:** why SiInitPreMemFsp's callback treats this GUID pointer as an object pointer; whether the call path has an alternate callback ABI or another invocation path; whether the range-builder's object dereferences are gated off for the relevant callback; which PEI Core instance is active for this FSP-S dispatch sequence; and whether callback invocation occurs at runtime.
+
+Evidence scope: one exact FV_FSP_M PeiCore binary. The separate FV_BB1 PeiCore has its own NotifyPpi implementation at `0xFFFC38B9`; it has not yet been compared instruction-by-instruction for ECX behavior in this section.

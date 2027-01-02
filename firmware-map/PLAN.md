@@ -292,4 +292,6 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [x] **Correct VTF SEC PPI HOB GUID:** C13E/C38E use GUID 1BA0062E-C779-4582-8566-336AE8F78F09 at E1E0; prior 52B00CA9 decode was incorrect.
 
-- [ ] **Reconcile FSP-T TempRamEnd writes with PPI1 C8F7 payload:** TempRamInit success path 0xFFC805B7 -> 0xFFC803D0 writes MCUD/PER0-tagged stack records at P=TempRamBase+TempRamSize. C8F7 reads count at P-0x10 and count*4 bytes before it. Determine the runtime count/source overlap and whether later code overwrites the trailer. Do not equate MCUD/PER0 with PPI1 record until byte-level layout is proved.
+- [x] **Resolve PPI1 payload writer:** VTF B0B8 after TempRamInit writes CPUID-derived N at P-0x10 and N copies of reset EAX/MM0 immediately below. PPI1 C8F7 reads the same N and copies exactly N*4 bytes from P-0x10-N*4. FSP-T MCUD/PER0 writes are earlier and overwritten in the PPI1 read window. This is a vendor-specific PPI1 array, not standard PPI2 format.
+
+- [ ] **Find a pre-MemoryDiscovered PPI2 provider (if any):** PEI Core has a pre-memory dispatch phase before TemporaryRamDone, so FSP-M/other pre-memory PEIMs can in principle install 9E9F374B... CpuMpPei is too late. Current raw-section scan of eight FV_FSP_M PEI images and selected FV_BB/FV_FSP_S candidates found no literal GUID bytes; inspect dynamic InstallPpi/ReInstallPpi descriptors, external PPI lists/HOBs, and remaining pre-memory PEIMs. Determine whether C13E takes PPI2 or PPI1 fallback at runtime.

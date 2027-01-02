@@ -836,3 +836,39 @@ VTF TemporaryRamDone method 0xFFFFBD83 calls C13E:
 PPI2 is not present in either static VTF initial descriptor template; CpuMpPei remains a later static PPI2 publisher. A separate pre-MemoryDiscovered PPI2 publisher is not established. The PPI1 provider is no longer unknown: it is VTF method C8F7. The underlying writer of the TempRam trailer remains unknown.
 
 **HOB GUID correction:** the GUID at 0xFFFFE1E0 is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier references in this report/status/plan to 1BA0062E-C779-4582-8566-336AE8F78F09 were an incorrect decode and are superseded.
+
+
+## 2027-01-02 candidate writer: FSP-T TempRamInit writes tagged stack records at the same TempRamEnd consumed by PPI1
+
+Primary FSP-T TE source:
+- SHA-256 ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae.
+- ImageBase 0xFFC7FFD0; TempRamInit entry 0xFFC8046D (short jump to 0xFFC80478).
+- TempRamInit success continuation at 0xFFC80596 branches to 0xFFC805B7, which jumps to 0xFFC803D0.
+
+At 0xFFC803D0:
+- EDX is loaded from ECX (the revisioned context pointer preserved by the preceding TempRamInit helper chain).
+- ESP is set to the sum of FSP-T globals 0xFFC86C9C + 0xFFC86C90. The same globals are used at 0xFFC80447-0xFFC80455 to validate the base/size range and reserve tail space.
+- The code writes downward from this top-of-range pointer P:
+  - P-0x04: DWORD 0x18.
+  - P-0x08: ASCII tag MCUD (DWORD 0x4455434D).
+  - P-0x0C through P-0x18: four context DWORDs selected by the revision at [EDX+8]:
+    - revision < 2: [EDX+0x2C], [EDX+0x28], [EDX+0x24], [EDX+0x20];
+    - revision >= 2 and the stack-side mode byte equals 2: [EDX+0x58], [EDX+0x50], [EDX+0x48], [EDX+0x40];
+    - other revision >= 2 path: [EDX+0x4C], [EDX+0x48], [EDX+0x44], [EDX+0x40].
+  - P-0x1C: DWORD 0x18.
+  - P-0x20: ASCII tag PER0 (DWORD 0x30524550).
+  - P-0x24/P-0x28: current RDTSC EDX/EAX.
+  - P-0x2C/P-0x30: saved timestamp words extracted from XMM6.
+  - P-0x34: DWORD 0.
+- Control then returns through the saved continuation in MM7 to 0xFFC805BC and the TempRamInit return path.
+
+This proves that FSP-T TempRamInit writes structured/tagged data at the top of the same TempRam range whose end pointer VTF publishes through PPI 2F3962B2... and whose trailer PPI1 C8F7 later reads. It is a concrete candidate writer, but the exact PPI1 payload/trailer relationship is not yet proven:
+- C8F7 reads a DWORD count at P-0x10 and copies count*4 bytes from P-0x10-count*4.
+- The FSP-T MCUD/PER0 stack writes above are at the same end pointer, but the runtime value at P-0x10 and any subsequent writes before C8F7 executes have not been observed.
+- Do not equate MCUD or PER0 with the PPI1 record until the dynamic count and source bytes are reconciled.
+
+### Contract cross-check, not runtime proof
+
+PI 1.8A defines EFI_SEC_PLATFORM_INFORMATION_RECORD as the health-flags union for the BSP on IA32; the PPI1 method returns this record using StructureSize/EFI_BUFFER_TOO_SMALL semantics. The IA32 record is one UINT32 (4 bytes). C8F7's count*4 copy size is compatible with a one-DWORD record when the runtime count at P-0x10 is 1, but the static code does not establish that value. PPI2's multi-CPU record is a separate structure containing NumberOfCpus and per-CPU CpuLocation + InfoRecord entries.
+
+Reference: UEFI PI Specification 1.8A, SEC Platform Information PPI, https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf (I-12.3.1 and related definitions).

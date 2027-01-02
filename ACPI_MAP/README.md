@@ -81,3 +81,5 @@ The documentation distinguishes between:
 The presence of an ACPI declaration does not necessarily mean that the corresponding device or feature is active in the running system. Runtime values are tied to the inspected firmware configuration and boot session unless stated otherwise.
 
 The maintained pages in `docs/` are the canonical documentation. Superseded root-level drafts have been removed from the documentation tree.
+
+- [HpetTimerDxe HPET timer selection and runtime correlation](research/firmware/hpet-timer-dxe-analysis.md) — static timer scan, FSB route construction (`0x16C`), zero-period disable path, and why the observed configuration selects Timer 0 rather than the FSPD-overlapped Timer 2 comparator.

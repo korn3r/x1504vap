@@ -665,3 +665,28 @@ The separate FV_BB1 PeiCore disassembly was checked independently:
 **Confirmed in both inspected PEI Core implementations:** FV_FSP_M and FV_BB1 notification walkers load ECX from the notify descriptor's GUID field (+4) and call its callback (+8) without replacing ECX. This is not a one-image anomaly.
 
 The mismatch with SiInitPreMemFsp's subsequent object/vtable use therefore remains real in both available Core implementations. This does not yet explain whether the callback path is reached, whether the object dereferences are conditionally bypassed, or whether the callback was authored for a nonstandard/assumed ECX contract that these Core dispatchers do not satisfy.
+
+
+### Callback reachability and conditional ECX/vtable branch (2027-01-02)
+
+Rechecked the exact callback body and the range-builder branch that consumes inherited ECX.
+
+**Callback gate (0xFFB572EF–0xFFB57335):**
+- 0xFFB57302–0xFFB57306: if private record byte record+0x14 is already 1, branch to callback exit.
+- Otherwise 0xFFB5730F–0xFFB57319 calls LocatePpi for MasterBootMode GUID 7408D748-FC8C-4EE6-9288-C4BEC092A410.
+- Failed lookup (EAX != 0) returns EFI_NOT_FOUND (0x80000006) at 0xFFB57320–0xFFB57325; the one-shot byte is not set on this failure path.
+- Successful lookup: 0xFFB5732E sets record+0x14=1; 0xFFB57332–0xFFB57335 calls builder 0xFFB56721.
+- The callback passes builder arguments from private record (record+0x10, initialized to zero), callback argument [EBP+8] (PEI Services), and private record base. It does not read callback argument [EBP+0x10] (matching PPI interface).
+- It preserves incoming ECX in its own saved-register slot; the two inspected PeiCore dispatchers load that ECX from NotifyDescriptor->Guid.
+
+**Conditional inherited-ECX dereference (0xFFB56F13–0xFFB570C3):**
+- The range-builder's EBP is initialized to zero at entry (0xFFB56763) and used as a zero sentinel in this region.
+- EDI is assigned from the return value of helper 0xFFB5F1C1 at 0xFFB56EA3–0xFFB56EAB.
+- At 0xFFB56F13–0xFFB56F25, the code distinguishes EDI==0, EDI==0x17, EDI==0x18, and other values. For the other-value branch, 0xFFB57065–0xFFB57068 subtracts 0x10; if the result is zero, execution falls through to 0xFFB570AC.
+- At 0xFFB570AC, the builder loads EBX from its inherited stack slot [ESP+0x3331C], which maps to callback's saved incoming ECX. It dereferences [EBX] as a vtable pointer at 0xFFB570B6 and calls vtable slot +0x80 at 0xFFB570BA.
+- Therefore the problematic GUID-pointer-as-vtable dereference is conditional, reached only when helper 0xFFB5F1C1 returns exactly 0x10 (based on the current stack/constant analysis). It is not executed on every successful callback.
+- Another nearby vtable call at 0xFFB571B0–0xFFB571B7 uses EBX previously loaded from the local range-buffer pointer at 0xFFB56F92; it is not the inherited ECX path.
+
+**Established:** callback must first pass the record+0x14 one-shot guard and successfully Locate MasterBootMode. If it does, builder runs. Within builder, inherited ECX/GUID pointer is dereferenced as an object only on the EDI==0x10 branch.
+
+**Unknown:** semantic meaning and possible values of helper 0xFFB5F1C1 return; whether EDI==0x10 occurs for any runtime memory-range record; whether the callback runs on the target boot; and whether a different execution path can supply a real object in ECX. Static code proves the gate, not runtime reachability.

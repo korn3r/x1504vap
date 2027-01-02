@@ -142,3 +142,12 @@ The uploaded raw-scan output `FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt` ide
 - Same payload hash is listed in primary FV_FSP_M and FV_FSP_M_BACKUP.
 
 This is a firmware-stored ADLU/PD_M default object and a strong candidate for the FSP-M CfgRegion selected by C5BC0719. The FSP_INFO_HEADER raw section is 152 bytes, SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`. Its CfgRegionOffset/CfgRegionSize fields still need to be decoded and compared to the D5B86AEA region before claiming exact range identity.
+
+
+## Runtime FSP-M CfgRegion resolves to this PD_M (2027-01-02)
+
+The FSP-M runtime FSP_INFO_HEADER was read at `0xFFB30094`; its 0x98-byte SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2` exactly matches the extracted static FSP-M header. It reports ImageBase `0xFFB30000`, CfgRegionOffset `0xAD004`, and CfgRegionSize `0xB40`. Correct arithmetic gives runtime CfgRegion address `0xFFBDD004`.
+
+Two read-only runtime captures of 0xB40 bytes at `0xFFBDD004` were identical and had SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`, exactly matching this primary/backup Raw PD_M payload. The runtime bytes begin `ADLUPD_M`, revision 2. This upgrades the prior candidate identification to **Confirmed runtime CfgRegion ↔ static PD_M byte identity**.
+
+Address correction: `0xFFBDA004` is ImageBase + `0xAA004`, not ImageBase + CfgRegionOffset. Both primary and backup FSP-M FV body images contain the runtime code byte sequence at body offset `0xAA004`; the user's runtime read at `0xFFBDA004` therefore sampled executable code. Correct CfgRegion address is `0xFFBDD004`.

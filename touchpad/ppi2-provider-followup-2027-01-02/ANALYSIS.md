@@ -121,3 +121,72 @@ No earlier PPI2 provider has been identified by this scan. The current best-supp
 - **Observed:** several pre-memory modules have unresolved scanner candidates, including no-static-argument cases.
 - **Inferred:** most small-immediate unresolved values are likely false positives until call ABI is proven.
 - **Unknown:** whether any of these candidates is a genuine dynamic InstallPpi/ReInstallPpi publisher of PPI2 before TemporaryRamDone.
+
+## Call-site disassembly reclassification (2027-01-02)
+
+The three no-static-descriptor candidates selected in the previous pass are now explained by their local call context and earlier module audits. None is evidence of a dynamic PPI2 publisher.
+
+### 1. PlatformInitPreMem candidate 0xFFC94045
+
+Source:
+- `FW_DUMP/objdump-archive/objects/f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4/disassembly.asm`
+- TE SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+
+At `0xFFC94029` the module has a SIDT-based PEI Services wrapper; its service call is `0xFFC94045: call [EDX+0x18]`. The candidate is the wrapper's internal service call, not a separate caller with a descriptor argument.
+
+The existing caller census identifies direct callers at `0xFFC93FD1`, `0xFFC93FDB`, `0xFFC93FEA`, `0xFFC9401D`, `0xFFC9485E`, `0xFFC95F6A`, `0xFFC96C79`, `0xFFC976BE`, and dynamic-descriptor helpers at `0xFFC9A312` / `0xFFC9A344`. Their decoded descriptor GUIDs are:
+- `17EE496A-D8E4-4B9A-94D1-CE8272300850`
+- `7408D748-FC8C-4EE6-9288-C4BEC092A410`
+- `B6EC423C-21D2-490D-85C6-DD5864EAA674`
+- `BAE23646-BD60-4F8B-B3F9-F391EE7EE6C8`
+- `DA549F2B-B2ED-43A2-B24D-C36767A8CF27`
+- `1792429D-9D94-4E08-A099-73A286AEB435`
+- `191DCFCF-E16E-43BB-9BC3-6EEE6FAB3A27`
+
+None is PPI2 `9E9F374B-8F16-4230-9824-5846EE766A97`. The two dynamic descriptors use fixed GUID pointers in the image. This is a bounded static caller inventory, not runtime proof.
+
+### 2. PlatformInitAdvancedPreMem candidates 0xFFC9F6F5 and 0xFFC9FAD8
+
+Source:
+- `FW_DUMP/objdump-archive/objects/2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930/disassembly.asm`
+- Main TE SHA-256 `2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930`.
+
+`0xFFC9F6F5` is an interface-method call, not PEI Services InstallPpi:
+- `0xFFC9F6EA` calls `0xFFCA0DB4`.
+- `0xFFCA0DB4` calls `0xFFC9FAE1`, the SIDT-based PEI Services LocatePpi wrapper (service slot `+0x20`), using GUID pointer `0xFFCA51F8` and returning the located interface pointer.
+- Caller then invokes `[EAX+0x18]` at `0xFFC9F6F5`, passing numeric selector `0x18D`.
+- Nearby `0xFFC9F736` similarly passes numeric selector `0x53` through the same located interface. These are method selectors/arguments, not PPI descriptor pointers.
+
+`0xFFC9FAD8` is the internal service call of the genuine InstallPpi wrapper at `0xFFC9FABC`; it receives the descriptor pointer in ECX. It is not a standalone publication callsite.
+
+The existing full wrapper audit resolves the actual InstallPpi callers and four descriptors (one dynamically allocated descriptor and a two-entry static list plus another static descriptor). GUIDs:
+- `BEC8B921-B70B-4041-92C1-3724DBAD7264`
+- `6A8BF33A-3CFD-4BA2-81D3-DAD8836CBBC8`
+- `EF398D58-9DFD-4103-BF94-78C6FE712F57`
+- `D14319E2-407A-9580-8DE5-51A8FFC6D7D7`
+
+None is PPI2. The wrapper audit is documented in `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/BIOSGUARD-66F0C42D-CREATEHOB-CANDIDATE-AUDIT-2026-12-30.md` and `touchpad/disassembly/README.md`.
+
+### 3. SiliconPolicyPeiPreMem candidate 0xFFCB707D
+
+Source:
+- `FW_DUMP/objdump-archive/objects/3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d/disassembly.asm`
+- TE SHA-256 `3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d`.
+
+`0xFFCB707D` is the internal PEI Services slot `+0x18` call of wrapper `0xFFCB7061`, whose caller supplies the descriptor pointer in ECX. The broad scanner row points at the wrapper body; it is not a new dynamic descriptor caller.
+
+The complete current-image wrapper caller inventory has five InstallPpi callsites:
+- `0xFFCB4BC4`: `85270BEF-6984-4375-A6EA-B5AA906EDD4A`
+- `0xFFCB65E5`: `633194BE-1697-11E1-B5F0-2CB24824019B`
+- `0xFFCB660A`: `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`
+- `0xFFCB9034`: `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`
+- `0xFFCBC4C8`: `DADE7CE3-6971-4B75-825E-0EE0EB17722D`
+
+None is PPI2. The five-callsite audit is also recorded in `touchpad/setup-protocol-provider/9851740c-provider-analysis-2026-12-27.md`. This supersedes the earlier abbreviated three-descriptor list in the PPI2 follow-up: that list omitted the two static descriptor paths at `0xFFCB65E5` and `0xFFCB660A`.
+
+### Reclassification result
+
+- **Confirmed:** all three selected no-static candidates resolve to wrapper bodies or interface-method calls, not standalone dynamic PPI2 descriptor publications.
+- **Confirmed:** inspected actual InstallPpi callers in these three modules publish other GUIDs.
+- **Observed:** the broad scanner's `NO_STATIC_DESCRIPTOR_ARGUMENT` status is not a dynamic descriptor classification; it can identify a wrapper body or unrelated method call.
+- **Unknown:** an early dynamic PPI2 provider outside these validated call paths, including a SEC/bootloader-supplied descriptor or a runtime-built descriptor in another pre-memory module.

@@ -3099,3 +3099,14 @@ Do not count the `0x30004` cancellation as a token setter or as evidence that `0
 In the FSP-M PcdPeim, DynamicEx `A1AFF049-...:0x30004` maps to LocalToken 6. `PCD_PPI.Set16` (`+0x40`, implementation `0xFFB36E97`) enters generic setter `0xFFB37654`, which calls callback dispatcher `0xFFB37606` before writing the new datum. The dispatcher scans eight per-token callback slots and invokes registered callbacks with the new data pointer and size. Therefore Set16(LocalToken 6) is the concrete static trigger path for callback `0xFFB368DE`; the callback reads the incoming WORD from TokenData.
 
 The callback obtains DynamicEx `A1AFF...:0x30005` through GetSizeEx/GetPtrEx, applies SKU-delta records as direct byte writes to the PCD database, and cancels its own registration. Runtime invocation and the external caller of Set16(LocalToken 6) remain unproven.
+
+
+## Correction (2027-01-02): FspmWrapperPeim publishes standard FSP-M FV_INFO as well as measurement exclusion
+
+The earlier cross-check identified the measurement-exclusion PPI but missed a second InstallPpi path. The full TE disassembly shows that FspmWrapperPeim also constructs and installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (GUID 49EDB1C1-BF21-4761-BB12-EB0031AABB39):
+- FvFormat = FFS2 GUID 8C8CE578-8A3D-4F1C-9935-896185C32DD3.
+- FvInfo = PcdFspmBaseAddress (token 0x1000).
+- FvInfoSize = [FvInfo+0x20] (FV FvLength).
+- ParentFvName and ParentFileName = NULL.
+
+The descriptor is built at 0xFFCA6677–0xFFCA6688 and installed at 0xFFCA668F through 0xFFCA65E6. This is distinct from the measurement-exclusion PPI at 0xFFCA6510. The wrapper is therefore a second-stage publisher of the FSP-M FV to the PEI dispatcher. Full evidence: touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.

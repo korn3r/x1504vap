@@ -311,7 +311,320 @@ Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe la
 
 - **FSP-M boot-mode discriminator (2027-01-01):** both FSP-M headers have SpecVersion 0x24, HeaderRevision 6, ImageAttribute 0x0003; under FSP EAS v2.4, bit1 validly advertises Dispatch Mode support. This does not prove Dispatch Mode is selected. The analyzed VTF PPI list has no EFI_PEI_CORE_FV_LOCATION_PPI and hands off to the BB1 PEI Core, not the FSP-M PEI Core required by the documented Dispatch Mode SEC flow. Active mode remains unresolved; FSP API mode or a custom path remains possible. Full 0x98-byte FSP-M header bytes are needed to decode API entry offsets.
 
-- FSP-M primary/backup 0x98-byte headers decoded and SHA-256 verified. Both expose `FspMemoryInitEntryOffset=0x220` and `TempRamExitEntryOffset=0x234`; backup base `0xFF7E2000` resolves to executable stub `0xFF7E2220`. API caller and runtime UPD remain unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
+- FSP-M primary/backup headers: corrected HeaderRevision-6 field map. `NotifyPhaseEntryOffset=0x220`, `FspMemoryInitEntryOffset=0x234`, `TempRamExitEntryOffset=0`; MultiPhaseMemInit entry `0x22A`. Primary/backup stubs at base+0x220 and base+0x234 were previously assigned the wrong API labels. Runtime header at `0xFFB30094` read 0x98 bytes and exactly matched archived primary header SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`. `ImageId=$RPLFSP# Firmware Map — Current Findings and Coverage
+
+**Target:** ASUS X1504VAP.315  
+**Snapshot date:** 2027-01-01  
+**Overall status:** Initial cross-layer inventory framework. Several subsystem maps are mature, but a complete firmware-to-Windows cross-reference does not yet exist.
+
+## 1. Executive status
+
+The investigation has progressed beyond an ACPI-only audit. It includes ACPI namespace analysis, OS device enumeration, Windows ASUS driver analysis, and static reconstruction of selected PEI/FSP/HOB/SMM paths.
+
+The main missing artifact is a single typed inventory connecting each OS-visible interface to its firmware description/provider, internal implementation, Windows consumer, runtime evidence, and unresolved questions.
+
+Existing reports remain the primary evidence sources. This document is a consolidated snapshot, not a replacement for them.
+
+## 2. ACPI and OS-visible hardware description
+
+### 2.1 ACPI tables and namespace
+
+**Documented:** the repository contains the ACPI table dump and disassembled ASL, including DSDT and SSDTs. Canonical subsystem documentation is indexed by ACPI_MAP/docs/RESEARCH-STATUS.md, with pages 01–17 under ACPI_MAP/docs/.
+
+**Documented:** namespace structure and major subsystem relationships have already been investigated. The first-pass WP1 declaration indexes now exist: [ACPI device inventory](inventories/acpi-devices.md) and [ACPI methods/regions inventory](inventories/acpi-methods-and-regions.md).
+
+**Observed from source-text scan of the firmware DSDT baseline** (`ACPI_DUMP/dsdt.dsl.orig`, Git blob `64dc444e9269b015571ddc1f6d0e8e8e96f6162a`): 400 `Device()` declaration occurrences (302 distinct arguments: 300 simple NameSegs and two absolute-style paths), 3,223 `Method()` declarations (683 textual signatures), 432 `OperationRegion()` declarations (118 distinct first-argument strings: 101 local NameSegs and 17 qualified paths), and 470 `Field()` blocks. The 13 available SSDT disassemblies add 158 Device declarations, 1,069 Method declarations, 24 OperationRegions, and 20 Field blocks. Current combined source totals are 558 Device declarations, 4,292 Methods, 456 OperationRegions, 490 `Field()` blocks, and one `IndexField()` block (491 field-related blocks total). Runtime SSDT11 (`xh_adlLP`) has now been disassembled; see [its analysis](inventories/ssdt-xh-adlLP-analysis.md). These are source declaration counts, not unique runtime namespace objects or invocation counts.
+
+**SSDT source caveat:** the 13-table runtime inventory is mapped by OEM Table ID because local `ssdtN.dsl` filenames do not match runtime numbering. The `xh_adlLP` binary (`ssdt13.dat`, 3,573 bytes) has now been successfully disassembled to [`touchpad/xh_adlLP.dsl`](../touchpad/xh_adlLP.dsl). It contributes one Device, 47 Methods, and two PowerResources; no OperationRegions or Fields.
+
+**In progress:** all 400 DSDT Device declarations and 158 declarations from the 13 available SSDT disassemblies are now available for first-pass indexing. The combined source contains 4,292 Method declarations, 456 OperationRegions, and 491 Field/IndexField block headers. Existing machine-readable exports still contain the previous 12-SSDT method/device coverage and must be regenerated to incorporate xh_adlLP. Direct Device-property summaries currently cover the DSDT only. Conditional assignments (including dynamically selected `_HID`), SSDT direct properties, full resource-template semantics, FieldUnit layouts, method callers, and Windows enumeration/binding correlation remain to be extracted. The firmware-described scope includes optional and alternative declarations, not just devices present on this unit.
+
+**Boundary:** an AML Device declaration, _HID, or _CRS does not alone prove that the device is present, enabled, enumerated, or bound in a particular boot.
+
+### 2.2 Windows PnP snapshot
+
+**Observed from the user-provided Windows PnP export (2027-01-01):** 172 PnP records, 165 present and 7 not present. There are 59 ACPI-enumerator records and 90 total records with ACPI location paths (89 present). The 90-entry normalized crosswalk is in [windows-pnp-acpi-crosswalk.md](inventories/windows-pnp-acpi-crosswalk.md) and [windows-pnp-acpi-location-crosswalk.jsonl](data/windows-pnp-acpi-location-crosswalk.jsonl).
+
+**Confirmed Windows ACPI endpoints:** five distinct `PNP0C14` instances map to `WMI0`, `UAT2`, `ATKD`, `WFDE`, and `WFTE`. All five bind to Microsoft's generic `WmiAcpi` service via `wmiacpi.inf` version `10.0.19041.1`. This PnP binding does not identify or replace the separate ASUS WMI kernel driver.
+
+**Confirmed installed ASUS interface:** `ACPI\ASUS2018` maps to `\_SB.ASUP` and uses `oem131.inf` version `3.1.75.0` in this snapshot. The previously inspected 3.1.73.0 INF package is a separate package observation.
+
+**Confirmed Windows touchpad chain:** PCI I2C controller `8086:51E9` (`iaLPSS2_I2C_ADL`) → ACPI `ASUP1301` at `\_SB.PC00.I2C1.TPD0` (`hidi2c.inf`) → four HID child collections, including the `COL02` touchpad collection. This is separate from the ATKD WMI management endpoint.
+
+**Boundary:** this is one Windows runtime enumeration, not a census of every firmware interface. Non-enumerated, disabled, conditional, optional, and alternative-SKU declarations remain in scope. Windows is the normative runtime reference; Linux observations are secondary and must not define expected behavior.
+
+### 2.3 Windows ACPI devnode to AML declaration reconciliation
+
+**Completed first-pass crosswalk:** all 59 ACPI-enumerator devnodes from the 2027-01-01 Windows snapshot have been compared with the indexed DSDT/SSDT Device declarations, with ThermalZone declarations checked separately. Results: 51 literal four-character Device terminal-name candidates, four additional Device matches recovered by ACPI NameSeg padding normalization (AC0_, LID_, EC0_, TPM_), one duplicate BAT0 name disambiguated by the full Windows path component sequence, and three ThermalZone terminal-name matches (THM2, THRM, TZ00). All 59 Windows ACPI devnodes now have source-declaration candidates in the inspected ASL set; this is not proof of runtime availability or universal full-path equivalence. The Windows location paths are preserved separately; full namespace-path equivalence is not assumed. See [reconciliation report](inventories/windows-pnp-acpi-declaration-reconciliation.md) and [machine-readable records](data/windows-pnp-acpi-declaration-reconciliation.jsonl).
+
+**Name encoding note:** ACPI NameSegs are four bytes; ASL spellings shorter than four characters are underscore-padded in the encoded name and Windows location path (for example, AML `EC0` corresponds to Windows `EC0_`). The earlier literal comparison missed four such matches. The thermal-zone matches are AML ThermalZone() objects, not Device() objects. Conditional runtime availability remains unassessed.
+
+### 2.4 Focused dynamic-property audit
+
+**Completed for four newly reconciled Windows ACPI devnodes:** AC0, LID, EC0, and TPM. The report [windows-acpi-properties-dynamic-state-audit.md](inventories/windows-acpi-properties-dynamic-state-audit.md) records source lines and behavior for _HID, _STA, _CRS, _PSR, _LID, EC _GPE, and relevant OperationRegions. Key distinctions:
+- AC0 has static HID ACPI0003 and unconditional _STA=0x0F; _PSR delegates to EC0.ACAP().
+- LID has static HID PNP0C0D; _LID reads EC0.RPIN(1,1), updates GFX0.CLID, and EC query _Q81 sends Notify(LID,0x80).
+- EC0 has HID PNP0C09, _CRS SystemIO ranges 0x62/0x66, and _GPE=0x6E. Additional ECW/PHM/ECWB/ECBD regions in its scope use SystemMemory, not EmbeddedControl address space.
+- TPM has dynamic _HID, _STA, and _CRS. Evaluating only DSDT static initializers (TCMF=0, TTDP=1, TPMF=1, AMDT=0, DTP1=1) predicts HID 0x310CD041, _STR “TPM 2.0 Device”, _STA=0x0F, and _CRS SystemMemory 0xFED40000/0x5000. These are static-branch inferences, not Windows runtime readings.
+
+**Still open:** trace writers of TPM selection globals across all AML tables; trace EC0.RPIN and ACAP to their FieldUnits and backing regions; obtain Windows runtime evidence for method invocation and evaluated values. The audit covers four objects only; the full 59-node property/condition audit remains in progress.
+
+### 2.5 TPM firmware-versus-active state and EC method traces
+
+The focused four-device audit has been expanded and corrected in [windows-acpi-properties-dynamic-state-audit.md](inventories/windows-acpi-properties-dynamic-state-audit.md).
+
+- **EC-backed AC adapter:** `ACAP()` returns `ECW1.EPWS & 1`. `EPWS` is an 8-bit SystemMemory FieldUnit at `0xFE0D0381) (region base `0xFE0D0380`, offset `0x01`). AC0._PSR invokes ACAP twice: first result assigned to ACFG, second returned.
+- **EC-backed lid:** `LID._LID` calls `EC0.RPIN(1,1)`. The AML encodes selector `0x11`, sends command `0x87), and returns ECW2 field `EDA1` at `0xFE0D0740) on completion; timeout/acquire failure returns Ones. The physical pin represented by selector `0x11) is not yet identified.
+- **TPM source distinction:** the firmware-FV DSDT template (`C118F50D-391D-45F4-B3D3-11BC931AA56D`, SHA-256 `c2b301...`) and active Linux DSDT (SHA-256 `53a781...`) differ at 68 bytes (one checksum + 67 AML). TPM fields change from `TTPF=1/TTDP=0/TPMF=0/DTP1=0/FTPM=0xFFFFFFFF/TMRQ=0xFFFFFFFF` to `TTPF=0/TTDP=1/TPMF=1/DTP1=1/FTPM=0xFED40040/TMRQ=0`. The checked-in `ACPI_DUMP/dsdt.dsl.orig` has the active-Linux initializer set, not the raw FV defaults.
+- A full DSDT reference/write scan found only one assignment among the 13 TPM globals: guarded `TMRQ = IRQ0` in `_SB.TPM._SRS` (line 13401). No `Store()` mentions those globals. All 13 SSDT ASL sources have no references to them.
+- Known DSDT fixup code is separate: `AdvancedAcpiDxe` patches main GNVS; `GNVS`/`GNVSmm` patch EXBU at EndOfDxe. Neither is yet shown to write the TPM selector/resource bytes. See [DSDT pre-OS patch provenance audit](inventories/dsdt-preos-patch-provenance-audit.md).
+- **Windows constraint:** the present Windows `ACPI\\MSFT0101` TPM devnode requires `TCMF=0` and `TTDP=1` at `_HID` evaluation; a present device also requires a nonzero `_STA`, consistent with `TPMF=1`. This is a Windows runtime constraint, not a Windows DSDT binary capture.
+- **Current conclusion:** the TPM initializer changes are present in the active Linux DSDT before Linux consumes it, and the current boot did not load a DSDT override. The precise pre-OS firmware writer/policy remains unknown.
+
+**Evidence boundary:** Windows PnP is the normative behavioral reference. Linux's active table is a useful separate table-state observation, not a normative specification. The raw firmware-FV DSDT static defaults must not be presented as the final Windows namespace state.
+
+### 2.6 EC0 ECDT and TPM2 cross-check
+
+**Completed cross-table interface check:** [EC0 ECDT and TPM2 interface cross-check](inventories/ec0-ecdT-and-tpm-interface-cross-check.md).
+
+- **EC0:** ECDT names the exact DSDT namespace path `\\_SB.PC00.LPCB.EC0` and repeats the same SystemIO command/status port 0x66, data port 0x62, and GPE 0x6E. ECDT is a boot-resource table, not a second `Device()`.
+- **TPM:** TPM2 advertises control address 0xFED40040 and start method 7 (CRB). DSDT `\\_SB.TPM` defines a SystemMemory window at 0xFED40000 with length 0x5000, containing that control address. These are complementary parts of the OS-facing TPM interface, not interchangeable declarations.
+- **Windows constraint:** the captured Windows PnP snapshot has a present `ACPI\\MSFT0101` devnode. This confirms the Windows namespace exposed the TPM 2.0 HID in that snapshot, but does not reveal the exact Windows DSDT bytes or prove every AML method was exercised.
+- **Scope:** the four former NameSeg-normalization cases (AC0_, LID_, EC0_, TPM_) are all reconciled. The 59-node reconciliation has no unmatched terminal names in the inspected ASL sources. Full property/condition/runtime auditing remains open.
+
+### 2.8 SSDT7 thermal cooling and DPTF participant audit
+
+**Completed:** [SSDT7 fan/TZ00 and DPTF IETM/SEN1–SEN9 audit](inventories/windows-acpi-thermal-ipf-ssdt7-ssdt9-audit.md).
+
+- SSDT7 FAN0–FAN4 each reference FN00–FN04 via _PR0. FN00–FN04 maintain mutex-protected AML software state (CVF0–CVF4); FNCL aggregates VFN0–VFN4 and, under ECON/ECAV/ETMD gates, writes AC0F/AC1F/zero to EC PENV and issues ECMD(0x1A). This does not prove physical fan RPM or actual Windows _ON/_OFF calls.
+- TZ00 has _AL0–_AL4 mapped one-to-one to FAN0–FAN4, conditional _TMP source, and _PSL package length selected from TCNT.
+- DPTF SSDT IETM _STA requires DPTF=1 and IN34=1. _HID is CPU-dependent via GCID/GHID; the supplied Windows snapshot shows INTC10A0 for IETM and INTC10A1 for SEN1–SEN9, consistent with one GHID branch.
+- SEN1–SEN9 use EC0.ECAV/EC0.RRAM selectors 0x9070, 0x9071, 0x9072, 0x9079–0x907E and CTOK conversion. SEN6/SEN7 _STA both test S5DE; this source anomaly is preserved, not silently corrected.
+- Windows PnP snapshot has all nine SEN participants and IETM present under Intel ipf_acpi, INF oem5.inf version 1.0.11404.39976.
+
+Next: trace global writers/initializers and audit remaining DPTF participants TFN1–TFN3, TPCH, TPWR, BAT1, CHRG, including non-enumerated nodes.
+
+### 2.7 Expanded Windows ACPI property audit — batch 1
+
+**Completed source-level audit:** [expanded batch 1](inventories/windows-acpi-properties-expanded-batch-01.md).
+
+Additional Windows-enumerated nodes audited from DSDT include PAGD, PDRC, LDRC, URSC, IOTR, ICLK, PWRB, PS2K, AWAC, PEPD, THRM, and THM2. Key conditional interfaces:
+- PAGD._STA is gated by `_OSI("Processor Aggregator Device")`.
+- PDRC._CRS is dynamically populated through GMHB/GDMB/GEPB/GPCB/GPCL and optional HPTB data.
+- URSC.UARB and IOTR._CRS construct resources from runtime arguments/global selectors.
+- ICLK uses a chipset-dependent SystemMemory window and exposes four or six indexed clock fields depending on PCHS.
+- AWAC._STA depends on STAS; its time fields use SystemCMOS.
+- THRM and THM2 obtain temperature/threshold values through EC0 AML methods.
+- PS2K advertises a PS/2-compatible keyboard resource path; physical use is not established.
+
+This batch is source analysis, not a Windows AML call trace. SSDT7 FAN0–FAN4/TZ00 and Windows sensor/WMI nodes remain for later batches. The firmware-wide inventory remains broader than the Windows PnP snapshot.
+
+### 2.6 Representative ACPI objects already mapped
+
+| ACPI path / object | Identifier or role | Current evidence |
+|---|---|---|
+| \_SB.PC00 | PCI root bridge; PNP0A08 / PNP0A03 | Documented in hardware map |
+| \_SB.GPI0 | INTC1055 GPIO controller | ACPI resources and Linux platform binding documented |
+| \_SB.PC00.I2C1.TPD0 | Touchpad device description; ASUP1301 / PNP0C50 | ACPI and I2C/HID association documented |
+| \_SB.PC00.LPCB | LPC/eSPI bridge | PCI/ACPI mapping documented |
+| \_SB.PRRE | PNP0C02, UID PCHRESV; reserves SBRG and other MMIO windows | _CRS correlated with /proc/iomem; PNP sysfs identity not independently confirmed |
+| \_SB.PC00.GFX0 | Intel graphics ACPI companion | PCI function and i915 association documented |
+| \_SB.PC00.XHCI | xHCI USB controller | PCI/ACPI mapping documented |
+| \_SB.PC00.I2C0 / I2C1 | Intel LPSS I2C controllers | PCI/ACPI mapping documented |
+| \_SB.PC00.CNVW | Intel CNVi wireless function | PCI/ACPI mapping documented |
+| \_SB.PC00.VMD0 | Intel VMD branch | PCI/ACPI topology documented |
+
+This is a representative set, not a complete ACPI device inventory. The complete table must be generated from all relevant loaded tables and reconciled with runtime namespace and bus enumeration.
+
+### 2.5 PCI and MMIO
+
+**Documented:** the consolidated hardware map records main PCI functions, selected ACPI companions, drivers, and VMD topology.
+
+**Observed:** the live LPC/eSPI function is 0000:00:1f.0, Intel 8086:519d. The P2SB function expected at 0000:00:1f.1 is not enumerated and returns all ones through the tested PCI config paths, including ECAM positive-control testing. This does not establish whether the function is hidden or unavailable for another reason.
+
+**Confirmed ACPI resource correlation:** DSDT PRRE._CRS uses SBRG=0xFD000000 and a 0x00690000-byte region, ending at 0xFD68FFFF, matching the Linux /proc/iomem reservation fd000000-fd68ffff : PNP0C02:02. This establishes an ACPI-reserved sideband window, not the current P2SB PCI BAR0 value or enumeration state.
+
+### 2.6 GPIO and touchpad event path
+
+**Confirmed static mapping:** TPD0 uses GPIO 322; Intel pinctrl maps it to pad 228 in GPP_E. The INTC1055 match uses tgllp_soc_data; the four community windows map to ACPI CML0/CML1/CML4/CML5 resources.
+
+**Observed runtime:** Linux registered GPIO child IRQ 151 (hardware IRQ 322, action ASUP1301:00) beneath the INTC1055:00 parent IRQ. In the movement/idle experiment, parent and child counters both increased by 498 during movement and did not increase during the subsequent idle interval. PADCFG0 input-state samples changed during movement.
+
+**Polarity evidence:** the DSDT declares the touchpad GPIO interrupt active-low. Linux source maps ACPI level/active-low to IRQ_TYPE_LEVEL_LOW, and the Intel pinctrl IRQ type function sets RXINV for that type. The exact runtime call path for this I2C client has not yet been conclusively traced. Linux behavior is not the reference ASUS touchpad control algorithm.
+
+## 3. ASUS WMI and Windows control interfaces
+
+### 3.1 ASUS System Control Interface package
+
+**Observed Windows installation:** the inspected package contains asussci2.inf, version 3.1.73.0, dated 2026-10-19, matching ACPI\ASUS2018 and ACPI\ASUS2025.
+
+**Confirmed from INF:** ATKWMIACPIIO is the kernel service registered for AsusWmiAcpi.sys. The package also registers user-mode services including ASUSOptimization, ASUSSystemDiagnosis, ASUSSystemAnalysis, ASUSSoftwareManager, AsusAppService, and ASUSSwitch. Other copied driver files such as AsusSAIO.sys and bsitf.sys must not be assumed registered by this INF.
+
+### 3.2 AsusWmiAcpi.sys
+
+**Confirmed static findings:**
+- PE32+ x64 kernel driver; inspected size 51,976 bytes.
+- Imports include IoWMIOpenBlock, IoWMIExecuteMethod, IoWMIRegistrationControl, and IoWMISetNotificationCallback.
+- WMI block GUID embedded at 0x140005008: 97845ED0-4E6D-11DE-8A39-0800200C9A66.
+- Code opens the block with execute access and calls IoWMIExecuteMethod.
+
+**Important distinction:** this GUID is not one of the three DSDT WMI0 method GUIDs:
+- 69142400-C6A3-40FA-BADB-8A2652834100 (WM05)
+- 79142400-C6A3-40FA-BADB-8A2652834100 (WM06)
+- 89142400-C6A3-40FA-BADB-8A2652834100 (WM07)
+
+No direct equivalence between the driver's WMI block and the DSDT WMI0 methods should be assumed.
+
+### 3.3 ASUS user-mode software and touchpad-control investigation
+
+**Observed:** AsusOptimization.exe and AsusOptimizationStartupTask.exe participate in the inspected ASUS platform-control workflow. The Windows process timeline includes profile changes and a touchpad toggle test.
+
+**Observed:** the MyASUS toggle was associated with AsusAtkWmi_WMNB, instance ACPI\PNP0C14\ATK_0, method DEVS. Investigated arguments included Device ID 0x00100013 and control status 2. The attempted WMI calls returned an invalid-parameter error; the exact successful call sequence and AML target are not yet established.
+
+**Separate device path:** ASUP1301 / PNP0C50 is the I2C-HID touchpad device. It must not be conflated with ASUS2018, ATK_0, or the ASUS WMI control driver. The HID/I2C event path and ASUS WMI management path are separate layers.
+
+**Research priority:** reconstruct the Windows ASUS WMI call chain from user-mode caller through AsusWmiAcpi.sys, WMI GUID/instance/method, ACPI provider, AML, and any EC/SMM operation. Do not use current Linux touchpad behavior as the expected Windows behavior specification.
+
+## 4. UEFI firmware internals already investigated
+
+The firmware extraction and disassembly archive have been used for targeted PEI/FSP, HOB, PPI, DXE, and SMM analysis. There is not yet a complete inventory of all module GUIDs and interface producers/consumers.
+
+Representative established results:
+
+- Primary and backup FSP-M images have been separately analysed; their TE image identities, bases, data structures, and selected code paths are documented.
+- Primary FSP-M contains a C133 PPI provider with GUID C133FE57-17C7-4B09-8B3C-97C189D0AB8D; backup SiInitPreMemFsp contains C133 LocatePpi consumer paths. Provider/consumer presence does not prove actual dispatch order or which provider instance is returned at runtime.
+- GUID EA0597FF-8858-41CA-BBC1-FE18FCD28E22 is a shared GUID Extension HOB contract between backup SiInitPreMemFsp and PchInitFspTgl. Its payload carries a platform-specific PCH reset request.
+- The state-3 path calls PEI Services ResetSystem2 with ResetType 3, ResetStatus 0, DataSize 0x24, and ResetData pointing to the HOB payload's ResetData bytes.
+- ResetSystemPei dispatches registered reset notification classes in filter → notification → handler order.
+- PlatformInitAdvancedPreMem registers a handler callback that checks ResetType 3 and platform-specific ResetData GUID 9DB31B4C-F5EF-48BB-942B-181F7E3A3E40, then performs a PCH reset-related I/O/MMIO sequence.
+- These are static code-path findings. They do not prove that the path executed on a particular boot.
+
+These findings are examples of the internal implementation graph. PPI/HOB GUIDs are not OS-facing interface IDs.
+
+## 5. Coverage assessment
+
+| Domain | Current coverage | Main gap |
+|---|---|---|
+| ACPI tables and namespace | Substantial subsystem documentation | Structured complete device/method inventory; runtime conditional-state reconciliation |
+| PCI/PCIe | Main topology and selected ACPI associations documented | Full inventory reconciliation and OS-driver cross-reference |
+| GPIO/I2C/touchpad | Detailed selected device path and runtime observations | Full Windows control path; do not infer control from Linux event path |
+| WMI/ASUS control | Several interfaces and driver methods identified | Complete GUID/instance/method/provider/caller crosswalk |
+| EC | Dedicated subsystem documentation | Full Windows caller and firmware operation cross-reference |
+| PEI/FSP/PPI/HOB | Multiple detailed case studies | Whole-firmware module/GUID producer-consumer inventory |
+| DXE protocols | Partial targeted work | Systematic provider/consumer inventory |
+| SMM | Selected runtime-service and BIOSGuard investigations | Complete SMM module/handler inventory and OS trigger crosswalk |
+| SMBIOS / UEFI Runtime / configuration tables | Not yet consolidated here | Inventory and Windows/Linux consumer mapping |
+
+## 6. Current blockers and rules
+
+1. Do not equate GUIDs solely by value/name; record interface namespace/type and protocol phase.
+2. Do not infer runtime execution from static call paths, DEPEX, module co-location, or namespace presence.
+3. Do not infer an OS-visible interface from an internal PPI, DXE protocol, HOB, or SMM-private GUID.
+4. Do not assume every AML device declaration is enabled or enumerated.
+5. Keep primary and backup firmware volumes and modules distinct until dispatch/selection evidence joins them.
+6. Treat Linux runtime as a corroborating view of enumeration and hardware, not as the normative ASUS control algorithm.
+7. For Windows behavior, identify actual callers and arguments; API imports or strings alone do not prove a specific operation.
+
+### 2.9 DPTF additional participant ID-map audit
+
+**Completed:** [DPTF participant-ID map vs. ACPI Device declarations](inventories/dptf-additional-participant-id-map-audit.md).
+
+- GHID maps TFN1–TFN3, TPCH, TPWR, BAT1, and CHRG to CPU-dependent INTC IDs, but these UID strings are not Device declarations in ssdt9.dsl.
+- Cross-check of all 157 current SSDT Device declaration records finds no matching terminal names for these seven UIDs.
+- Do not infer Device existence or runtime participant behavior from GHID mapping or INF model support. Missing xh_adlLP/SSDT11 AML and other platform variants remain coverage gaps.
+- Next: search by returned INTC _HID values across all tables and recover SSDT11; then audit WMI0/UAT2/ATKD/WFDE/WFTE separately.
+
+### 2.10 Windows PNP0C14 endpoint audit
+
+**Completed:** [Windows PNP0C14 endpoint audit](inventories/windows-pnp0c14-wmi-endpoint-audit.md).
+
+- Five distinct providers (WMI0, UAT2, ATKD, WFDE, WFTE) are declared in DSDT and present in the supplied Windows PnP snapshot. Do not merge their _WDG/GUID namespaces.
+- ATKD _WDG contains GUID 97845ED0-4E6D-11DE-8A39-0800200C9A66, an exact match to the GUID embedded in AsusWmiAcpi.sys; AML target is three-argument WMNB under \\_SB.ATKD. Strong provider linkage; runtime calls still need tracing.
+- WMI0 _WDG is 0x1B8 bytes / 22 records and contains WM05/06/07 GUIDs, distinct from the ASUS ATKD GUID. WMI0 also declares SystemMemory region \\WMIA at \\_SB.PMIM.
+- UAT2 exposes ASMS command dispatch, including EC-backed MSCF/MCUT/MBTT helper paths. WFTE WMTE can update shared PDAT and notify WFDE; WFDE _WED returns PDAT for event 0xD0.
+- Windows PnP instance ATK differs from prior driver string ATK_0; retain the discrepancy unresolved. Microsoft WmiAcpi PnP binding is not AsusWmiAcpi.sys.
+
+Next: complete WMI0 GUID/object-ID/method map, then trace Windows ASUS user-mode → kernel driver → ATKD WMNB calls and audit UAT2/WFDE/WFTE consumers.
+
+### 2.11 WMI0 _WDG and AML dispatch audit — batch 1
+
+**Completed:** [WMI0 _WDG and AML dispatch audit](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md).
+
+- Decoded all 22 _WDG records. Seventeen query/set object IDs map to WQxx/WSxx methods; one event-oriented entry correlates with NTFY/Notify(WMI0,0x80) and _WED; WM05/06/07 are separate special method GUIDs; standard GUID/object ID BA remains unresolved.
+- WQ/WS methods access \\WMIA SystemMemory at \\_SB.PMIM (0x9000 bytes): WAG1–8 and WPD1–8 are distinct field banks.
+- WM05 selects one of eight PMIM-relative address pairs and enters WMIG. WMIG reads a caller-supplied function code, checks a small ISMI(0xC7) allowlist, otherwise fans out through WGLN to 15 MFxx/WFLH handlers.
+- Static handlers include SystemMemory buffer processing, EC0 RRAM/WRAM/SMBus operations and ISMI C6/C8 paths. Runtime Windows calls, PMIM allocation, exact caller arguments and SMM consumers remain unknown.
+
+Next: Windows caller correlation; PMIM allocation/ownership; deeper MF63/MF65/MF30/MF6B audit; resolve GUID/object ID BA and _WDG flags.
+
+
+**Windows-side schema confirmation:** local `root/WMI` metadata in `touchpad/wmi-output.txt` confirms the WMI0 GUID family: `MyWMIMethodClass` for WM05 GUID 69142400..., `MyWMIInitClass` for WM06, `MyWMIWatchDogClass` for WM07, `MyWMIEventCodeClass` for GUID 39142400..., `MyWMIEventClass` for GUID 59142400..., plus all 16 WAG/WPD classes. `MyFn1` is the CIM-facing WM05 method ID 1 with UInt32 `Indx` input. Schema-only query: no instances or values were accessed and no method invoked. WMI Operational/ETW captures did not attribute a WMI0 call in the experiment interval; ETW capture was inconclusive. The remaining gap is caller/process attribution and runtime buffer/call data, not local schema discovery. See [WMI0 audit addendum](inventories/wmi0-wdg-and-aml-dispatch-audit-batch-01.md#7-local-windows-rootwmi-schema-cross-check-2026-12-27-evidence).
+
+
+### 2.12 WMI0 RAMB/PMIM provenance checkpoint
+
+**Completed:** [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+- Active runtime namespace inventory records WMIA at SystemMemory 0x73EF5000, length 0x9000; this establishes PMIM's evaluated value in that snapshot. RAMB remains unknown; do not subtract 0x2A from PMIM's value because 0x2A is the field's storage offset within RAMW.
+- CmosPei, CmosDxe and CmosSmm generic CMOS dispatch tables all omit D0–EF.
+- NvramPei conditionally probes selector DE (write 0x99 only if read is 0x55); PegaPeim conditionally clears D0–EF if bit 2 at 0xFE001024 is set. FV_BB APRIORI orders NvramPei before PegaPeim.
+- No writer/initializer for RAMB selectors D0–D3 has been identified. Runtime PegaPeim gate and actual execution remain unknown.
+
+
+### 2.13 PegaBsDxe PMIM allocation and writer identified
+
+**Confirmed from static PE32+ disassembly:** FV_MAIN_WRAPPER module PegaBsDxe (SHA-256 `8c3212318344f16b8e54c2128329d903b3624c3519b214bf7b28a5f74924d77e`) calls Boot Services AllocatePages with AllocateAnyPages, `EfiACPIMemoryNVS` (type 10), and 9 pages (0x9000), zeroes the allocation, then writes its address to PMIM at RAMW+0x2A. Its helper reads RAMB from selectors D0–D3 through ports 0x72/0x73 and caches the 32-bit value. This accounts for the firmware-side PMIM writer and is consistent with the observed runtime WMIA size/type. It does **not** identify the writer of RAMB/D0–D3. Details: [provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.14 PegaSmiDxe PMIM consumer identified
+
+Static review of FV_MAIN_WRAPPER PegaSmiDxe (PE32+ x86-64, SHA-256 `6a5a9ecfe7a268eceb484125c9fceb5857e47d98ea0af853a8a60d6b1f0211de`, MM dependency section) found an independent D0–D3 reader at RVA 0x4648 and PMIM-backed record access. RVA 0x4AAC reads PMIM from RAMW+0x2A and processes records in the buffer; RVA 0x4B6B–0x4BF2 has a path using command constant 0xC7 and a callback. Together with PegaBsDxe, this establishes a static PMIM producer/consumer chain. Neither module's inspected D0–D3 helper writes RAMB. Do not infer a Windows WMI0 caller or a shared C6/C7/C8 dispatcher from this alone. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.15 Runtime RAMB/PMIM values confirmed
+
+User ran read-only ACPICA evaluations: `\\_SB.RAMB = 0x73EFE018`; `\\_SB.PMIM = 0x73EF5000`. RAMW occupies 0x73EFE018–0x73EFE117; PMIM is stored at 0x73EFE042; WMIA occupies 0x73EF5000–0x73EFDFFF. Both intervals lie within the previously observed NVS reservation 0x73E11000–0x73EFEFFF and do not overlap. This completes the runtime pointer values and corroborates PegaBsDxe's static PMIM writer. The initializer/owner of RAMB and the 0x100-byte RAMW backing structure remain unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.16 Targeted RAMB writer scan — additional candidates
+
+A follow-up disassembly search identified `SbDxe` (FV_MAIN_WRAPPER, SHA-256 `da4b672c68eb4fd22df7ff98b967484340bc9556f5e905e0a0810ae5ac48494d`) as a direct user of ports 0x72/0x73. Its reviewed sequence at RVA 0x1255–0x1264 selects index 0x03 and writes zero; it does not touch D0–D3 and is not the RAMB initializer. An apparent FspInit port-I/O hit at disassembly address 0x4700 is in its .data section and is excluded as non-code. The RAMB/D0–D3 writer remains unknown. [Full audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+### 2.17 PegaPeim bit-2 gate is a shared cross-phase condition
+
+Existing instruction-level audits show that bit 2 of byte 0xFE001024 is consumed by PegaPeim, SiInitPreMemFsp, SbPei, and CmosDxe. PegaPeim clears selectors D0–EF only when this bit is set; SiInitPreMemFsp uses the set branch to perform a separate indexed-I/O sequence through ports 0x74/0x75. PchInitDxeTgl's known direct write sets bit 4 only and preserves bit 2. The semantics and initializer of bit 2 remain unknown.
+
+Because PegaPeim's clear includes D0–D3, it can clear RAMB before PegaBsDxe later reads it. Runtime RAMB=0x73EFE018 therefore leaves two explanations: the clear branch was skipped, or another component repopulated D0–D3 before the DXE read. Runtime RAMB alone cannot distinguish them. No read of 0xFE001024 or trace of the PEI branch has been captured. [Detailed cross-phase audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md).
+
+
+- Follow-up search of the 0xFE001000 address family found no additional literal references that identify a bit-2 writer at 0xFE001024. The SiInitPreMemFsp C56C interface has generic memory write8/write16 methods, but traced callers use the write8 method with 0xFE001022, not +0x24. This does not exclude other callers or computed pointers. See the updated [RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md), section 13.
+
+- **Correction (2027-01-01):** the SiInitPreMemFsp C56C context interface maps +0x24 to memory read64, +0x28 to memory write8, +0x2C to memory write16, and +0x30 to memory write32. Its direct write8 callsite at VA 0xFFB5A6D9 targets 0xFE001022, not 0xFE001024. The physical base used by the generic base-plus-offset wrappers remains unknown. See the [RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md), section 14.
+
+- **C56C base follow-up:** the C56C memory wrappers use the FSPM_ARCH_UPD.NvsBufferPtr context (private PPI +0x04, sourced from PD_M +0x24) and compute `*(UINT32 *)(NvsBufferPtr+0xF97C) + caller_offset`. The raw default NvsBufferPtr is zero; runtime pointer/base remain unknown. See the [RAMB/PMIM audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md), section 15.
+
+- **FSP-M caller trace update (corrected 2027-01-02):** FV_BB FspmWrapperPeim does not call the FSP-M API or supply FSPM_UPD, but it installs two PPIs: measurement-exclusion (6E056FF9...) and standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1...) for the FSP-M FV. This is the second-stage FV publication path. The actual FSP-M API caller remains unknown; Dispatch Mode is now the leading static interpretation. See touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.
+
+- **SKU-delta PCD producer remains unresolved (2027-01-01):** `A1AFF049-FDEB-442A-B320-13AB4CB72BBC:0x30005` is a pointer-valued SKU-delta/HOB input consumed by PcdPeim in FV_MAIN_WRAPPER/FV_BB1 and FSP-M. All corresponding Raw database defaults have SizeTable Max/CurrentSize `1/1`; the callback requires `Size > 0x10` and is triggered separately by token `0x30004`. The `+0x30` PI PCD SetPtr audit found no conventional target writer; the full `+0x4C` audit found no target LocalToken 5 SetPtr; `+0x64` matches are C56C private callbacks, not PCD SetPtrEx. Direct PCD database/HOB mutation, wrappers, and external buffer provenance remain open. Keep `0x30006` (VPD-base UINT64 candidate) separate. See `touchpad/pcd-30005-setter-audit-2027-01-01/ANALYSIS.md` and `touchpad/fv-main-wrapper-pcd-database-2027-01-01/ANALYSIS.md`.
+
+- **SEC / PEI-Core handoff update (2027-01-01):** the VTF GUID at `0xFFFFE1C0` is now identified as standard `EFI_PEI_CORE_FV_LOCATION_PPI` (`52888EAE-5B10-47D0-A87F-B822ABA0CAF4`). Its descriptor-list scan supplies an FV address to a PE/TE entry resolver; the resolved entry is called. The runtime PPI descriptor, FV pointer, and whether the target enters BB1 or primary/backup FSP-M remain unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`, latest follow-up.
+
+- **SEC-to-PEI handoff ABI follow-up (2027-01-01):** Volume Top 0xFFFFBD78 calls the resolved image entrypoint with (handoff, PpiList) in the IA32 EFI_PEI_CORE_ENTRY_POINT order. Its 0x24-byte local object begins with DataSize=0x24 and has field offsets matching EFI_SEC_PEI_HAND_OFF; the PPI-list scan consumes EFI_PEI_CORE_FV_LOCATION_PPI and uses BFV as fallback. Strongly indicates the actual SEC-to-PEI handoff path. Runtime list, PPI value, BFV and selected Core remain unknown. See touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.
+
+- **SEC handoff input resolution (2027-01-01):** FSP-T TempRamInit returns ECX=0xFEF00000, EDX=0xFEFFFF00. VTF derives the CAR PPI-list source at 0xFEF3FFC0, writes EDX to descriptor 0 interface and recovers the selected ADLUPD_T pointer via XMM6/return-stack context for descriptor 1 interface. GUID/flags and FV-location descriptor value remain unknown. The +0x1C handoff field computes to 0x0000BF00 and is anomalous vs the active CAR stack. See touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.
+
+- **Correction — CAR PPI list (2027-01-01):** VTF copies its static three-entry descriptor template from 0xFFFFE118 into CAR at 0xFEF3FFC0 (not the reverse). The third descriptor terminates the list; none of the three GUIDs is EFI_PEI_CORE_FV_LOCATION_PPI. The static resolver therefore follows BFV fallback and strongly indicates BB1 PEI Core at 0xFFFC05D1 as the initial PEI Foundation. Later FSP-M MemoryInit remains a separate question. See touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.
+
+- **FSP FV discovery correction (2027-01-02; supersedes 2027-01-01 wording):** FSP-M FspInitPreMem publishes EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for the **FSP-S** FV. FV_BB FspmWrapperPeim publishes both the measurement-exclusion PPI (6E056FF9-...) and, in a separate second InstallPpi path, the standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1-...) for the FSP-M FV. The second interface uses FFS2 format, FvInfo=PcdFspmBaseAddress, and FvInfoSize=[base+0x20]. This closes the missing second-stage FSP-M FV publisher; see touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.
+
+- **ROML-to-FV_INFO bridge found (2027-01-01):** RomLayoutPei contains the same ROML HOB GUID 00781CA1-... created by FvBb1Pei, walks candidate records, and installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1-...) for eligible FV headers. A MemoryDiscovered callback provides a second processing path. FSP-M ROML record 21 (0xFF7E2000, 0x150000, field +0x20=1, flags +0x24=0x0200) has not yet been shown to pass the exact gates. See touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.
+
+- **FSP-M ROML gate reconciliation (2027-01-01):** FvBb1Pei sets PcdFspmBaseAddress to backup FV base 0xFF7E2000 under its guarded path; its fallback attribute update can change record 21 flags 0x0200 -> 0x0280. Primary record 6 remains 0x0200. Both values fail RomLayoutPei's initial HOB-loop requirement for low-byte flag bit 0x02. Both satisfy the coarse mask tests in its separate MemoryDiscovered callback (flags & 0x083E == 0 and flags & 0x0200 != 0), but FV pointer/header/exclusion checks remain unresolved. This callback is post-MemoryDiscovered and cannot alone explain early FspMemoryInit availability. See FSP dispatch boot-path analysis.
+
+- **FSP-M boot-mode discriminator (2027-01-01):** both FSP-M headers have SpecVersion 0x24, HeaderRevision 6, ImageAttribute 0x0003; under FSP EAS v2.4, bit1 validly advertises Dispatch Mode support. This does not prove Dispatch Mode is selected. The analyzed VTF PPI list has no EFI_PEI_CORE_FV_LOCATION_PPI and hands off to the BB1 PEI Core, not the FSP-M PEI Core required by the documented Dispatch Mode SEC flow. Active mode remains unresolved; FSP API mode or a custom path remains possible. Full 0x98-byte FSP-M header bytes are needed to decode API entry offsets.
+
+, `ImageAttribute=0x3`, `ComponentAttribute=0x2003`, `CfgRegionOffset=0xAD004`, `CfgRegionSize=0xB40`; runtime config address `0xFFBDA004`, end `0xFFBDAB44`. Caller and runtime UPD remain unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
 
 - **FSP-M API entry ABI follow-up (2027-01-01):** primary/backup TE disassemblies confirm `FspMemoryInit` entry stubs at `0xFFB30220` / `0xFF7E2220`, each `mov eax,3; jmp ImageBase+0x2F0`. The common entry path reads the caller-provided configuration-region pointer from original entry `ESP+0x08`; if NULL it falls back to `ImageBase+CfgRegionOffset`. This confirms that the runtime UPD may be caller-supplied and need not equal the firmware Raw `ADLUPD_M` default. Actual caller, ABI setup, selected image and runtime pointer remain unknown. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
 
@@ -605,3 +918,4 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 
 
 **Follow-up verification (2027-01-02):** The user directly read DWORDs at FSPD offsets +0x50..+0x6C. Results: +0x58=`0x5DB7A480`, +0x5C=0, +0x60=0, +0x64=0, +0x68=`0xFFB30094`, +0x6C=0. Two consecutive complete 0x198-byte reads had the same SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`, and the HPET pointer before/after each read remained `0x5DB51C00`. This confirms the +0x68 location for the current capture and stable contents across the two reads. No offset discrepancy remains between the two supplied runtime captures; the earlier discrepancy was an assistant decoding error.
+- **FSP-M runtime FSP_INFO_HEADER confirmed (2027-01-02):** FSPD `+0x68=0xFFB30094` points to a 0x98-byte header whose SHA-256 exactly matches the archived primary FSP-M header. EFI memory map classifies the image window `0xFF000000–0xFFFFFFFF` as Reserved; direct read succeeds despite no `/proc/iomem` entry. Correct HeaderRevision-6 API map: NotifyPhase +0x38=`0x220`; FspMemoryInit +0x3C=`0x234`; TempRamExit +0x40=0; FspSiliconInit +0x44=0; MultiPhaseSiInit +0x48=0; ExtendedImageRevision +0x4C=`0x0220`; MultiPhaseMemInit +0x50=`0x22A`; SMM Init +0x54=0. Prior labels for the +0x220/+0x234 stubs were shifted by four bytes in the parser output. Configuration region = FSP base + `0xAD004` = `0xFFBDA004`, length `0xB40`; contents not yet captured.

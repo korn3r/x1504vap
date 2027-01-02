@@ -525,3 +525,12 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - Runtime values: `FSPD` signature; Version `0`; `+0x10=0xD000` (semantics unknown); `FspMode +0x15=1` (Dispatch); `OnSeparateStack +0x16=0`; `+0x58=0x5DD7A480`; `+0x5C=0`; `+0x60=0`; `+0x64=0xFFB30094`; `+0x68=0`; `PERF` at `+0x88`; `+0x90=2`. Other bytes in the capture are zero.
 - **Important discrepancy:** static instruction `0xFFB38ACD` is `mov [esi+0x68],eax`, with helper result `0xFFB30094`; runtime dump places `0xFFB30094` at `+0x64` and has zero at `+0x68`. Do not silently map +0x64 as FspInfoHeader or assume the static store executed on this boot. Runtime producer/layout and reason for the four-byte offset mismatch are unresolved.
 - `+0x58` matches the known TempRamInitUpdPtr field offset, but validity/contents of target `0x5DD7A480` are not yet checked. Post-OS capture caveat remains: contents do not prove exact PEI-time provenance or execution of individual branches. Full analysis: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md` and `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md`.
+
+
+### Runtime FSP-T UPD matches VTF primary template exactly (2027-01-02)
+
+- `touchpad/runtime-PD_T.bin`: 0xE0 bytes; user-reported SHA-256 `52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed`; GitHub blob SHA-1 `28a7d46c3e445284c1b9b9dbac982cc877dae445`.
+- Compared byte-for-byte with VTF `.data` slices: primary at `+0x130` / VA `0xFFFFE248` = exact 224/224 match; backup at `+0x210` differs at UPD offsets `0x42,0x4A`; fallback at `+0x2F0` differs at `0x42`.
+- Raw `FW_DUMP/raw/FSP/PD_T-primary.bin` and backup are byte-identical; runtime differs from this raw template at 15 offsets: `0x41,42,43,45,46,4A,4B,4F,8C,8D,B2,B4,B5,B6,B7`.
+- **Confirmed:** runtime `FSP_GLOBAL_DATA+0x58` target is byte-identical to the embedded primary VTF `ADLUPD_T` block. This strongly corroborates the primary FSP-T UPD path. Scope caveat: post-OS equality alone does not independently prove boot-time selector state or exclude a later copy/restore.
+- Full comparison details: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.

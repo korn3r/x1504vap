@@ -190,3 +190,36 @@ None is PPI2. The five-callsite audit is also recorded in `touchpad/setup-protoc
 - **Confirmed:** inspected actual InstallPpi callers in these three modules publish other GUIDs.
 - **Observed:** the broad scanner's `NO_STATIC_DESCRIPTOR_ARGUMENT` status is not a dynamic descriptor classification; it can identify a wrapper body or unrelated method call.
 - **Unknown:** an early dynamic PPI2 provider outside these validated call paths, including a SEC/bootloader-supplied descriptor or a runtime-built descriptor in another pre-memory module.
+
+## Split-immediate GUID construction scan (2027-01-02)
+
+A bounded disassembly-text scan searched the four little-endian DWORD values of PPI2 GUID `9E9F374B-8F16-4230-9824-5846EE766A97`:
+- `0x9E9F374B`
+- `0x42308F16`
+- `0x46582498`
+- `0x976A76EE`
+
+Scope: 24 selected primary/backup IA32 PE/TE disassemblies covering PlatformInitPreMem, PlatformInitAdvancedPreMem, SiliconPolicyPeiPreMem, NbPei, SbPei, BootGuardPei, IsRecovery, IsSecRecoveryPEI, RomLayoutPei, PlatformInfoPei, FspInitPreMem, FspGlobalDataInitPei, SiInitPreMemFsp, FspmWrapperPeim, FspPcdInit, PcdPeim, PeiCore, Volume Top File (VTF), and CpuMpPei.
+
+- **Observed:** no occurrences of any of the four DWORD immediates were found in the selected disassembly text.
+- **Limit:** this is not a byte-level scan of all extracted firmware. It does not exclude GUID construction from byte/word writes, arithmetic, copied templates, PCD/HOB data, unselected images, or non-image firmware files.
+
+## Next: raw extracted-firmware scan for PPI2 GUID
+
+The existing raw-firmware scanner was generalized to accept `--guid` while preserving its prior default target (AMI CMOS Access PPI):
+- Tool: `touchpad/tools/scan-raw-firmware-guid.py`
+- Commit: `72f1c3364aa7e8e0b484375155fa165ec60f0599`
+- It searches binary files for EFI byte order, canonical byte order, ASCII and UTF-16LE forms; skips known text-file suffixes; deduplicates matches by SHA-256 while retaining paths.
+
+Run from repository root:
+
+```bash
+python3 touchpad/tools/scan-raw-firmware-guid.py \
+  --root /home/u/code/x1504vap315-all-extract \
+  --guid 9E9F374B-8F16-4230-9824-5846EE766A97 \
+  --output touchpad/ppi2-provider-followup-2027-01-02/raw-firmware-ppi2-guid-scan.jsonl
+```
+
+Expected console summary includes GUID, files scanned, bytes scanned, unique matching blobs, matching paths, and output path. Upload/commit the JSONL result for direct follow-up. This scan will cover raw FV/FFS and other extracted binary files beyond the 189 PE/TE image references in the earlier PPI2 image scan.
+
+**Important:** a no-hit result would still not rule out runtime construction from split immediates or external data not present in the extracted tree. A hit is only a byte occurrence; it must be mapped to a descriptor or provider call before assigning PPI2 publication semantics.

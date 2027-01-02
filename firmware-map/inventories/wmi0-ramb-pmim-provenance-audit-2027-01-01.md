@@ -554,7 +554,7 @@ The chain already established in the FSP-M UPD audit is:
 
 `FSPM_UPD` / firmware `ADLU/PD_M` region
 → FspInitPreMem copies the configuration region
-→ private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`
+→ standard FSPM_ARCH_CONFIG_PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`
 → interface `+0x04`
 → SiInitPreMemFsp loads this value into EBP at VA `0xFFB56943`.
 

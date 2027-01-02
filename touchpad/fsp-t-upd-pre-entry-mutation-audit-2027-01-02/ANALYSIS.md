@@ -259,7 +259,7 @@ Call-site argument/provenance checks:
 | `0xFFFFDD71` | caller-provided object in ESI | static template `0xFFFFEEB0` | `0x34` | initializes object outside UPD |
 | `0xFFFFDDBD` | caller-provided object in ESI | static template `0xFFFFEEB0` | `0x60` | initializes object outside UPD |
 
-The fill primitive at `0xFFFFB168` has no direct CALL instruction targeting its entry in the uploaded listing. This does not exclude an indirect call or an omitted/elided callsite.
+The fill primitive at `0xFFFFB168` has two direct CALL sites in the listing: `0xFFFFBFD9` and `0xFFFFC4C9`. Both destinations are stack-local: BFD9 passes `EBP-0x7C` with length `0x70`; C4C9 is reached from DD0F and passes a bounded subrange of the local buffer at `EBP-0x50`. Neither reviewed destination is a VTF UPD block.
 
 The `BA1C` descriptor-list update (reached through `BC40`/the post-TempRamInit handler path) copies the static descriptor template at `0xFFFFE118` to a runtime PPI-list pointer, then writes fields through that runtime pointer. It does not copy data into the three UPD blocks. The `BB74`/dynamic-list path and the `DD58/DD96` object-initialization paths likewise use stack or caller-provided destination pointers; no reviewed destination resolves to `0xFFFFE248`, `0xFFFFE328`, or `0xFFFFE408`.
 
@@ -335,7 +335,7 @@ The B128 helper is overlap-safe and can copy to an arbitrary caller-supplied add
 
 ### Fill helper 0xFFFFB168
 
-The only direct callsite is 0xFFFFC4C9, reached from 0xFFFFDD0F. In DD0F, destination ECX is EBP-0x50+EAX, where EAX is a byte index bounded by the local 0x18-byte scan; length EDX is the remaining part of that local buffer. The fill is therefore stack-local in this callsite, not an UPD destination.
+Both direct callsites are stack-local. At 0xFFFFBFD9, the destination is EBP-0x7C and length is 0x70, initializing a local work buffer in the BFB? helper. At 0xFFFFC4C9, reached from 0xFFFFDD0F, destination ECX is EBP-0x50+EAX, where EAX is a byte index bounded by the local 0x18-byte scan; length EDX is the remaining part of that local buffer. Neither fill destination is an UPD block.
 
 ### Evidence assessment / remaining limitation
 
@@ -344,7 +344,7 @@ The only direct callsite is 0xFFFFC4C9, reached from 0xFFFFDD0F. In DD0F, destin
 - C401 produces a dynamic destination from an indirect interface-method return, then copies caller-supplied source bytes to returned pointer +0x18.
 - Its three direct callsites are C184, C1DC, and BB67; none lies on the statically traced reset-to-TempRamInit control-flow route.
 - The direct B128 callers listed above have statically resolved template/list/stack/caller-object expressions; none is shown writing to one of the three VTF UPD block addresses.
-- B168 has one direct callsite, with a stack-local destination.
+- B168 has two direct callsites, both with stack-local destinations.
 
 **Unknown:**
 - Runtime pointer returned by the interface method called from C3C8, and whether it could alias any VTF UPD block under some later PEI execution state.

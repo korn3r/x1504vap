@@ -577,3 +577,14 @@ The VTF SEC handoff PPI-list template at 0xFFFFE118 is 0x24 bytes (three 12-byte
 - 0xFFFFE150: CEAB683C-EC56-4A2D-A906-4053FA4E9C16
 
 Neither SEC Platform Information GUID is among those three descriptors. This confirms that the known VTF handoff template does not directly publish PPI1 or PPI2; it does not prove that no later SEC/PEI component publishes them.
+
+
+### Conditional use and missing-PPI behavior
+
+Additional control-flow details narrow what can be inferred about PPI1 availability:
+
+- In FSP-S FspInit helper RVA 0x67D, byte [0xFED00148+0x15] controls the branch. If nonzero, it calls the PPI1-based helper at 0x5EF. If zero, it follows a separate internal-data path using a pointer at [global+0x60] and a field at +0x688. The meaning and runtime value of this flag are not identified here. Thus FspInit's PPI1 lookup is conditional, not unconditional.
+- In CpuMpPei, PPI2 lookup at 0x1A76 is attempted first. On failure it tries PPI1 at 0x1AA3. If both lookups fail, control reaches 0x1ACB with the fallback source pointer in ESI set from EBX, which was initialized to zero at 0x1A66. The per-CPU loop skips helper 0x2B8C when ESI is zero and stores zero in the corresponding record field at destination +0x10. This is evidence of a zero-valued fallback field when neither SEC PPI is found; do not overlabel the field's semantic name without the complete record definition.
+- CpuMpPei still proceeds through its record-building and GUID-HOB/PPI publication path after this fallback, subject to the other function's gates. This is why a later PPI2/HOB can exist even if no original SEC PPI1/PPI2 provider was present.
+
+This further supports treating original PPI1 runtime presence as unresolved/optional rather than assuming it is installed merely because consumers contain LocatePpi calls.

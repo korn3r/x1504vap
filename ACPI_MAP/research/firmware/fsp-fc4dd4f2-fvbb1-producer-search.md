@@ -646,3 +646,12 @@ Updated next steps:
 1. Recover the runtime descriptor or fallback context that supplies the structure parsed by `BFBB`.
 2. Identify the dynamically invoked PE/TE image and inspect its entry point for InstallPpi() and FC4DD4F2 descriptor use.
 3. Identify the providers of PPI GUIDs `9E9F374B` and `6F8C2B35`, and the consumers of HOB GUID `1BA0062E`.
+
+
+## 2027-01-02: VTF PPI1 provider and TempRamEnd data source
+
+The separate VTF descriptor template at 0xFFFFE200 publishes EFI_SEC_PLATFORM_INFORMATION_PPI (GUID 6F8C2B35-FEF4-448D-8256-E11B19D61077) with interface method 0xFFFFC8F7. This descriptor is merged with the E118 list and passed to PEI Core at 0xFFFFBD78.
+
+C8F7 calls LocatePpi for GUID 2F3962B2-57C5-44EC-9EFC-A69FD302032B. The E118 descriptor for that GUID has its interface pointer set by BA1C to TemporaryRamBase + TemporaryRamSize. C8F7 reads a DWORD count at TempRamEnd-0x10, multiplies by four, and copies that many bytes from immediately before the 16-byte trailer. This is the data source for VTF's PPI1 implementation. The identity of the 2F3962B2 PPI and the writer/semantics of the trailer remain unknown.
+
+The PPI1 provider is therefore VTF method C8F7, not an unidentified external module. The unresolved task is to find who writes the TempRamEnd trailer and decode the record; do not assume BIST until the writer or structure definition proves it.

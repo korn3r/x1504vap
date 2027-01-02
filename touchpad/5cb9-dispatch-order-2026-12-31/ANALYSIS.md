@@ -308,3 +308,20 @@ For SiInitPreMemFsp's main consumer, Instance is confirmed as 0. Therefore:
 ## FSP boot-path follow-up
 
 The FSP-S firmware volume is exposed to the active PEI environment by `FspsWrapperPeim`, which constructs and installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` for the FSP-S FV. The FSP-M volume contains a PEI Core image, while FV_BB1 contains a distinct alternate Core candidate. Both candidate Core binaries implement the same PPI insertion-order semantics. The active Core and SEC handoff remain unknown. See [FSP dispatch boot-path reconstruction](../fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md).
+
+
+## 2027-01-02 PEI Core phase-order clarification: there is a pre-memory dispatcher pass before TemporaryRamDone
+
+The earlier ordering conclusion that CpuMpPei is too late remains correct, but it must not be generalized to all PEIMs. PEI Core dispatches pre-memory PEIMs on its first entry before permanent memory is installed. It then re-enters after memory migration, invokes TemporaryRamDone, installs MemoryDiscovered, and dispatches again.
+
+Upstream EDK II reference sequence in MdeModulePkg/Core/Pei/PeiMain/PeiMain.c:
+- First entry: OldCoreData == NULL (lines around 1634-1647); process SEC PPI list via ProcessPpiListFromSec (around 2026-2052); then the common PeiDispatcher call (around 2141-2145). This is the pre-memory dispatch pass.
+- Re-entry: OldCoreData != NULL after permanent memory is available (around 1647 onward); locate and invoke EFI_PEI_TEMPORARY_RAM_DONE_PPI (around 2088-2115); then install EFI_PEI_MEMORY_DISCOVERED_PPI (around 2118-2135); then call PeiDispatcher again (around 2141-2145).
+
+Reference source: https://github.com/tianocore/edk2/blob/master/MdeModulePkg/Core/Pei/PeiMain/PeiMain.c
+
+Consequences for this target:
+- A pre-memory PEIM from FV_BB/FV_FSP_M can install PPI2 9E9F374B... before VTF TemporaryRamDone method C13E executes.
+- CpuMpPei remains too late: its DEPEX requires FspInit's marker, and FspInit requires MemoryDiscovered.
+- The current static scan of eight FV_FSP_M PEI images plus selected FV_BB/FV_FSP_S pre-memory images found no literal PPI2 GUID bytes. This is bounded negative evidence only; dynamic GUID construction, external PPI descriptors/HOBs, and unscanned PEIMs remain possible.
+- Therefore the actual C13E branch (PPI2 success vs PPI1 C8F7 fallback) is still unknown until all pre-memory publishers or a runtime trace are accounted for.

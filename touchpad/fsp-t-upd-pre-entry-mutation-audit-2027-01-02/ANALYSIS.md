@@ -604,3 +604,17 @@ Primary FspGlobalDataInitPei object SHA 1ac08ab7786805a14ecd7459e5db5214e158992a
 FSP-S FspInit tests this field at RVA 0x685: zero follows the API-mode PD_S path; nonzero calls the SEC Platform Information PPI1 helper 0x5EF. Thus the allocation branch statically configures Dispatch Mode and selects the PPI1 lookup path, but actual runtime initialization/lookup is not yet proven. The current upstream header sets FSP_GLOBAL_DATA_VERSION=3, whereas this firmware writes Version 0; record this discrepancy without assuming the entire structure revision is identical.
 
 Detailed evidence and exact addresses: ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md.
+
+## 2027-01-02 correction: main FSP-M core has an API-mode FSP_GLOBAL_DATA initializer
+
+The primary FSP-M TE object (SHA-256 f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc, ImageBase 0xFFB30000) contains a second FSP_GLOBAL_DATA initializer at 0xFFB30804, reached from 0xFFB30579 via callsite 0xFFB30645. The FspMemoryInit entry at 0xFFB30220 uses API index 3 and reaches this internal path after the common entry validation/dispatch sequence.
+
+0xFFB30804 zeroes a 0x198-byte object at the caller-provided stack-local destination (ECX=ESP+0x160), writes FSPD, Version 3, CoreStack, PerfIdx=2, PerfSig=PERF, FspInfoHeader at +0x68, ApiIdx at +0x14, MemoryInitUpdPtr/UpdDataPtr at +0x5C/+0x6C, and clears SiliconInitUpdPtr at +0x60. It does not write +0x15, so the zeroed FspMode remains 0 = FSP_IN_API_MODE. It publishes the object to 0xFED00148 at 0xFFB30810.
+
+The separate FspGlobalDataInitPei allocation fallback writes Version 0 and FspMode=1 (Dispatch). If the main core has already published a valid object, the PEIM reuses it and does not overwrite the mode. Thus the two initialization paths correspond to API mode (main core) and Dispatch mode (PEIM fallback), rather than contradictory unconditional writes.
+
+The additional store at 0xFFB3072B is not another creator: it is inside 0xFFB306AF, which sets OnSeparateStack (+0x16)=1 and adjusts the existing global pointer by the stack relocation delta. No direct CALL/JMP xref to 0xFFB306AF was found in this TE disassembly, so its runtime caller remains unresolved.
+
+FSP-S FspInit at RVA 0x685 uses FspMode=0 to select SiliconInitUpdPtr/PD_S; FspMode=1 selects SEC Platform Information PPI1 lookup. Therefore PPI1 is required only by the Dispatch-mode branch. Actual target mode remains unresolved pending proof of the FSP-M API-vs-dispatch route.
+
+Full address-level evidence is in ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md.

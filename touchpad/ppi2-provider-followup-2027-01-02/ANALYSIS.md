@@ -550,3 +550,26 @@ User inspected `/sys/firmware/memmap`:
 **Confirmed:** the pointer slot is in an EFI-map Reserved range; its current 32-bit value points into an EFI-map System RAM range. This independently agrees with the root-readable `/proc/iomem` classification. The slot's Reserved classification must not be transferred to the pointee.
 
 **Unknown:** whether the System RAM at `0x5DD51C00` still contains the original PEI FSP_GLOBAL_DATA object. The exported map classifies the containing range but does not identify the original PEI allocation, its post-handoff lifetime, or whether Linux has reused it. No signature/version/FspMode read was obtained.
+
+
+## 2027-01-02: pre-OS capture strategy for FSP_GLOBAL_DATA
+
+### PPI1 presence is not a mode discriminator
+
+The VTF initial merged PEI PPI list already contains `EFI_SEC_PLATFORM_INFORMATION_PPI` (GUID `6F8C2B35-FEF4-448D-8256-E11B19D61077`): descriptor at `0xFFFFE218`, interface method `0xFFFFC8F7`. The descriptor is part of the list merged before PEI Core entry at `0xFFFFBD78`. Consequently, the mere presence of PPI1 is not evidence that FSP-S FspInit selected its Dispatch Mode branch. FSP-S uses PPI1 only when `FspMode != 0`, but the PPI itself is published independently by VTF. See `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md` and `ACPI_MAP/research/firmware/fvbb1-volume-top-te-analysis.md`.
+
+### Better observation point: UEFI Shell before ExitBootServices
+
+The Linux observation showed slot `0xFED00148` containing `0x5DD51C00`, with the pointee in ordinary System RAM. That post-OS observation cannot establish that the PEI-era bytes remain intact. A read-only capture from UEFI Shell before booting Linux is a stronger test because it occurs before OS memory reuse.
+
+Proposed procedure, conditional on the UEFI Shell being available:
+
+1. Run `memmap` and record the descriptor containing the current pointer value. Do not dereference it unless the address lies in a valid memory descriptor.
+2. Read the fixed slot as MMIO: `mm 0xFED00148 -w 4 -MMIO -n`.
+3. If the returned pointer lies in a readable System Memory descriptor, read the first 0x20 bytes with `dmem <pointer> 0x20` (or use `mm <pointer> -w 4 -MEM -n` for selected DWORDs).
+4. Check for signature bytes `46 53 50 44` (`FSPD`) at +0x00, Version at +0x04, FspMode at +0x15, and OnSeparateStack at +0x16. Capture the full 0x198-byte object only if the initial signature and range checks succeed.
+5. Save the Shell output externally before proceeding to OS boot. Do not write to either address.
+
+Expected discriminating field: `FspMode` at object +0x15 (0 = API, 1 = Dispatch). Also record the pointer slot and memory descriptor because the object may have moved. If the signature is absent, do not interpret the other bytes as FSP_GLOBAL_DATA.
+
+**Important:** this is a proposed acquisition method, not yet a runtime result. UEFI Shell availability and whether the slot/object remain valid at the Shell launch point are unknown. UEFI Shell `memmap`, `dmem`, and `mm` syntax is specified by the UEFI Shell specification; `mm` reads only when no value argument is supplied and `-n` selects non-interactive mode.

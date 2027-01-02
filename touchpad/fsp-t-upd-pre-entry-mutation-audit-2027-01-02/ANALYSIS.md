@@ -588,3 +588,19 @@ Additional control-flow details narrow what can be inferred about PPI1 availabil
 - CpuMpPei still proceeds through its record-building and GUID-HOB/PPI publication path after this fallback, subject to the other function's gates. This is why a later PPI2/HOB can exist even if no original SEC PPI1/PPI2 provider was present.
 
 This further supports treating original PPI1 runtime presence as unresolved/optional rather than assuming it is installed merely because consumers contain LocatePpi calls.
+
+## 2027-01-02 follow-up: decode the A9B114C4 shared object as FSP_GLOBAL_DATA
+
+The shared pointer at 0xFED00148 references a 0x198-byte object published under A9B114C4. Its observed signatures and offsets match IA32 Intel FSP_GLOBAL_DATA:
+- +0x15 = FspMode; upstream constants define 0 as API mode and 1 as Dispatch mode.
+- +0x58 = TempRamInitUpdPtr (FC4DD4F2 LocatePpi result).
+- +0x5C = MemoryInitUpdPtr (ADLU/PD_M consumer).
+- +0x60 = SiliconInitUpdPtr (ADLU/PD_S consumer).
+- +0x68 = FspInfoHeader (primary initializer computes/stores 0xFFB30094).
+- +0x88 = PerfSig; +0x90 = PerfIdx.
+
+Primary FspGlobalDataInitPei object SHA 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a; backup bfcf9a1a116eb3dcda325487821aab4021376b3a4c2f95d7e2564060ce39b3cd. On the allocation path, code allocates/zeros 0x198 bytes, writes FSPD, Version 0, +0x15=1, PERF, PerfIdx 2, stores the FC4DD4F2 LocatePpi result at +0x58, and publishes the object at 0xFED00148. The existing-object path reuses the pointer and does not rewrite FspMode, so runtime value remains conditional on which initialization path executes.
+
+FSP-S FspInit tests this field at RVA 0x685: zero follows the API-mode PD_S path; nonzero calls the SEC Platform Information PPI1 helper 0x5EF. Thus the allocation branch statically configures Dispatch Mode and selects the PPI1 lookup path, but actual runtime initialization/lookup is not yet proven. The current upstream header sets FSP_GLOBAL_DATA_VERSION=3, whereas this firmware writes Version 0; record this discrepancy without assuming the entire structure revision is identical.
+
+Detailed evidence and exact addresses: ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md.

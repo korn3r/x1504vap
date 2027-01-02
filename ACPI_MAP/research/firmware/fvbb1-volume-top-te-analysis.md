@@ -320,3 +320,25 @@ VTF TemporaryRamDone method BD83 then tries PPI2 first, falls back to this PPI1 
 The HOB Name GUID is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier 52B00CA9-062E-1BA0-79C7-82458566336A decode in the earlier status/plan note was incorrect and is superseded.
 
 Detailed instruction-level evidence: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.
+
+
+## 2027-01-02: VTF B0B8 constructs the SEC Platform Information PPI1 payload after TempRamInit
+
+The reset entry captures incoming EAX into MM0 at 0xFFFFAEDA before other instructions. VTF later uses this preserved value as the PPI1 health/BIST payload.
+
+After TempRamInit returns to 0xFFFFB013, VTF accepts status 0 or EFI_NOT_FOUND, normalizes EFI_NOT_FOUND to zero, sets ESP to EDX (TempRamEnd), and calls 0xFFFFB0B8 with status, ECX (TempRamBase), and EDX (TempRamEnd).
+
+B0B8 writes:
+- P-0x04: status;
+- P-0x08: TempRamBase;
+- P-0x0C: TempRamEnd;
+- P-0x10: N = max(1, CPUID leaf 1 EBX[23:16]);
+- P-0x14 downward: N repeated DWORD copies of MM0, the reset EAX value captured at VTF entry.
+
+PPI1 method C8F7 reads N at P-0x10 and copies exactly N*4 bytes from P-0x10-(N*4). This is an exact static match between writer and consumer. PPI 2F3962B2... exposes the same TempRamEnd pointer because BA1C initializes its interface to TemporaryRamBase+TemporaryRamSize.
+
+The returned payload is therefore a flat array of N identical reset-EAX/BIST DWORDs. PI 1.8A standard PPI1 defines a single 32-bit EFI_SEC_PLATFORM_INFORMATION_RECORD for the BSP; PPI2 is the standard multi-CPU format with NumberOfCpus and per-CPU CpuLocation+InfoRecord. The target's PPI1 array is a vendor-specific extension and is not the standard PPI2 structure.
+
+FSP-T's earlier MCUD/PER0 stack writes at its internal TempRamEnd are superseded in the PPI1 read window by B0B8, which rewrites P-0x04 through P-0x10 and the N-DWORD payload below. Do not treat FSP-T MCUD/PER0 as the source returned by C8F7.
+
+Detailed instructions: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.

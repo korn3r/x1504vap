@@ -215,7 +215,7 @@ This supersedes the earlier table in Section 6 and any statements mapping contex
 ## 9. Context input correction: FSPM_ARCH_UPD.NvsBufferPtr
 
 The context argument used by the C56C wrappers is not established as an unconditional MRC context pointer. The existing FSP-M UPD provenance chain shows:
-- SiInitPreMemFsp obtains private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`.
+- SiInitPreMemFsp obtains standard FSPM_ARCH_CONFIG_PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`.
 - The PPI's interface `+0x04` is copied from PD_M `+0x24`.
 - PD_M `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`.
 - The raw firmware default at this field is zero; runtime caller-supplied FSPM_UPD may differ.

@@ -771,3 +771,39 @@ The function's epilogue at `0xFFB565D9–0xFFB565EB` computes a boolean-like EAX
 **Confirmed:** third argument provenance; four-byte offset between that pointer and the caller's main local buffer; the exact adjacent offsets modified by 0xFFB55DBF; its return expression.
 
 **Unknown:** whether/how 0xFFB55DBF influences the exact +0xF805/+0xF8DF/+0xF8E1 fields; meaning of its return predicate; semantic role of its local record fields.
+
+
+## Follow-up: range-buffer field provenance and 0xFFB55DBF return predicate (2027-01-02)
+
+### Direct writes to the three helper-gate bytes
+
+Re-audited the complete SiInitPreMemFsp disassembly for the exact displacement references +0xF805, +0xF8DF, and +0xF8E1.
+
+- +0xF805: 76 textual references in this image. The only direct store using this displacement is inside helper 0xFFB5F1C1 at 0xFFB5F3ED; it writes the previously loaded byte back unchanged. Other listed references are reads/comparisons, including 0xFFB54265, 0xFFB5C02F, and 0xFFB5C773.
+- +0xF8DF: four references; all are byte comparisons/reads (0xFFB57904, 0xFFB5F254, 0xFFB5F6E3, 0xFFB73BD3). No direct displacement store found.
+- +0xF8E1: three references; all are byte comparisons/reads (0xFFB578EB, 0xFFB5F25D, 0xFFB73BE0). No direct displacement store found.
+- This is a bounded disassembly result, not proof the bytes cannot be populated by a bulk copy, indirect pointer, variable-index write, or an external producer.
+
+The two non-helper readers at 0xFFB578EB/0xFFB57904 and 0xFFB73BD3–0xFFB73BF4 use ESI as their base. Their pointer provenance has not been tied to the range-builder's stack-local buffer, so matching numeric offsets alone do not establish that they inspect the same object.
+
+### Buffer initialization and partial clear
+
+At 0xFFB56721, the range-builder clears 0x2FD58 bytes beginning at its local buffer [ESP+0x35A8] (previously established). A later path at 0xFFB56C61–0xFFB56C74 calls 0xFFB4599F with destination [ESP+0x35B0] (buffer+8) and length 0xF7DE. 0xFFB4599F tail-jumps to 0xFFB391EC, whose implementation performs a zero-fill (REP STOSD plus byte tail). Thus this second clear covers buffer offsets +8..+0xF7E5; it does not reach the tested fields at +0xF805, +0xF8DF, or +0xF8E1. Those fields are already zero from the earlier full-buffer clear unless later populated through another path.
+
+### 0xFFB55DBF return value
+
+The epilogue can now be reduced exactly for the observed function body:
+
+- EBX is overwritten with constant 2 at 0xFFB56517–0xFFB56519.
+- After two temporary stack arguments are popped at 0xFFB56581–0xFFB56582, 0xFFB56583 loads ECX from [ESP+0x50]. With the function's sub esp,0x38 and four saved registers, this is the second cdecl argument at function entry.
+- No later instruction changes ECX before the epilogue.
+- 0xFFB565D9–0xFFB565E5 returns ECX when the unsigned value is in 1..3; otherwise it returns zero. This is a bounded selector/filter, not an EFI_STATUS interpretation.
+
+Callsite implications:
+- At 0xFFB56D5A–0xFFB56D90, the second argument is ESI, so the stored buffer+0xF967 value is ESI if ESI is 1, 2, or 3, otherwise zero.
+- At 0xFFB56F35–0xFFB56F6B, the second argument is EBP, which is zero in this path; the second call therefore stores zero to buffer+0xF967.
+- The first call's ESI value is a caller-selected mode/state value; its semantic label is not assigned here.
+
+**Confirmed:** direct displacement-reference audit; zero-fill call and covered range; stack argument mapping for the epilogue; return predicate; distinct behavior of the two callsites.
+
+**Unknown:** whether the three gate bytes are later populated by a bulk/indirect operation; whether the ESI selector at the first call is ever 1..3 on target boot; semantic identity of the external structures read by the other +0xF805/+0xF8DF/+0xF8E1 consumers; runtime reachability of the return-0x28 path.

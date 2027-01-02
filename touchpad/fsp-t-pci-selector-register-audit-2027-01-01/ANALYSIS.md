@@ -1290,3 +1290,62 @@ This supersedes any earlier implication that Bank A mode-2 paths necessarily exe
 ## Follow-up: VTF/FSP-T ADLUPD_T pre-entry mutation audit (2027-01-02)
 
 A targeted audit of the VTF selection path and primary FSP-T field readers found no direct writes to the three VTF-resident UPD blocks or to the relevant source fields before/within the inspected readers. VTF selects one of `0xFFFFE248`, `0xFFFFE328`, or `0xFFFFE408`, prepares the corresponding stack, and jumps to TempRamInit at `0xFFFFB011`; the selection sequence reads FV/header metadata and does not patch the UPD blocks. FSP-T helpers `0xFFC82D1C`, `0xFFC82DCD`, and `0xFFC82E95` load the relevant fields (`+0xBC/+0xC0/+0xC4`, `+0x60..`, `+0x90..`) and write derived values to caller output records, not back to the source UPD. A repository search for literal `FFFFE248` found no separate executable writer. These are bounded negative results only: indirect pointer aliases, code before Volume Top entry, or unindexed objects remain possible. Actual bytes at the instant of the TempRamInit jump are not observed. Full audit: `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.
+
+ 
+## 2027-01-02: TempRamInit programs PCIEXBAR and MCHBAR from ADLUPD_T
+
+Primary FSP-T TE:
+- ImageBase: 0xFFC7FFD0.
+- TE body: touchpad/fsp-t-primary-body.bin, 29,536 bytes, SHA-1 c89a0d739838675002b02d5789f1a8f6d3e41c2c.
+- Disassembly: FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm.
+- Relevant instructions: 0xFFC80B45, 0xFFC80CE0–0xFFC80D49, 0xFFC80B4A–0xFFC80B6A.
+
+### PCIEXBAR programming
+
+At 0xFFC80B45, code jumps to 0xFFC80CE0 and sets EBP to continuation 0xFFC80B4A. The helper takes the original FSP-T UPD pointer from [ESP+4].
+
+At 0xFFC80CE0:
+- Writes CF8 selector 0x80000060 (BDF 00:00.0, config offset 0x60).
+- For UPD revision >=2, reads PCIEXBAR length from UPD +0x70; older revisions use +0x50.
+- Maps length to PCIEXBAR length bits:
+  - 0x10000000 (256 MiB) -> bits 0.
+  - 0x08000000 (128 MiB) -> bits 1 (encoded value 0x2 in the register).
+  - 0x20000000 (512 MiB) -> bits 3 (encoded value 0x6).
+  - Other lengths -> encoded value 0x4 (64 MiB encoding in the Intel PCIEXBAR field).
+- Reads PCIEXBAR base from UPD +0x68 for revision >=2 (older +0x48), ORs the length encoding and enable bit 0, and writes the low DWORD to CFC.
+- The continuation at 0xFFC80B4A then reads back 00:00.0 config DWORD 0x60.
+
+For the captured runtime UPD (revision 2, base 0xC0000000, length 0x10000000), the resulting value is exactly 0xC0000001: PCIEXBAR enabled at 0xC0000000 with the 256-MiB aperture encoding. Intel's Alder Lake-P datasheet identifies 00:00.0 offset 0x60 as PCIEXBAR; the same register map identifies 00:00.0 offset 0x48 as MCHBAR (12th Gen Core Processors Datasheet Vol. 2, Host Bridge/DRAM Controller register table, page 65; public copy: https://edshop.edsystem.eu/fileshare/products/datasheet/int/710723-003%28537835%29.pdf).
+
+### MCHBAR programming
+
+At 0xFFC80D3C–0xFFC80D49, after the PCIEXBAR write:
+- ESI still holds the UPD PCIe base address, 0xC0000000.
+- Adds 0x48, yielding ECAM address 0xC0000048 (BDF 00:00.0 config offset 0x48).
+- Loads DWORD from static data VA 0xFFC86CA0.
+- The raw primary TE body at file offset 0x6B50 (RVA 0x6CD0) contains bytes 00 00 DC FE, i.e. DWORD 0xFEDC0000.
+- ORs bit 0 and writes DWORD 0xFEDC0001 to 0xC0000048.
+
+Intel's Alder Lake-P register map identifies 00:00.0 offset 0x48 as MCHBAR Base Address Register. Therefore the code programs MCHBAR at base 0xFEDC0000 and enables it (bit 0).
+
+### Subsequent access after PCIEXBAR readback
+
+At 0xFFC80B4A–0xFFC80B6A:
+- Reads 00:00.0 config offset 0x60.
+- Masks the returned DWORD with 0xFC000000 and adds 0xF9060.
+- Writes byte 0x80 to that derived address and reads the byte back.
+- This is a separate access at PCIEXBAR-derived address +0xF9060. Its exact register/device semantics are not established here; do not label it as a particular PCIe config register or chipset feature without further evidence.
+- The routine then writes zero to MMIO addresses 0xFED00108 and 0xFED0010C before resuming the saved continuation through MM7.
+
+### Evidence classification
+
+**Confirmed (static code + runtime UPD):**
+- FSP-T consumes runtime UPD +0x68/+0x70 and writes 0xC0000001 to 00:00.0 PCIEXBAR (config offset 0x60).
+- The same routine writes 0xFEDC0001 to 00:00.0 MCHBAR (config offset 0x48); source value 0xFEDC0000 is present in the primary TE .data at file offset 0x6B50.
+- Both writes are in the FSP-T TempRamInit execution path before the continuation at 0xFFC80B4A.
+- For the captured UPD, PCIEXBAR is configured for a 256-MiB aperture at 0xC0000000; MCHBAR is enabled at 0xFEDC0000.
+
+**Unknown:**
+- Whether the subsequent byte write at PCIEXBAR-derived address +0xF9060 has any further platform-specific effect beyond the observed write/read.
+- Runtime readback values for PCIEXBAR/MCHBAR on the same boot as the UPD capture; current Linux state is not substituted for the pre-OS transaction trace.
+- Whether firmware later changes either BAR after TempRamInit.

@@ -1452,3 +1452,8 @@ The user's previously supplied post-boot Linux PCI inventory did not enumerate 0
 1. Find Alder Lake-P/600-series-specific definition for UART1 PCI config offset 0x60 or an equivalent register name in FSP/EDK headers, PCH EDS, and silicon-init source.
 2. Trace all FSP-T accesses to PCR 0xCB:0x618, preserving exact masks/bit positions and separating Bank-A, Bank-B, and generic helper paths.
 3. Search other firmware images for byte writes to 00:1E.1:0x60 or equivalent encoded ECAM address 0x000F1060; compare values and readback patterns.
+
+
+### Additional negative discriminator: documented activation read is a different transaction
+
+The older Intel 7th/8th Gen GEN_REGRW7 description requires an MMIO read from UARTn BAR0 plus an offset (example +0x0F8) immediately after changing the byte-address-enable bits. The FSP-T sequence at 0xFFC80B4A–0xFFC80B6A instead writes byte 0x80 to PCI configuration address 00:1E.1:0x60 and reads that same PCI configuration byte back. These are different address spaces and different offsets. Therefore the observed config-space readback is not itself the documented UART BAR0+0x0F8 activation read. No reviewed evidence yet links the two operations or proves that the legacy-byte mode is activated by this sequence.

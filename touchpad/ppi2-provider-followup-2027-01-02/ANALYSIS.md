@@ -703,3 +703,30 @@ A read-only `/dev/mem` read of 0x40 bytes at `0x5DD7A480` returned:
 The first 0x40 bytes are consistent with the previously extracted raw PD_T/ADLUPD_T template at a glance (signature, revision byte 2, and DWORD values at +0x20/+0x24 matching the visible `1` and `0x20` pattern), but a byte-for-byte comparison has not yet been performed. Do not claim the entire runtime UPD equals any one of the primary/backup VTF templates. The VTF templates differ at 15 offsets and runtime modifications remain possible.
 
 **Next evidence needed:** read the full 0xE0-byte structure from the current pointer in one read-only operation, calculate SHA-256, and compare bytewise against all three embedded VTF UPD blocks and `FW_DUMP/raw/FSP/PD_T-primary.bin`. Record exact differing offsets. Do not write to the UPD or FSPD object.
+
+
+## 2027-01-02 full runtime PD_T comparison: exact match to VTF primary UPD
+
+The uploaded `touchpad/runtime-PD_T.bin` was fetched from GitHub and decoded as exactly 224 bytes (`0xE0`). User-reported SHA-256: `52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed`; GitHub blob SHA-1: `28a7d46c3e445284c1b9b9dbac982cc877dae445`.
+
+Compared byte-for-byte against:
+
+1. `FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/sections/03_.data.bin` slices at offsets `0x130`, `0x210`, `0x2F0`, each length `0xE0`.
+2. `FW_DUMP/raw/FSP/PD_T-primary.bin` and `PD_T-backup.bin` (both identical files, 224 bytes).
+
+Results:
+
+| Candidate | Differences from runtime |
+|---|---:|
+| VTF primary `.data+0x130` (`0xFFFFE248`) | **0 / 224** |
+| VTF backup `.data+0x210` (`0xFFFFE328`) | 2 bytes |
+| VTF fallback `.data+0x2F0` (`0xFFFFE408`) | 1 byte |
+| Raw PD_T primary/backup template | 15 bytes |
+
+Runtime vs raw-template differing offsets (hex): `0x41, 0x42, 0x43, 0x45, 0x46, 0x4A, 0x4B, 0x4F, 0x8C, 0x8D, 0xB2, 0xB4, 0xB5, 0xB6, 0xB7`. Raw primary and backup files are byte-identical (Git blob SHA-1 `70c6472c4604d346e893399b6f23a8139156a688`).
+
+Runtime vs VTF backup differs at UPD offsets `0x42` and `0x4A`; runtime vs VTF fallback differs at `0x42` only. The primary VTF block is an exact byte-for-byte match, not merely a structural resemblance.
+
+**Confirmed:** the post-OS runtime pointer chain `0xFED00148 -> 0x5DD51C00 -> FSP_GLOBAL_DATA+0x58 -> 0x5DD7A480` leads to an `ADLUPD_T` object whose complete 0xE0 bytes exactly match the primary VTF UPD template at VA `0xFFFFE248` / VTF `.data` offset `0x130`. This directly identifies the runtime UPD content as the primary VTF candidate.
+
+**Scope:** exact equality proves byte identity with the embedded primary template at capture time. Together with the VTF selector disassembly it strongly corroborates the primary FSP-T branch, but the post-OS capture alone does not independently prove the boot-time PCI selector state or that no copy/restore occurred later. Preserve this distinction.

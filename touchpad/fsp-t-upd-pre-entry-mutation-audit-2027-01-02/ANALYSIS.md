@@ -986,3 +986,31 @@ Given:
 - CpuMpPei's PPI2 publication is too late for C13E;
 
 the PPI1 fallback is the leading static interpretation for this firmware's TemporaryRamDone path. It is not runtime-confirmed: a dynamic or unscanned pre-memory PPI2 provider remains possible.
+
+
+### Raw-section GUID scan scope for the early PPI2 question
+
+The following PEI image objects were searched for the exact little-endian 16-byte PPI2 GUID sequence 4B 37 9F 9E 16 8F 30 42 98 24 58 46 EE 76 6A 97 in their raw .text and .data sections. No match was found.
+
+FV_FSP_M objects:
+- C5BC0719: f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc
+- FspGlobalDataInitPei: 1ac08ab7786805a14ecd7459e5db5214e158992ab9863e17bb4d207f810ec80a
+- FspInitPreMem: ccbf5109120b3c67d1aeffd522b6b178ee110209939d6cffe8ecf056178bf830
+- FspPcdInit: 866670e6fbce95064dbe0cadb83843dfc8cb5e61022c0bfc40eb78908ec4d731
+- PcdPeim: 2ebedbff10f0cd49cbf14087c6efb8d55613c13d8ec2ef1359991c3bbe8fc662
+- PeiCore: 2a68b3a79f38d877b13142c699b3a6a9be5e5ab8a7c020a44dac9a3a7248a9db
+- ResetSystemPei: 86ed602d637ab9f9ae73234351e526f775bee309c362ad35062822b060d73cdf
+- SiInitPreMemFsp: a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3
+
+Selected FV_BB/FV_FSP_S objects:
+- CpuFeaturesPei: e2e893202b76cc6395a1095e5215f378ce921b079d0d506b803942c0073ea233
+- CpuMpPei: c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c
+- FspNotifyPhasePeim: f321cb8248aad7bb9ff3aa5d575b1749eb14906c8427277c422e42fbcf6933cb
+- FspmWrapperPeim: fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e
+- PlatformInitAdvancedPreMem: 2ab232242bd703feb6fcb7f944dd6fbb7bba67d52a2c6fcda25c54d84b4f8930
+- PlatformInitPreMem: f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4
+- SiliconPolicyPeiPreMem: 3aeea03453ff6ec1369dc91eb3ddeb4a3c1187c7d2056dcff0405ee124b5ce4d
+- PlatformInfoPei: e435a53c73a835d3fa6b5eebdb76d6c100a2435d6cb2a963c7a553c3d739d8ad
+- BootGuardPei: bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8
+
+This scan is bounded to the listed PEI images and raw sections. It does not exclude runtime GUID construction, descriptors sourced from external data/PCDs/HOBs, or a provider in an unscanned PEIM/FV.

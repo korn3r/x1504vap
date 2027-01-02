@@ -273,3 +273,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [x] **Find second-stage FSP-M FV publisher:** FV_BB FspmWrapperPeim installs standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1...) for PcdFspmBaseAddress, in addition to its separate measurement-exclusion PPI. ROML record 4 exposes FV_BB through RomLayoutPei; FspmWrapperPeim then exposes FSP-M. This matches EAS v2.4 §7.2.3 alternate Dispatch Mode flow. See touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.
 - [ ] **Confirm target Dispatch Mode at runtime:** validate actual RomLayoutPei/FspmWrapperPeim dispatch, PcdFspmBaseAddress value, FSP-M FV_INFO PPI consumption, and FSP_GLOBAL_DATA.FspMode at 0xFED00148. Static evidence strongly favors Dispatch Mode but does not prove execution.
+
+- [x] **Identify FSPM_ARCH_CONFIG_PPI:** GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB is standard Intel FSPM_ARCH_CONFIG_PPI for Dispatch Mode. FspInitPreMem publishes Revision=1, NvsBufferPtr=PD_M+0x24, BootLoaderTolumSize=PD_M+0x30; SiInitPreMemFsp consumes NvsBufferPtr. See touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md.

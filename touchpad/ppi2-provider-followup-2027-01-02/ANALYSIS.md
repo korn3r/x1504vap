@@ -867,3 +867,18 @@ FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba
 - Whether the two SerialIO UART address fields are used by any path outside the gated helper records.
 - Whether any UPD fields were modified after TempRamInit and before the Linux capture; the full runtime structure exactly matches the VTF primary template, but the capture is post-OS.
 - Exact downstream semantics of the VTF thunk target 0xFFFFC293.
+
+ 
+### Follow-up: resolve the runtime FSP debug callback to COM1 output
+
+The UPD field at +0xB4 is 0xFFFFBA0F. The VTF disassembly resolves this address:
+- 0xFFFFBA0F loads the two stack arguments into ECX and EDX.
+- 0xFFFFBA17 tail-jumps to 0xFFFFC293.
+- At 0xFFFFC293, ECX is retained as the message pointer and EDX as the byte count.
+- The routine polls I/O port 0x3FD until bit 0x20 is set, then writes bytes from [message] to I/O port 0x3F8. It processes at most 0x10 bytes per inner iteration and repeats until the requested length is exhausted.
+
+This matches an IA32 FSP_DEBUG_HANDLER-style callback that emits debug text to legacy COM1 (base 0x3F8). The runtime UPD independently has +0x8C PcdLpcUartDebugEnable=1, +0x8D PcdDebugInterfaceFlags=0x02 (UART bit), and +0x8F PcdIsaSerialUartBase=0 (0x3F8 selection).
+
+**Confirmed (static + runtime data):** the UPD callback pointer resolves to executable VTF code that sends the supplied buffer to COM1 I/O ports 0x3F8/0x3FD. The UPD config also selects the UART debug interface and enables LPC UART debug.
+
+**Not proven:** whether FSP-T actually invokes this callback on the captured boot, whether the physical COM1 route is wired/enabled on the board, or whether emitted bytes were observed externally. The callback's existence and configured parameters do not prove invocation.

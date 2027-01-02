@@ -534,3 +534,14 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - Raw `FW_DUMP/raw/FSP/PD_T-primary.bin` and backup are byte-identical; runtime differs from this raw template at 15 offsets: `0x41,42,43,45,46,4A,4B,4F,8C,8D,B2,B4,B5,B6,B7`.
 - **Confirmed:** runtime `FSP_GLOBAL_DATA+0x58` target is byte-identical to the embedded primary VTF `ADLUPD_T` block. This strongly corroborates the primary FSP-T UPD path. Scope caveat: post-OS equality alone does not independently prove boot-time selector state or exclude a later copy/restore.
 - Full comparison details: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.
+
+ 
+### Runtime FSP-T UPD field map and branch gates (2027-01-02)
+
+- Full 0xE0 runtime ADLUPD_T at 0x5DD7A480 exactly matches VTF primary .data+0x130 / VA 0xFFFFE248.
+- Intel Alder Lake-P FsptUpd.h confirms the field layout: core region at +0x40..+0x4C; SerialIO UART config at +0x60; PCIe ECAM base/length at +0x68/+0x70; second UART block +0x90..+0xAC; TopMemoryCacheSize +0xB0; FspDebugHandler +0xB4; SPI config +0xB8..+0xC8.
+- Runtime notable values: Microcode 0xFFE91000/0x3A000; CodeRegion 0xFFB30000/0x01000000; PCIe base/length 0xC0000000/0x10000000; first UART enable 0; LPC UART debug enable 1, interface flags 0x02; second UART enable 0; SPI mode 0; TopMemoryCacheSize 0x40000; debug handler 0xFFFFBA0F; terminator 0x55AA.
+- Static FSP-T consumer 0xFFC80CE0 uses UPD +0x70 and +0x68, then writes 0xC0000001 to PCI BDF 00:00.0 config offset 0x60. This is separate from VTF's 00:1F.5:0xDC selector.
+- Runtime +0x60=0 and +0x90=0 cause 0xFFC82DCD / 0xFFC82E95 UART records to be gated off; +0xBC=0 causes SPI helper 0xFFC82D1C to return disabled, and caller 0xFFC81A46 skips 0xFFC82FFE. The Bank-A per-index 0xFFC832AD calls are also skipped by the two UART gate values.
+- Correction: do not say caller 0xFFC81A46 proceeds through Bank-B mode-0 handling when +0xBC=0; it branches to exit before calling 0xFFC82FFE.
+- Full field map and evidence: touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md.

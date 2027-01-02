@@ -547,12 +547,12 @@ Therefore CpuDxe is a consumer of GUID HOBs named with these GUIDs, not evidence
 - CpuDxe reads GUID HOBs with the PPI1/PPI2 GUID values through the HOB list, not LocatePpi.
 
 **Not yet confirmed:**
-- The original provider of EFI_SEC_PLATFORM_INFORMATION_PPI (6F8C2B35...) in this firmware. PI describes it as SEC-published, but no concrete provider descriptor or implementation was found in the reviewed static image set.
+- The TempRamEnd trailer writer and exact record semantics. VTF method C8F7 is now a confirmed static provider of PPI1 through the E200 initial handoff descriptor.
 - Whether an original EFI_SEC_PLATFORM_INFORMATION2_PPI is installed before CpuMpPei runs. CpuMpPei's code supports both a pre-existing PPI2 and a PPI1 fallback, then publishes/re-publishes PPI2.
 - A producer for the CpuDxe fallback HOB named 6F8C2B35...; no such producer was established in this pass.
 - Runtime presence, method invocation, returned BIST values, or actual CPU/AP count on this laptop.
 
-The VTF static three-entry PPI descriptor list at 0xFFFFE118 has GUID pointers to 2F3962B2..., FC4DD4F2..., and CEAB683C...; it does not itself provide a static descriptor for either 6F8C2B35... or 9E9F374B.... This is a bounded negative for that list only, not proof that no other SEC/PEI path supplies them.
+The E118 three-entry template is only one part of the VTF initial PPI handoff; the separate E200 template publishes PPI1 6F8C2B35... with method C8F7. E118 carries 2F3962B2..., FC4DD4F2..., and 0ECC666B.... PPI2 9E9F374B... is not in either static VTF template.
 
 This section supersedes the earlier "vendor PPI semantics unknown" wording for GUIDs 6F8C2B35... and 9E9F374B..., and corrects the earlier description of CpuDxe as a PPI consumer: its reviewed helper is a GUID-HOB lookup.
 
@@ -569,14 +569,9 @@ Independent executable/image hits relevant to the pair are accounted for by:
 
 The scan also reports occurrences in large FV_MAIN_WRAPPER container/unc_data images. Those are nested-volume/container copies containing the same child firmware files, not evidence of an additional independent executable provider. The nested FV GUID 5C60F367-A505-419A-859E-2A4FF6CA6FE5 contains the CpuDxe and other child modules; its full-volume body duplicates child-module GUID bytes.
 
-No separate executable containing a confirmed InstallPpi descriptor or implementation for PPI1 (6F8C2B35...) was identified in this census. The only confirmed PPI2 publisher/re-publisher remains CpuMpPei. This is bounded static negative evidence only: dynamic descriptor construction, runtime-installed interfaces, and unscanned code paths remain possible.
+The earlier static descriptor census missed the dynamically assembled VTF E200 template. VTF publishes PPI1 via C8F7 in its initial merged handoff list; CpuMpPei remains the known later PPI2 publisher. A pre-MemoryDiscovered PPI2 provider has not been identified. This is static evidence; runtime execution remains unverified.
 
-The VTF SEC handoff PPI-list template at 0xFFFFE118 is 0x24 bytes (three 12-byte IA32 descriptors). Its GUID pointers resolve to:
-- 0xFFFFE140: 2F3962B2-57C5-44EC-9EFC-A69FD302032B
-- 0xFFFFE160: FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9
-- 0xFFFFE150: CEAB683C-EC56-4A2D-A906-4053FA4E9C16
-
-Neither SEC Platform Information GUID is among those three descriptors. This confirms that the known VTF handoff template does not directly publish PPI1 or PPI2; it does not prove that no later SEC/PEI component publishes them.
+The VTF handoff is assembled from two 0x24-byte templates. E118 carries PPI 2F3962B2..., PPI FC4DD4F2..., and PPI 0ECC666B...; E200 carries the TemporaryRamDone PPI and PPI1 6F8C2B35... plus a notify descriptor. The merged list is passed to PEI Core. Thus PPI1 is directly published by VTF; PPI2 9E9F374B... is not in the initial VTF list.
 
 
 ### Conditional use and missing-PPI behavior
@@ -587,7 +582,7 @@ Additional control-flow details narrow what can be inferred about PPI1 availabil
 - In CpuMpPei, PPI2 lookup at 0x1A76 is attempted first. On failure it tries PPI1 at 0x1AA3. If both lookups fail, control reaches 0x1ACB with the fallback source pointer in ESI set from EBX, which was initialized to zero at 0x1A66. The per-CPU loop skips helper 0x2B8C when ESI is zero and stores zero in the corresponding record field at destination +0x10. This is evidence of a zero-valued fallback field when neither SEC PPI is found; do not overlabel the field's semantic name without the complete record definition.
 - CpuMpPei still proceeds through its record-building and GUID-HOB/PPI publication path after this fallback, subject to the other function's gates. This is why a later PPI2/HOB can exist even if no original SEC PPI1/PPI2 provider was present.
 
-This further supports treating original PPI1 runtime presence as unresolved/optional rather than assuming it is installed merely because consumers contain LocatePpi calls.
+The PPI1 provider is statically present in VTF's initial handoff list, although actual PEI Core import and method execution on a target boot remain unobserved.
 
 ## 2027-01-02 follow-up: decode the A9B114C4 shared object as FSP_GLOBAL_DATA
 

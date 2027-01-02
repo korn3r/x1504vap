@@ -645,7 +645,7 @@ Decoded fields, using the established IA32 FSP_GLOBAL_DATA layout:
 **Method:** access was enabled by rebuilding the kernel with `CONFIG_STRICT_DEVMEM=n`; no firmware memory was written. Preserve the raw `/tmp/fsp-global-data.bin` for subsequent field-by-field analysis and hash it before further interpretation.
 
 
-## 2027-01-02 full FSP_GLOBAL_DATA dump decoded: runtime pointers and +0x64/+0x68 discrepancy
+## 2027-01-02 full FSP_GLOBAL_DATA dump decoded: runtime pointers and field map
 
 The user uploaded `touchpad/fsp-global-data.bin`, a 0x198-byte capture read from the pointer currently held at MMIO slot `0xFED00148` in Linux. User-reported SHA-256: `1723ce6325f94ef03f517608cf36e1f26027053123227a8b2842d8b399d1014a`. GitHub blob SHA-1: `dfde3602d86bf6c50ebbb058c29093263ec121c5`. The uploaded object was fetched and decoded as exactly 408 bytes.
 
@@ -661,8 +661,8 @@ Observed nonzero/recognizable fields in the uploaded bytes:
 | `+0x58` | DWORD `0x5DD7A480` | Matches `TempRamInitUpdPtr` offset from the established layout; pointer value observed, target not yet inspected |
 | `+0x5C` | DWORD `0` | `MemoryInitUpdPtr` is zero in this capture |
 | `+0x60` | DWORD `0` | `SiliconInitUpdPtr` is zero in this capture |
-| `+0x64` | DWORD `0xFFB30094` | Pointer-like value; equals the statically derived FSP image header address, but its offset conflicts with the current static field map |
-| `+0x68` | DWORD `0` | Zero, although static producer analysis identifies `FspInfoHeader` at +0x68 |
+| `+0x64` | DWORD `0` | Zero |
+| `+0x68` | DWORD `0xFFB30094` | Matches statically derived FSP image header address and `FspInfoHeader` field offset |
 | `+0x88` | ASCII `PERF` (`0x46524550`) | PerfSig confirmed |
 | `+0x90` | DWORD `2` | PerfIdx = 2 |
 
@@ -676,15 +676,15 @@ The existing static disassembly evidence for `FspGlobalDataInitPei` is explicit:
 
 The helper result is statically resolved to `0xFFB30094`. This is documented as `FSP_GLOBAL_DATA.FspInfoHeader` at `+0x68` (see `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md`).
 
-The runtime dump instead contains `0xFFB30094` at `+0x64`, with `+0x68` equal to zero. Do not silently relabel +0x64 as FspInfoHeader or assume the static store executed on this boot. The observed value at +0x64 matches the expected pointer value, but its placement differs by four bytes. Possibilities include a different producer/layout, later mutation/copy, or an issue in the assumed object-base/field interpretation; none is established. The exact runtime writer and the reason for the +4 displacement remain unknown.
+The runtime dump contains `0xFFB30094` at `+0x68`, with `+0x64` equal to zero. This matches the statically identified `FspInfoHeader` field and the producer store at `0xFFB38ACD`. The apparent +0x64 placement in the earlier assistant interpretation was an offset-reading error, corrected by re-decoding the raw bytes and direct DWORD reads.
 
 ### Confirmed runtime content vs execution claims
 
-- **Confirmed:** the uploaded 0x198-byte object has valid `FSPD` signature, Version 0, FspMode 1, OnSeparateStack 0, `+0x58=0x5DD7A480`, zero `+0x5C/+0x60`, pointer-like `+0x64=0xFFB30094`, zero `+0x68`, `PERF` at +0x88, and DWORD 2 at +0x90.
+- **Confirmed:** the uploaded 0x198-byte object has valid `FSPD` signature, Version 0, FspMode 1, OnSeparateStack 0, `+0x58=0x5DD7A480`, zero `+0x5C/+0x60/+0x64`, `FspInfoHeader`-compatible pointer `+0x68=0xFFB30094`, `PERF` at +0x88, and DWORD 2 at +0x90.
 - **Strongly consistent:** FspMode 1 agrees with the Dispatch-mode fallback object initializer and confirms the mode value recorded by this post-OS capture.
-- **Not established:** whether the full object is byte-for-byte unchanged from PEI; whether the `+0x58` target remains a valid TempRamInit UPD/PPI interface; whether the `+0x64` pointer is currently consumed as FspInfoHeader; and which exact PEIM/API branches executed. The capture is after OS handoff.
+- **Not established:** whether the full object is byte-for-byte unchanged from PEI; whether the `+0x58` target remains a valid TempRamInit UPD/PPI interface; and which exact PEIM/API branches executed. The capture is after OS handoff.
 
-Next useful read-only investigation: inspect the target range around `0x5DD7A480` only after checking its current EFI/Linux memory-map classification, and trace the runtime writer/consumer of the `+0x64` slot. Do not write to the pointer slot or pointee.
+Next useful read-only investigation: inspect the target range around `0x5DD7A480` only after checking its current EFI/Linux memory-map classification, and trace its runtime consumers. Do not write to the pointer slot or pointee.
 
 
 ## 2027-01-02 runtime dereference of FSP_GLOBAL_DATA.TempRamInitUpdPtr

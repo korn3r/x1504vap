@@ -335,7 +335,7 @@ The B128 helper is overlap-safe and can copy to an arbitrary caller-supplied add
 
 ### Fill helper 0xFFFFB168
 
-Both direct callsites are stack-local. At 0xFFFFBFD9, the destination is EBP-0x7C and length is 0x70, initializing a local work buffer in the BFB? helper. At 0xFFFFC4C9, reached from 0xFFFFDD0F, destination ECX is EBP-0x50+EAX, where EAX is a byte index bounded by the local 0x18-byte scan; length EDX is the remaining part of that local buffer. Neither fill destination is an UPD block.
+Both direct callsites are stack-local. At 0xFFFFBFD9, the destination is EBP-0x7C and length is 0x70, initializing a local work buffer in the 0xFFFFBFBB helper. At 0xFFFFC4C9, reached from 0xFFFFDD0F, destination ECX is EBP-0x50+EAX, where EAX is a byte index bounded by the local 0x18-byte scan; length EDX is the remaining part of that local buffer. Neither fill destination is an UPD block.
 
 ### Evidence assessment / remaining limitation
 

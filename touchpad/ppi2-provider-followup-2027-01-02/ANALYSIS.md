@@ -884,12 +884,15 @@ This matches an IA32 FSP_DEBUG_HANDLER-style callback that emits debug text to l
 **Not proven:** whether FSP-T actually invokes this callback on the captured boot, whether the physical COM1 route is wired/enabled on the board, or whether emitted bytes were observed externally. The callback's existence and configured parameters do not prove invocation.
 
 
-## Erratum and second full runtime FSPD capture (2027-01-02)
+## Correction: both full runtime FSPD captures place FspInfoHeader at +0x68 (2027-01-02)
 
 Correction to the earlier decoded-field summary: re-fetching and decoding the original `touchpad/fsp-global-data.bin` (408 bytes, SHA-256 `1723ce6325f94ef03f517608cf36e1f26027053123227a8b2842d8b399d1014a`) shows that `0xFFB30094` is at **+0x68**, not +0x64. +0x64 is zero in that original file. This matches the static producer instruction at `0xFFB38ACD` (`mov DWORD PTR [ESI+0x68], EAX`).
 
-The second full runtime FSPD capture at `0x5DB51C00` is 0x198 bytes, SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`. It has FSPD, Version 0, FspMode 1, OnSeparateStack 0, `+0x58=0x5DB7A480`, `+0x5C=0`, `+0x60=0`, `+0x64=0xFFB30094`, `+0x68=0`, `+0x88=PERF`, and `+0x90=2`.
+The second full runtime FSPD capture at `0x5DB51C00` is 0x198 bytes, SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`. It has FSPD, Version 0, FspMode 1, OnSeparateStack 0, `+0x58=0x5DB7A480`, `+0x5C=0`, `+0x60=0`, `+0x64=0`, `+0x68=0xFFB30094`, `+0x88=PERF`, and `+0x90=2`.
 
-Thus the two runtime captures disagree on the offset of `0xFFB30094`: old capture +0x68, new capture +0x64. They are not byte-identical. The new offset conflicts with both the static +0x68 producer store and the original runtime capture. Keep this unresolved; do not describe the old capture as +0x64 or claim a single stable field layout without further evidence.
+Both runtime captures place `0xFFB30094` at +0x68 and zero at +0x64, consistent with the static producer. They are not byte-identical because their +0x58 UPD pointers differ with their runtime allocation addresses. The apparent +0x64 placement was a decoding error, corrected by the direct DWORD read.
 
 The current runtime UPD at `0x5DB7A480` is 0xE0 bytes, SHA-256 `52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed`, and matches the previous runtime UPD and primary VTF template `0xFFFFE248` byte-for-byte.
+
+
+**Follow-up verification (2027-01-02):** The user directly read DWORDs at FSPD offsets +0x50..+0x6C. Results: +0x58=`0x5DB7A480`, +0x5C=0, +0x60=0, +0x64=0, +0x68=`0xFFB30094`, +0x6C=0. Two consecutive complete 0x198-byte reads had the same SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`, and the HPET pointer before/after each read remained `0x5DB51C00`. This confirms the +0x68 location for the current capture and stable contents across the two reads. No offset discrepancy remains between the two supplied runtime captures; the earlier discrepancy was an assistant decoding error.

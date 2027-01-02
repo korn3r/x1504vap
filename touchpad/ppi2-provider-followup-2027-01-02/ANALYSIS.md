@@ -606,3 +606,40 @@ Both reads returned 0x5DD51C00.
 **Confirmed:** the slot was stable at 0x5DD51C00 across these two consecutive reads. This differs from the earlier observed value 0x5E251C00. The previous all-FF read applies only to 0x5E251C00 and says nothing about the new target 0x5DD51C00.
 
 **Next safety gate:** rerun `memmap` for the current Shell state and identify the descriptor containing 0x5DD51C00. Do not dereference it until its range/type is verified. If it is in readable System Memory, read only 0x20 bytes and require FSPD before interpreting any fields. A stable MMIO slot does not prove a valid pointee.
+
+
+## 2027-01-02 Linux runtime read: valid FSPD object and Dispatch Mode
+
+The user rebuilt the running Gentoo kernel with `CONFIG_STRICT_DEVMEM=n`, then read the fixed slot and pointee through `/dev/mem`.
+
+Commands/results:
+
+    sudo busybox devmem 0xFED00148 32
+    # 0x5DD51C00
+    sudo busybox devmem 0x5DD51C00 32
+    # 0x44505346 (little-endian bytes: 46 53 50 44 = FSPD)
+    sudo busybox devmem 0x5DD51C04 32
+    # 0x00000000
+    sudo busybox devmem 0x5DD51C10 32
+    # 0x0000D000
+
+A Python `/dev/mem` read then fetched the pointer afresh from `0xFED00148` and read exactly `0x198` bytes from the resulting address. It returned the full requested length (`0x198`) and the first 0x40 bytes:
+
+    5DD51C00: 46 53 50 44 00 00 00 00 00 00 00 00 00 00 00 00
+    5DD51C10: 00 d0 00 00 00 01 00 00 00 00 00 00 00 00 00 00
+    5DD51C20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    5DD51C30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+Decoded fields, using the established IA32 FSP_GLOBAL_DATA layout:
+
+- `+0x00` Signature = `FSPD` (bytes `46 53 50 44`).
+- `+0x04` Version = `0`.
+- `+0x15` FspMode = `1` (`FSP_IN_DISPATCH_MODE`).
+- `+0x16` OnSeparateStack = `0`.
+- The complete 0x198-byte read was saved by the user as `/tmp/fsp-global-data.bin`; the file itself has not yet been uploaded or independently hashed/inspected in this chat.
+
+**Confirmed:** in this Linux boot, MMIO slot `0xFED00148` points to a readable object at `0x5DD51C00` with valid `FSPD` signature. Its runtime `FspMode` byte is 1, so the observed FSP Global Data object records Dispatch Mode. This is direct runtime evidence, not merely static inference. `OnSeparateStack=0` is the observed field value; it does not by itself establish the object's allocation/lifetime semantics.
+
+**Important scope:** this is a post-OS Linux observation. It proves that the object and signature remain readable at the time of this capture, but does not independently prove when the object was created, whether all fields remain unchanged since PEI, or which exact FSP-S/FSP-M branches executed. The earlier UEFI Shell all-FF result concerned a different address (`0x5E251C00`) in a separate boot and does not contradict this Linux capture. Do not combine pointer values or memory maps across boots.
+
+**Method:** access was enabled by rebuilding the kernel with `CONFIG_STRICT_DEVMEM=n`; no firmware memory was written. Preserve the raw `/tmp/fsp-global-data.bin` for subsequent field-by-field analysis and hash it before further interpretation.

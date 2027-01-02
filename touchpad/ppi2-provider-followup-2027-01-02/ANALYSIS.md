@@ -896,3 +896,11 @@ The current runtime UPD at `0x5DB7A480` is 0xE0 bytes, SHA-256 `52187ee41836ffd4
 
 
 **Follow-up verification (2027-01-02):** The user directly read DWORDs at FSPD offsets +0x50..+0x6C. Results: +0x58=`0x5DB7A480`, +0x5C=0, +0x60=0, +0x64=0, +0x68=`0xFFB30094`, +0x6C=0. Two consecutive complete 0x198-byte reads had the same SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`, and the HPET pointer before/after each read remained `0x5DB51C00`. This confirms the +0x68 location for the current capture and stable contents across the two reads. No offset discrepancy remains between the two supplied runtime captures; the earlier discrepancy was an assistant decoding error.
+
+## FSP-M runtime CfgRegion exact match to static PD_M (2027-01-02)
+
+The runtime FSP-M FSP_INFO_HEADER at `0xFFB30094` was read as 0x98 bytes; SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2` exactly matches the archived primary header. Decoded values include ImageBase `0xFFB30000`, CfgRegionOffset `0xAD004`, CfgRegionSize `0xB40`.
+
+Correct address calculation: `0xFFB30000 + 0xAD004 = 0xFFBDD004`. Two read-only reads of 0xB40 bytes at `0xFFBDD004` were identical, each SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`. This exactly matches the extracted primary/backup FFS `D5B86AEA-6AF7-40D4-8014-982301BC3D89` Raw section `body.bin` (2,880 bytes), beginning `ADLUPD_M` revision 2. Runtime FSP-M CfgRegion ↔ static PD_M identity is therefore **Confirmed**.
+
+**Address correction:** prior assistant calculations of `0xFFBDA004` and `0xFFC0D004` as CfgRegion addresses were wrong. `0xFFBDA004 = 0xFFB30000 + 0xAA004`; the exact bytes read there match executable FSP-M code at body offset `0xAA004` in both primary and backup FV bodies. `0xFFC0D004` returned all `FF`. Neither is the CfgRegion. Correct address is `0xFFBDD004`.

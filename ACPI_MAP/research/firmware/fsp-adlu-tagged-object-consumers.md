@@ -224,3 +224,16 @@ The absence of an overlapping EFI memory-map descriptor and `/proc/iomem` entry 
 **Unknown:** whether the FSP-M API entry wrapper executes on this boot; whether any pre-OS code reserves or temporarily uses the range; why the EFI memory map contains no descriptor for it; whether the region has any runtime contents. No memory access to the range was attempted.
 
 References: Intel FSP EAS v2.2 §6.1.2 explains that for FSP 2.1+ StackBase/StackSize hold only FSP heap data during pre-memory and FSP uses the bootloader stack; TianoCore `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm` documents the `PcdFspHeapSizePercentage` zero/nonzero stack-switch branch; TianoCore Dispatch Mode discussion explains that StackBase/StackSize are omitted from `FSPM_ARCH_CONFIG_PPI` because a second stack/HOB list is unnecessary in Dispatch Mode.
+
+
+## Clarification: StackBase/StackSize in API Mode vs Dispatch Mode (2027-01-02)
+
+Intel FSP EAS v2.2 §7.2.2 and §9.1 explicitly state that in Dispatch Mode the UPD configuration region and UPD data structure are not used to pass configuration; PCD/PPI are used instead, and the PPI database, PCD database, and HOB list are shared with the host PEI environment. Therefore the static PD_M `StackBase=0xFEF17F00` and `StackSize=0x28000` values must not be treated as an allocation or active FSP heap in the observed Dispatch Mode path.
+
+Contrast with API Mode: Intel EAS v2.2 §6.1.2 says that for FSP 2.1-compliant implementations StackBase/StackSize provide temporary RAM for a HOB heap inside FspMemoryInit; FSP uses the bootloader-provided stack instead of creating a separate stack. The target's static FSP-M API entry wrapper matches upstream TianoCore `FspApiEntryM.nasm`: it reads PCD byte `0xFFB30C00`; when zero it skips `xchg ESP,EDI`, keeps the bootloader stack, and passes the UPD StackBase/StackSize pair to `SecStartup` as temporary-memory base/size. When nonzero it switches to a dedicated stack at StackBase+StackSize.
+
+The current runtime observations (`FspMode=1`, `OnSeparateStack=0`, PCD byte 0) agree with Dispatch Mode and the static no-stack-switch setting. However the runtime PCD byte is a fixed FSP-M code/data value and its presence does not prove that the API entry wrapper ran. In Dispatch Mode the UPD StackBase/StackSize pair is not used as the dispatch-mode configuration interface.
+
+**Revised conclusion:** the candidate range `0xFEF17F00–0xFEF3FEFF` is an API-mode default temporary-memory/HOB-heap range in the static PD_M template. It is not evidence of an actual runtime allocation on the captured Dispatch Mode boot. Its actual reservation/ownership during earlier boot phases remains unknown; the Linux EFI memory map and `/proc/iomem` have no overlapping descriptor in the supplied snapshot. No memory access to the range was performed.
+
+References: Intel FSP EAS v2.2 §6.1.2 (StackBase/StackSize semantics), §7.2.2 (UPD not used for Dispatch Mode configuration), and §9.1 (shared PCD/PPI/HOB databases); TianoCore `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm`, `FspStackSetup` through `StackSetupDone`.

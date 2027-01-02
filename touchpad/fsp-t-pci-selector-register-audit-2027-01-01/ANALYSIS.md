@@ -1610,3 +1610,29 @@ The FV_MAIN_WRAPPER contains x64 PE image `HpetTimerDxe`, SHA-256 `cf07bfe5107b3
 At `0x8D4–0x90A` the driver constructs the FSB route using local APIC ID and fixed message data `0x16C`; the observed Timer 0 route `0xFEE000000000016C` exactly matches this format (APIC ID 0 yields address `0xFEE00000`). The code then sets FSB_EN_CNF bit 14 (`0x914`) and INT_ENB_CNF bit 2 (`0x977`). Its timer-period control path at `0x70C` converts a nonzero 100-ns period to HPET ticks; the zero-period branch at `0x7C7–0x835` clears bits 14 and 2 but leaves the FSB route register intact. Therefore the observed programmed route with both enables clear is compatible with HpetTimerDxe configuring Timer 0 and later receiving a disable/zero-period request; Linux is not proven to be the component that cleared the bits.
 
 This HpetTimerDxe path does not explain or overwrite the FSPD pointer at `0xFED00148` under the supplied capabilities: it selects Timer 0. This is static-path inference plus a strong route-value correlation, not proof the driver executed on the captured boot. The zero-period caller and any other Timer 2 users remain unknown. Full report: `ACPI_MAP/research/firmware/hpet-timer-dxe-analysis.md`.
+
+
+## Same-boot UEFI Shell -> Linux HPET comparison (2027-01-02)
+
+The following UEFI Shell and Linux register reads were taken in one boot without reset or power cycle between them.
+
+| Register | UEFI Shell | Linux |
+|---|---:|---:|
+| General Configuration FED00010 | 00000001 | 00000001 |
+| Timer 0 config low | 0000C034 | 00008030 |
+| Timer 0 config high | 00F00000 | 00F00000 |
+| Timer 0 comparator low | 34993A6A | 517F0C4D |
+| Timer 0 comparator high | 00000000 | 00000000 |
+| Timer 0 FSB route data | 0000016C | 0000016C |
+| Timer 0 FSB route address | FEE00000 | FEE00000 |
+| Timer 2 config low | 00008000 | 00008000 |
+| Timer 2 config high | 00F00800 | 00F00800 |
+| Timer 2 comparator low | 5E251C00 | 5E251C00 |
+| Timer 2 comparator high | 00000000 | 00000000 |
+| Timer 2 FSB route | 0 | 0 |
+
+Timer 0 0xC034 -> 0x8030: bit 15 (FSB capability) remains set, while bit 14 (FSB enable) and bit 2 (interrupt enable) transition from set to clear. Its FSB route remains 0xFEE000000000016C; comparator changes from 0x34993A6A to 0x517F0C4D. This is consistent with the statically identified HpetTimerDxe zero-period disable path, but does not attribute the write to HpetTimerDxe or exclude an OS-side writer.
+
+Timer 2 config and comparator remain unchanged; comparator 0x000000005E251C00 equals the FSPD pointer observed in this same boot and survives the UEFI-to-Linux handoff. Timer 2 interrupt-enable and FSB-enable bits remain clear, and its FSB route is zero.
+
+This is direct same-boot evidence, unlike earlier comparisons across independent boots. It confirms persistence of the Timer 2 comparator value across the handoff and a Timer 0 enable-state transition; it does not identify the writer/owner of the Timer 2 value or the component that disabled Timer 0.

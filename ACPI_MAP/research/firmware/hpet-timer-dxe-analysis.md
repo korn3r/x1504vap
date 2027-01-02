@@ -189,3 +189,12 @@ The user explicitly confirmed the UEFI Shell and Linux captures were from the sa
 This is direct same-boot evidence that the numeric Timer 2 comparator pointer changed across the Shell-to-Linux handoff, from `0x5E251C00` to `0x5DB51C00`, and that the post-handoff target is a readable FSPD object in Dispatch Mode. The old target's tested bytes remained `00 00 00 FF` across the handoff.
 
 The writer/timing/reason for the comparator change are unknown. Do not assume the new object is the same allocation moved, a copy of the old one, or a fresh initialization without further evidence. `/proc/iomem` grep produced no line for `5db51`, but direct reads succeeded; the grep result is not proof of absence. Full 0x198-byte FSPD and target UPD captures remain outstanding. No writes were performed.
+
+
+## Erratum: second full FSPD capture has +0x64/+0x68 difference (2027-01-02)
+
+The original saved 408-byte `touchpad/fsp-global-data.bin` was re-fetched and decoded. Correction: its `0xFFB30094` value is at +0x68; +0x64 is zero. A second full runtime FSPD capture at `0x5DB51C00` (0x198 bytes, SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`) instead has `0xFFB30094` at +0x64 and zero at +0x68. Both captures have FSPD, Version 0, Dispatch Mode, OnSeparateStack=0, PERF at +0x88 and PerfIdx 2 at +0x90; +0x58 is the respective runtime UPD pointer (`0x5DD51C00` in the original capture; `0x5DB7A480` in the new one).
+
+The new capture is not byte-identical to the old one. The +0x64 placement conflicts with static FspGlobalDataInitPei store `mov [ESI+0x68], EAX` at `0xFFB38ACD` and with the original runtime capture. Treat the field offset discrepancy as unresolved; do not infer object relocation, alternate layout, or mutation without more evidence.
+
+The current UPD at `0x5DB7A480` has the same SHA-256 as the earlier runtime UPD (`52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed`) and remains byte-identical to the primary VTF UPD block at `0xFFFFE248`.

@@ -267,3 +267,13 @@ The destination stack offsets above are descriptive local-buffer locations at th
 - **Unknown:** the higher-level purpose of each initialized buffer and the semantic meaning of the dynamic fill value at `0xFF86C409`.
 
 This supersedes any tentative interpretation of these eight `+0x64` calls as PCD pointer setters.
+
+
+## 2027-01-02 PPI identity correction
+
+The GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB is the standard Intel FSPM_ARCH_CONFIG_PPI (IntelFsp2Pkg/Include/Ppi/FspmArchConfigPpi.h), explicitly documented for FSP-M Dispatch Mode. The interface fields used by this firmware are:
+- +0x00 Revision = 1.
+- +0x04 NvsBufferPtr = PD_M/FSPM_ARCH_UPD +0x24.
+- +0x08 BootLoaderTolumSize = PD_M/FSPM_ARCH_UPD +0x30.
+
+Therefore the C56C context value sourced from interface +0x04 is specifically FSPM_ARCH_CONFIG_PPI.NvsBufferPtr, not an unidentified private-PPI field. The raw firmware default at PD_M+0x24 is zero; runtime caller-supplied FSPM_UPD may differ.

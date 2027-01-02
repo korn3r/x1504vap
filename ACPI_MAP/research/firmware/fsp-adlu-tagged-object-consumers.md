@@ -348,3 +348,26 @@ The later record walker still advances by 0x1D bytes and performs 64-bit interva
 **Confirmed:** `0xFFFF` is added to a helper-returned DWORD and the result is compared as a zero-extended value against EDI:ESI; failure/success branch points above.
 
 **Unknown:** meaning and producer of the helper's `[output+8]` value; semantic identity of GUID `0xFFBCE230`; origin/meaning of EDI:ESI bounds; relationship between this check and the fourth-argument object used for `InstallPeiMemory`; runtime values and final range.
+
+
+## `FSPM_ARCH_CONFIG_PPI` identified as range-builder input (2027-01-02)
+
+The GUID passed at `0xFFB54FFA` to helper `0xFFB48792` is confirmed by its 16 bytes at `0xFFBCE230): `3A 5A 4D 82 92 AF 0C 4C 9F 19 19 52 6D CA 4A BB`, i.e. UEFI GUID `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` (`FSPM_ARCH_CONFIG_PPI`).
+
+Helper `0xFFB48792` obtains the PEI Services table via SIDT-derived lookup and invokes method pointer `[Services+0x20]`, which is `EFI_PEI_SERVICES.LocatePpi`. Caller at `0xFFB54FF3–0xFFB55007` supplies:
+- GUID = `FSPM_ARCH_CONFIG_PPI`;
+- Instance = 0;
+- PpiDescriptor output = NULL;
+- Ppi output = local pointer slot `[ESP+0x60]`.
+
+On successful LocatePpi, `0xFFB55013–0xFFB5501A` reads DWORD `[Ppi+0x08]`. Per Intel FSP EAS and the already established PPI layout, this field is `BootLoaderTolumSize` (PPI +0 Revision, +4 NvsBufferPtr, +8 BootLoaderTolumSize). The code adds this value to the scalar loaded from `0xFFBD3FB0` (initial DWORD `0xFFFF`), then compares the zero-extended sum against a 64-bit bound in EDI:ESI:
+
+`candidate = 0xFFFF + FSPM_ARCH_CONFIG_PPI.BootLoaderTolumSize`.
+
+A second LocatePpi call using the same GUID at `0xFFB56926–0xFFB56943` reads `[Ppi+0x04]`, i.e. `NvsBufferPtr`, into EBP on successful lookup. This independently confirms the same PPI interface is consumed for both architectural fields in this range-processing routine.
+
+The FSP-M producer path previously analyzed constructs this PPI interface with +4 from PD_M+0x24 (NvsBufferPtr) and +8 from PD_M+0x30 (BootLoaderTolumSize). The captured runtime PD_M is byte-identical to the static template and has PD_M+0x30 = 0. Conditional implication only: if this exact producer/PPI instance is the one found by LocatePpi on the observed boot, the read +8 is zero and candidate becomes `0x0000FFFF`. Runtime LocatePpi result and actual PPI contents have not been directly captured.
+
+**Confirmed:** GUID identity; wrapper method is LocatePpi; caller argument roles; +8 read is BootLoaderTolumSize; separate +4 read is NvsBufferPtr; static PPI producer field mapping.
+
+**Unknown:** whether LocatePpi succeeds on the observed boot; actual runtime PPI interface pointer and values; whether another producer/reinstalled instance supersedes the FSP-created PPI; meaning of `0xFFFF) beyond its arithmetic use; EDI:ESI bound provenance; final InstallPeiMemory range and return status.

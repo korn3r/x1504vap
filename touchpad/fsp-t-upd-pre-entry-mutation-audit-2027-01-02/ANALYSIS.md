@@ -838,7 +838,7 @@ PPI2 is not present in either static VTF initial descriptor template; CpuMpPei r
 **HOB GUID correction:** the GUID at 0xFFFFE1E0 is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier references in this report/status/plan to 1BA0062E-C779-4582-8566-336AE8F78F09 were an incorrect decode and are superseded.
 
 
-## 2027-01-02 candidate writer: FSP-T TempRamInit writes tagged stack records at the same TempRamEnd consumed by PPI1
+## 2027-01-02 earlier FSP-T stack writes: not the PPI1 payload source
 
 Primary FSP-T TE source:
 - SHA-256 ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae.
@@ -863,9 +863,8 @@ At 0xFFC803D0:
 - Control then returns through the saved continuation in MM7 to 0xFFC805BC and the TempRamInit return path.
 
 This proves that FSP-T TempRamInit writes structured/tagged data at its internal top-of-range. A later VTF routine at 0xFFFFB0B8 resets ESP to the TempRamEnd returned by FSP-T and writes a new record before PEI Core entry. The FSP-T MCUD/PER0 record is therefore not the established source of the bytes returned by PPI1 C8F7; see the later correction section.
-- C8F7 reads a DWORD count at P-0x10 and copies count*4 bytes from P-0x10-count*4.
-- The FSP-T MCUD/PER0 stack writes above are at the same end pointer, but the runtime value at P-0x10 and any subsequent writes before C8F7 executes have not been observed.
-- Do not equate MCUD or PER0 with the PPI1 record until the dynamic count and source bytes are reconciled.
+- C8F7 does read the count at P-0x10 and copy count*4 bytes from P-0x10-count*4, but the later VTF B0B8 routine rewrites this header and the complete read payload window after TempRamInit returns.
+- Therefore the earlier FSP-T MCUD/PER0 stack data is not the source returned by C8F7. The exact later VTF writer and its payload are resolved in the following section.
 
 ### Contract cross-check, not runtime proof
 

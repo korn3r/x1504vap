@@ -352,3 +352,73 @@ Both direct callsites are stack-local. At 0xFFFFBFD9, the destination is EBP-0x7
 - Whether any unlisted indirect call reaches B128 or B168.
 
 **Pre-TempRamInit conclusion:** the statically traced pre-entry path does not call C401, C46D, B128, or B168. The dynamic-pointer paths identified here are in later VTF PEI/PPI support code. They do not currently provide evidence of UPD mutation before FSP-T entry, while the general runtime-alias possibility remains unproven rather than disproven.
+
+
+## 2027-01-02: resolve IDTR-derived service table and C401 HOB destination
+
+### IDTR-4 lookup is the standard IA32 PEI Services Table pointer slot
+
+The helper family repeatedly executes SIDT, reads the IDTR base, then loads the DWORD at [IDTR.Base-4]. This is the PI/EDK II IA32 mechanism for retrieving EFI_PEI_SERVICES ** (the PEI Services Table pointer is stored in the four bytes immediately preceding IDT). This identification is confirmed against the PI specification and EDK II PeiServicesTablePointerLibIdt implementation.
+
+In these VTF helpers the resulting pointer is dereferenced once to obtain the EFI_PEI_SERVICES function table, then an exact table slot is invoked:
+
+| VTF helper | Table offset | PEI service | Evidence |
+|---|---:|---|---|
+| 0xFFFFC091 | +0x20 | LocatePpi | passes GUID, instance 0, descriptor output, interface output |
+| 0xFFFFC342 | +0x30 | GetHobList | passes PEI Services pointer and output HOB-list pointer |
+| 0xFFFFC3C8 | +0x34 | CreateHob | passes Type=4, Length, and output HOB pointer |
+| 0xFFFFC444 | +0x4C | AllocatePool | passes requested size and output buffer pointer |
+
+The slot mapping follows the PI EFI_PEI_SERVICES structure: the 24-byte EFI_TABLE_HEADER precedes InstallPpi at +0x18; LocatePpi is +0x20; GetHobList is +0x30; CreateHob is +0x34; AllocatePool is +0x4C.
+
+### C401 is a GUID Extension HOB producer, not an opaque interface allocator
+
+0xFFFFC401 calls 0xFFFFC3C8. Its argument flow is:
+
+- ECX at C401 entry = pointer to the 16-byte HOB Name GUID.
+- EDX at C401 entry = source payload pointer.
+- stack argument = payload length N.
+- C401 calls C3C8 with HOB Type 4 and total HOB Length N + 0x18.
+- C3C8 calls EFI_PEI_SERVICES.CreateHob(PeiServices, 4, N+0x18, &Hob).
+- On success, C401 copies the 16-byte GUID to Hob+8, then copies N payload bytes to Hob+0x18.
+
+PI defines HOB Type 0x0004 as EFI_HOB_TYPE_GUID_EXTENSION. Its layout is the 8-byte generic HOB header, 16-byte Name GUID, then GUID-specific payload. The CreateHob service allocates the HOB on the HOB list and returns its pointer; it does not accept a caller-selected destination address.
+
+This resolves the formerly opaque dynamic destination: the destination of the variable-length copy is CreateHob's newly created HOB payload at Hob+0x18, not an interface-method return that could be freely aliased to VTF .data. The destination is HOB-list memory, not one of the three firmware-resident VTF UPD blocks.
+
+### Exact GUID roles in the reviewed callsites
+
+| VA | GUID | Role established by code |
+|---|---|---|
+| 0xFFFFE170 | C095791A-3001-47B2-80C9-EAC7319F2FA4 | HOB Name passed by 0xFFFFBB67 to C401; payload length 8 |
+| 0xFFFFE180 | 9E9F374B-8F16-4230-9824-5846EE766A97 | first PPI GUID passed by C13E to LocatePpi |
+| 0xFFFFE190 | 6F8C2B35-FEF4-448D-8256-E11B19D61077 | fallback PPI GUID passed by C13E to LocatePpi only after first lookup returns EFI_NOT_FOUND |
+| 0xFFFFE1E0 | 1BA0062E-C779-4582-8566-336AE8F78F09 | HOB Name passed by C13E's two success paths to C401 |
+
+C13E (0xFFFFC13E) calls LocatePpi through C091 for GUID 9E9F374B...; only on EFI_NOT_FOUND does it try 6F8C2B35.... On a successful lookup it invokes the returned PPI interface method to obtain a payload buffer/length, then C401 creates a GUID Extension HOB named 1BA0062E... and copies that payload into it. C13E has one direct caller at 0xFFFFBD8B.
+
+The separate call at 0xFFFFBB67 supplies HOB Name C095791A..., a stack-local payload pointer, and length 8. C401 creates the same Type-4 GUID Extension HOB structure for that callsite too.
+
+The semantic names/contracts of these vendor PPI GUIDs and the two HOB GUIDs are not yet identified. Their producer/consumer relationships still require a GUID-wide scan across all firmware images and HOB consumers.
+
+### Consequence for the UPD alias question
+
+**Confirmed:**
+- C3C8 is PEI Services CreateHob, not an opaque PPI method.
+- C401's variable-length destination is Hob+0x18, returned by CreateHob.
+- The two callsites at C184/C1DC create GUID HOBs named 1BA0062E-C779-4582-8566-336AE8F78F09.
+- The callsite at BB67 creates a GUID HOB named C095791A-3001-47B2-80C9-EAC7319F2FA4.
+- C091 is PEI Services LocatePpi; C342 is GetHobList; C444 is AllocatePool.
+- No C401 destination is a caller-selected VTF data address; these paths write into newly allocated HOB-list memory.
+
+**Bounded negative evidence for UPD mutation:**
+- The C401/C3C8 copy path cannot explain writes to 0xFFFFE248, 0xFFFFE328, or 0xFFFFE408: those are static VTF image data addresses, whereas this path writes to the HOB pointer returned by CreateHob.
+- The copy's source remains a PPI-provided payload (or an 8-byte stack-local payload for BB67); it is read from caller memory, not used as destination.
+- The C401 direct callsites remain outside the statically traced reset-to-TempRamInit branch.
+
+**Unknown:**
+- Exact semantic names and providers of PPI GUIDs 9E9F374B... and 6F8C2B35....
+- Consumers of HOB GUIDs 1BA0062E... and C095791A....
+- Whether any unrelated, unlisted helper or external code writes the VTF UPD blocks before FSP-T entry.
+
+This section supersedes the earlier description of C3C8 as an opaque interface-method call and the earlier unknown about a runtime pointer returned by that method. The remaining aliasing uncertainty is now narrower: it concerns other untraced writers, not the C401/CreateHob path.

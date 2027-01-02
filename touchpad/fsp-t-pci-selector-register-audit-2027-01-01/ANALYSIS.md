@@ -1457,3 +1457,64 @@ The user's previously supplied post-boot Linux PCI inventory did not enumerate 0
 ### Additional negative discriminator: documented activation read is a different transaction
 
 The older Intel 7th/8th Gen GEN_REGRW7 description requires an MMIO read from UARTn BAR0 plus an offset (example +0x0F8) immediately after changing the byte-address-enable bits. The FSP-T sequence at 0xFFC80B4A–0xFFC80B6A instead writes byte 0x80 to PCI configuration address 00:1E.1:0x60 and reads that same PCI configuration byte back. These are different address spaces and different offsets. Therefore the observed config-space readback is not itself the documented UART BAR0+0x0F8 activation read. No reviewed evidence yet links the two operations or proves that the legacy-byte mode is activated by this sequence.
+
+
+## Critical address-decode correction: PCIEXBAR + 0xF9060 is P2SB HPTC, not UART1 (2027-01-02)
+
+This section supersedes the earlier UART1 interpretation in this file. The earlier ECAM decomposition incorrectly decoded device 0x1E; the actual encoded offset is device 0x1F.
+
+### Exact ECAM decode
+
+FSP-T instructions at 0xFFC80B4A–0xFFC80B7A:
+- Load PCIEXBAR config selector 0x80000060 (BDF 00:00.0, offset 0x60).
+- Mask the read value with 0xFC000000.
+- Add 0xF9060.
+- Write byte 0x80 to the resulting address.
+- Read the same byte back.
+- Immediately discard the read value with XOR EAX,EAX; there is no compare or conditional check.
+- Write zero DWORDs to 0xFED00108 and 0xFED0010C.
+
+With PCIEXBAR base 0xC0000000, the target is 0xC00F9060. ECAM fields decode as Bus 0, Device 31 (0x1F), Function 1, Config offset 0x60. Therefore the target is PCI BDF 00:1F.1, the PCH Primary-to-Sideband Bridge (P2SB), not 00:1E.1 / Serial IO UART1.
+
+### Register identity and semantics
+
+Intel 600 Series Chipset Family for IoT Edge PCH Datasheet, Vol. 2 (Doc. 742460, Rev. 001), §3.1.10 identifies P2SB config offset 0x60 as High Performance Event Timer Configuration (HPTC), an 8-bit register at device 31, function 1:
+- Bit 7 AE (Address Enable): enables P2SB decoding of the HPET memory range selected by bits 1:0.
+- Bits 1:0 AS select the range; 00 selects 0xFED00000–0xFED003FF.
+- Default is zero.
+
+The firmware writes byte 0x80, setting only AE=1 while leaving AS=00. This enables the default HPET decode range at 0xFED00000.
+
+The immediate read at 0xC00F9060 is not compared or tested: AL is immediately discarded by XOR EAX,EAX. Treat it as a readback/ordering operation, not a verified equality check.
+
+### Following HPET MMIO writes
+
+The next two DWORD writes are:
+- 0xFED00108 = 0
+- 0xFED0010C = 0
+
+Intel 600 Series On-Package PCH Datasheet, Vol. 1 (Doc. 691222, Rev. 002), §27.1 identifies 0xFED00108–0xFED0010F as Timer 0 Comparator Value (TMR0_CMP_VAL), a 64-bit register. Thus FSP-T clears the 64-bit Timer 0 comparator value to zero after enabling HPET decode.
+
+This sequence does not set HPET General Config ENABLE_CNF at 0xFED00010. No conclusion that HPET counting or interrupts are enabled follows from these instructions.
+
+### Relationship to the FSP shared pointer slot
+
+The already documented FSP shared pointer slot 0xFED00148 is within the HPET MMIO range. Intel's HPET register map identifies 0xFED00148–0xFED0014F as Timer 2 Comparator Value (TMR2_CMP_VAL). The user's runtime read of DWORD 0xFED00148 = 0x5DD51C00 therefore observes the low DWORD of the Timer 2 comparator register being used by this firmware as the FSP shared-context pointer slot.
+
+This address overlap is confirmed. The firmware's use of the HPET Timer 2 comparator location as a shared pointer slot is strongly supported by the existing static writer/reader inventory for 0xFED00148 and by coreboot's P2SB comment that HPET decoding is enabled so FspMemoryInit can store/retrieve a global data pointer. Whether Timer 2 is configured/enabled at the time, and whether the pointer value has any live timer side effect, remain unknown. Do not infer HPET Timer 2 is running from the pointer read alone.
+
+### Evidence classification
+
+**Confirmed:**
+- 0xC00F9060 decodes to P2SB 00:1F.1:0x60.
+- This is HPTC; writing 0x80 sets HPTC.AE and retains AS=00, enabling HPET decode at 0xFED00000.
+- The immediate readback is discarded without comparison.
+- 0xFED00108/0xFED0010C are the low/high DWORDs of HPET Timer 0 Comparator Value; FSP-T writes zero to both.
+- 0xFED00148 is within HPET Timer 2 Comparator Value and is the existing FSP shared pointer slot.
+
+**Unknown:**
+- Whether HPET Timer 2 is configured or enabled while the shared pointer occupies its comparator register.
+- Whether firmware relies on any particular hardware side effect of the Timer 2 comparator slot.
+- Whether the P2SB HPTC write/read sequence has additional undocumented platform-specific effects beyond enabling HPET decode.
+
+**Withdrawn:** the prior identification of this access as UART1 00:1E.1:0x60, and all inferences based on that identification, are incorrect. The separate PCR PID 0xCB:0x618 UART-related investigation is unaffected.

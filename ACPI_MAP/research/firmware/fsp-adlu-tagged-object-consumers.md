@@ -550,3 +550,19 @@ Therefore the direct provenance is now bounded to outer-routine stack/context sl
 **Confirmed:** five call arguments; arg2 is EBX; EBX is loaded from outer stack slot `[ESP+0x3331C]`; `0xFFB5414E` preserves EBX across its call.
 
 **Unknown:** semantic identity/owner of outer stack slot `+0x3331C`; interface GUID/provider; runtime pointer value and method contract.
+
+
+## Outer range-builder frame and interface argument lineage (2027-01-02)
+
+Primary source: same SiInitPreMemFsp disassembly object a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3.
+
+- The large outer routine begins at 0xFFB56721: sub esp,0x332F0, then saves EBX/EBP/ESI/EDI. Its body references stack operands such as [ESP+0x33308], [ESP+0x33318], and [ESP+0x3331C].
+- After accounting for the 0x332F0-byte allocation and four saved registers, these addresses correspond to entry-ESP offsets +0x08, +0x18, and +0x1C, respectively. They are beyond the 0x332F0-byte local frame, not locals inside it.
+- The sole direct callsite found is 0xFFB57335, preceded by pushes of [ESI+0x10], [EBP+0x08], and ESI. Thus only three explicit arguments are visible. At entry to 0xFFB56721, [ESP+0x1C] is caller stack data beyond those explicit arguments (entry stack layout: return address +0, explicit args +4/+8/+C, inherited caller stack +0x10 onward). Consequently EBX loaded at 0xFFB570AC from current [ESP+0x3331C] corresponds to inherited caller stack DWORD at entry +0x1C; it is not an ordinary seventh explicit argument to this function.
+- The function also loads [ESP+0x33308] (entry +0x08) into EBX at 0xFFB5675C and [ESP+0x33318] (entry +0x18) into EDI. These are different incoming stack values and participate in other service/interface calls.
+- The value at entry +0x1C is loaded into EBX at 0xFFB570AC, survives the subsequent pushes, and is used as an object pointer: mov eax,[ebx]; indirect call [eax+0x80] at 0xFFB570B6–0xFFB570BA. Later, after the 0xFFB5414E call, EBX is passed as arg2 to 0xFFB54EFD at 0xFFB572C5. This indicates the inherited stack value is used as an interface/object pointer with at least vtable slots +0x80 and (in the downstream routine) +0x58.
+- The only direct caller of 0xFFB56721 is the routine containing 0xFFB57335. Its frame setup and incoming argument provenance must be traced next to identify the inherited +0x1C value. The callsite currently does not expose a producer for that value.
+
+**Confirmed:** outer function prologue/frame size; one direct callsite; three explicit pushes; [entry ESP+0x1C] inherited stack data; same value used as an object pointer through vtable +0x80 and passed onward to 0xFFB54EFD.
+
+**Unknown:** which higher-level caller populated the inherited stack slot; interface GUID/provider; object layout and semantics of vtable slots +0x80/+0x58.

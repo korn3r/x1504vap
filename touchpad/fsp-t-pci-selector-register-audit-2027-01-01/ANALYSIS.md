@@ -1518,3 +1518,27 @@ This address overlap is confirmed. The firmware's use of the HPET Timer 2 compar
 - Whether the P2SB HPTC write/read sequence has additional undocumented platform-specific effects beyond enabling HPET decode.
 
 **Withdrawn:** the prior identification of this access as UART1 00:1E.1:0x60, and all inferences based on that identification, are incorrect. The separate PCR PID 0xCB:0x618 UART-related investigation is unaffected.
+
+
+## Runtime HPET state read (2027-01-02)
+
+User supplied read-only Linux /dev/mem (busybox devmem) values from one boot/session:
+
+- `0xFED00010` HPET General Configuration = `0x00000001`.
+- `0xFED00140` HPET Timer 2 Configuration/Capabilities = `0x00008000`.
+- `0xFED00148` Timer 2 Comparator low DWORD = `0x5DD51C00`.
+- `0xFED0014C` Timer 2 Comparator high DWORD = `0x00000000`.
+
+Decode using IA-PC HPET Specification 1.0a §2.3.8:
+- General Config bit 0 `ENABLE_CNF=1`: the HPET main counter is enabled/running in this snapshot.
+- Timer 2 config bit 15 `TN_FSB_INT_DEL_CAP=1`: Timer 2 reports FSB interrupt-delivery capability (read-only).
+- Timer 2 config bit 14 `TN_FSB_EN_CNF=0`: FSB interrupt delivery is not enabled.
+- Timer 2 config bit 2 `TN_INT_ENB_CNF=0`: Timer 2 interrupt generation is not enabled.
+- Other writable config bits in the observed value are zero; bit 15 is a capability bit, not an enable bit.
+
+The Timer 2 comparator value is `0x000000005DD51C00`, exactly matching the FSPD pointer previously read at `0xFED00148`. This confirms the pointer occupies the comparator value in this snapshot while Timer 2's interrupt enable controls are clear. The global HPET counter is enabled, so the comparator register is not outside an active HPET block; however, with Timer 2 interrupt generation disabled, no Timer 2 interrupt is configured by this observed register state.
+
+Evidence classification:
+- **Observed (single Linux boot):** all four values above, read-only.
+- **Confirmed decode:** global HPET enable=1; Timer 2 FSB capability=1; FSB enable=0; interrupt enable=0.
+- **Unknown:** whether the comparator value is ever used by HPET hardware while Timer 2 interrupts are disabled; whether firmware or OS later changes these registers; whether other timers are configured. This is a post-boot snapshot, not a record of every earlier firmware state.

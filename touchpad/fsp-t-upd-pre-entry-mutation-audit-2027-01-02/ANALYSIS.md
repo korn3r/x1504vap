@@ -952,3 +952,37 @@ C8F7 reads this later VTF-built payload. The earlier MCUD/PER0 values are not th
 PEI Foundation has a pre-memory dispatcher phase before the memory-installed/TemporaryRamDone transition. Thus a pre-memory PEIM could still publish PPI2 9E9F374B... before C13E runs. CpuMpPei is too late because its DEPEX requires MemoryDiscovered and FspInit's marker. A bounded raw-section scan of the eight identified FV_FSP_M PEI images and selected FV_BB/FV_FSP_S pre-memory images found no literal PPI2 GUID bytes; this does not exclude dynamic GUID construction, an unscanned PEIM, or a PPI supplied through an external descriptor/HOB. Therefore C13E's actual branch (PPI2 vs PPI1 fallback) remains unknown.
 
 Reference for the standard structures: UEFI PI Specification 1.8A, SEC Platform Information PPI and PPI2, https://uefi.org/specs/PI/1.8A/V1_Additional_PPIs.html.
+
+
+## 2027-01-02 CpuMpPei consumer confirms the PPI1 fallback is treated as one BSP health DWORD
+
+Source object:
+FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm
+- PPI2 GUID bytes at .data offset 0x66E0: 9E9F374B-8F16-4230-9824-5846EE766A97.
+- PPI1 GUID bytes at .data offset 0x6710: 6F8C2B35-FEF4-448D-8256-E11B19D61077.
+- PPI2 descriptor at .data offset 0x67D4: Flags 0x80000010, GUID pointer 0x66E0, interface pointer 0x67E0. The interface object at 0x67E0 begins with method pointer 0x192C.
+
+### Locate and fallback logic
+
+- Helper 0x1990 performs LocatePpi through PEI Services wrapper 0x2215, invokes the returned PPI method with StructureSize and a NULL buffer, handles EFI_BUFFER_TOO_SMALL, allocates a pool buffer, retries, and returns the copied record pointer/size.
+- Function 0x1A11 first calls helper 0x1990 with PPI2 GUID pointer 0x66E0.
+- On PPI2 success, it reads NumberOfCpus from DWORD [record+0] and starts the per-CPU array at record+8.
+- On PPI2 EFI_NOT_FOUND, it calls helper 0x1990 with PPI1 GUID pointer 0x6710, sets its local CPU count to 1, and reads only the first DWORD from the returned PPI1 buffer as the BSP health/BIST value. The PPI1 fallback path does not iterate over the additional DWORD copies returned by VTF C8F7.
+- The routine then normalizes CPU information into its internal 0x40-byte per-CPU records.
+
+### Later PPI2 publication
+
+At 0x1B92, CpuMpPei calls InstallPpi wrapper 0x21F0 with descriptor 0x67D4. If an existing PPI2 descriptor was found, the alternate path at 0x1B7A calls ReInstallPpi through slot +0x1C with the old descriptor and replacement 0x67D4.
+
+This is the known CpuMpPei PPI2 publisher. Its DEPEX requires the FspInit marker and MemoryDiscovered, so this publication is later than VTF TemporaryRamDone and cannot satisfy C13E's earlier PPI2 lookup.
+
+### Consequence
+
+The VTF C8F7 method returns N repeated reset-EAX/BIST DWORDs, but the known later CpuMpPei PPI1 fallback consumes only the first DWORD and treats it as one BSP record. This is compatible with the standard PPI1 semantic for this consumer, while the extra N-1 DWORDs are ignored. Other PPI1 consumers still need separate inspection.
+
+Given:
+- VTF's initial PPI list statically provides PPI1;
+- no other static PPI2 provider has been found in the scanned pre-memory modules;
+- CpuMpPei's PPI2 publication is too late for C13E;
+
+the PPI1 fallback is the leading static interpretation for this firmware's TemporaryRamDone path. It is not runtime-confirmed: a dynamic or unscanned pre-memory PPI2 provider remains possible.

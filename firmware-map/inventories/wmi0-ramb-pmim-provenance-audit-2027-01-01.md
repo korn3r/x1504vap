@@ -610,3 +610,8 @@ This is the value passed to the C56C memory read/write callback. The address spa
 ### 15.5 Next bounded target
 
 Trace the bootloader/FSP caller's runtime FSPM_UPD and NVS-buffer setup, specifically the value supplied as `NvsBufferPtr` and the DWORD at buffer offset `0xF97C`. Until those values are known, keep the C56C-derived absolute-address range unresolved.
+
+
+## 2027-01-02 PPI identity correction
+
+GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB is standard Intel FSPM_ARCH_CONFIG_PPI, defined in IntelFsp2Pkg/Include/Ppi/FspmArchConfigPpi.h for FSP-M Dispatch Mode. FspInitPreMem's interface maps to Revision=1, NvsBufferPtr=PD_M/FSPM_ARCH_UPD+0x24, and BootLoaderTolumSize=PD_M/FSPM_ARCH_UPD+0x30. SiInitPreMemFsp consumes NvsBufferPtr from interface +0x04. This corrects the prior "private PPI" label; the data-provenance chain itself is unchanged.

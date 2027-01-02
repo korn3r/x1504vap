@@ -151,3 +151,44 @@ The FSP-M runtime FSP_INFO_HEADER was read at `0xFFB30094`; its 0x98-byte SHA-25
 Two read-only runtime captures of 0xB40 bytes at `0xFFBDD004` were identical and had SHA-256 `5542727c0cff07466b22e8df8673ecfb49ddb56627e57f444466eb384c15f05e`, exactly matching this primary/backup Raw PD_M payload. The runtime bytes begin `ADLUPD_M`, revision 2. This upgrades the prior candidate identification to **Confirmed runtime CfgRegion ↔ static PD_M byte identity**.
 
 Address correction: `0xFFBDA004` is ImageBase + `0xAA004`, not ImageBase + CfgRegionOffset. Both primary and backup FSP-M FV body images contain the runtime code byte sequence at body offset `0xAA004`; the user's runtime read at `0xFFBDA004` therefore sampled executable code. Correct CfgRegion address is `0xFFBDD004`.
+
+
+## PD_M architectural UPD field map and validator semantics (2027-01-02)
+
+The runtime CfgRegion is byte-identical to the static 0xB40-byte ADLU/PD_M object (see the runtime CfgRegion confirmation above). Its architectural UPD starts at PD_M offset +0x20:
+
+| PD_M offset | FSPM_ARCH_UPD field | Runtime/static default |
+|---:|---|---:|
+| +0x20 | Revision | 1 |
+| +0x24 | NvsBufferPtr | 0 |
+| +0x28 | StackBase | 0xFEF17F00 |
+| +0x2C | StackSize | 0x00028000 |
+| +0x30 | BootLoaderTolumSize | 0 |
+| +0x34 | BootMode | 0 |
+| +0x38 | FspEventHandler | 0 |
+
+This layout follows Intel FSP EAS FSPM_ARCH_UPD (Revision 1/2 layout); the Alder Lake FSP package uses the corresponding FSPM UPD definitions. The target's architectural UPD Revision byte at +0x20 is 1, so do not interpret it as FSPM_ARCH2_UPD.
+
+### Exact FSP-M validator behavior
+
+Primary C5BC0719 TE:
+- TE SHA-256: f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc
+- Disassembly: FW_DUMP/objdump-archive/objects/f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc/disassembly.asm
+- Selector-3 caller: 0xFFB3091D-0xFFB30932; calls validator 0xFFB309F2 with ECX=3.
+- Validator: 0xFFB309F2-0xFFB30A4D. It zeroes ESI, requires non-NULL EDX, checks ADLU and PD_M signatures, then compares [EDX+0x28] with ESI (zero). Equality rejects with EFI_UNSUPPORTED; therefore StackBase must be nonzero for this validator's selector-3 acceptance path.
+- At 0xFFB30A14 it executes TEST DWORD PTR [EDX+0x30],0xFFF, immediately followed by unconditional JMP at 0xFFB30A1B. No conditional instruction consumes TEST's flags in this path. Thus this TEST does not enforce an alignment or nonzero constraint on BootLoaderTolumSize in the reviewed selector-3 validator.
+- Successful selector-3 validation returns zero; failure returns EFI_UNSUPPORTED (0x80000002).
+
+### Dispatch Mode consumer
+
+The existing FspInitPreMem path constructs standard FSPM_ARCH_CONFIG_PPI GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB from the PD_M copy:
+- PPI interface +0x04 = PD_M +0x24 (NvsBufferPtr).
+- PPI interface +0x08 = PD_M +0x30 (BootLoaderTolumSize).
+
+This is consistent with Intel FSP EAS §9.4.5 FSPM_ARCH_CONFIG_PPI. The runtime FSPD snapshot reports FspMode=1 (Dispatch Mode), but the snapshot is post-OS and does not prove that this particular InstallPpi/consumer path executed on the captured boot.
+
+**Confirmed:** field layout by Revision=1 and Intel FSPM_ARCH_UPD contract; static defaults above; C5BC selector-3 validator's nonzero StackBase check; BootLoaderTolumSize copied into FSPM_ARCH_CONFIG_PPI by FspInitPreMem static code.
+
+**Unknown:** whether the selector-3 validator or FspInitPreMem PPI publication ran on the captured boot; whether an earlier pre-OS phase temporarily changed these fields (the post-OS runtime CfgRegion exactly matches the firmware default); whether StackBase/StackSize are consumed in the target's Dispatch Mode path.
+
+References: Intel FSP EAS v2.3 §6.1.2 and §9.4.5 (https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf); Intel Alder Lake FSP package FspmUpd.h (https://github.com/intel/FSP/blob/master/AlderLakeFspBinPkg/IoT/AlderLakeN/Include/FspmUpd.h).

@@ -1601,3 +1601,12 @@ User supplied read-only read of `0xFED00004` (`COUNTER_CLK_PERIOD`): `0x031ABA85
 The earlier counter delta was 20,151,757 ticks. At 19.2 MHz that corresponds to approximately 1.04957 seconds, so the two reads separated by shell `sleep 1` are not a calibrated one-second measurement; command/read overhead and scheduling explain why the apparent rate was higher. Retain the counter progression as proof that the counter advances, but use `COUNTER_CLK_PERIOD` for nominal frequency.
 
 Evidence: user-provided read-only Linux MMIO value; arithmetic decode. This remains a post-boot runtime observation.
+
+
+## HpetTimerDxe cross-correlation (2027-01-02)
+
+The FV_MAIN_WRAPPER contains x64 PE image `HpetTimerDxe`, SHA-256 `cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62`, entry RVA `0x3E4`. Its initialization scans HPET timer blocks at stride `0x20` and selects the first FSB-capable timer. The supplied runtime capability values show Timer 0 bit 15 set, so this algorithm selects index 0 and uses Timer 0 comparator `0xFED00108` and FSB route `0xFED00110`, not Timer 2 comparator `0xFED00148`.
+
+At `0x8D4–0x90A` the driver constructs the FSB route using local APIC ID and fixed message data `0x16C`; the observed Timer 0 route `0xFEE000000000016C` exactly matches this format (APIC ID 0 yields address `0xFEE00000`). The code then sets FSB_EN_CNF bit 14 (`0x914`) and INT_ENB_CNF bit 2 (`0x977`). Its timer-period control path at `0x70C` converts a nonzero 100-ns period to HPET ticks; the zero-period branch at `0x7C7–0x835` clears bits 14 and 2 but leaves the FSB route register intact. Therefore the observed programmed route with both enables clear is compatible with HpetTimerDxe configuring Timer 0 and later receiving a disable/zero-period request; Linux is not proven to be the component that cleared the bits.
+
+This HpetTimerDxe path does not explain or overwrite the FSPD pointer at `0xFED00148` under the supplied capabilities: it selects Timer 0. This is static-path inference plus a strong route-value correlation, not proof the driver executed on the captured boot. The zero-period caller and any other Timer 2 users remain unknown. Full report: `ACPI_MAP/research/firmware/hpet-timer-dxe-analysis.md`.

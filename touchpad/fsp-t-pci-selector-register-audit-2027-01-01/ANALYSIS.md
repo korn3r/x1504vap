@@ -1646,3 +1646,12 @@ Additional Linux read-only `busybox devmem` reads around the same-boot Timer 2 c
 - Timer 2 comparator low DWORD remained `0x5E251C00`.
 
 The all-ones result therefore spans the tested DWORDs across three adjacent pages. It is not limited to the FSPD signature field. This still cannot distinguish actual RAM contents from a `/dev/mem` access/read-path limitation. The UEFI Shell snapshot did not read the pointed-to bytes, so same-boot pre-Linux object contents are unknown. Do not infer free/erase/overwrite from these reads alone.
+
+## Independent physical-memory read-path comparison (2027-01-02)
+
+The user read the same-boot target with `dd if=/dev/mem`:
+- 32 bytes at `0x5E251000`: all `FF`.
+- 32 bytes at `0x5E251C00`: all `FF`.
+- Control 32 bytes at `0x00100000`: non-uniform data, beginning `5A 5A 5A 5A 00 00 00 00 48 5B 8D 54 85 12 1E 7A ...`.
+
+The all-ones target result is therefore reproduced by direct `/dev/mem` `dd` as well as `busybox devmem`; it is not a utility-specific result. The control read shows the same `/dev/mem` path can return non-uniform RAM bytes elsewhere. The target range reads as all ones through both methods. This still does not prove the underlying physical memory contains 0xFF or establish allocation ownership/reclamation; EFI System RAM classification is not enough. Same-boot UEFI Shell did not dereference the pointer, so pre-Linux object contents remain unknown. Do not infer free/erase/overwrite. No writes were performed.

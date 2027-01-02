@@ -4442,8 +4442,9 @@ Descriptor at 0xFFBD74F3–0xFFBD7503 uses GUID pointer 0xFFBDC608. Raw .data by
 The FspInitPreMem publisher is itself inside FV_FSP_M. Its 49ED PPI publication is therefore downstream of FSP-M PEIM dispatch; it cannot be the initial mechanism that makes the FSP-M FV visible to the BB1 PEI Core.
 
 The FV_BB FspmWrapperPeim has a different role:
-- It reads PcdFspmBaseAddress and publishes 6E056FF9-C695-4364-9E2C-6126F5CEEAAE, the PI firmware-volume measurement-exclusion PPI.
-- That is not EFI_PEI_FIRMWARE_VOLUME_INFO_PPI; neither primary nor backup wrapper calls FSP-M API or supplies FSPM_UPD.
+- It reads PcdFspmBaseAddress and publishes the measurement-exclusion PPI 6E056FF9-C695-4364-9E2C-6126F5CEEAAE.
+- A second InstallPpi path, previously missed, publishes standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI 49EDB1C1... for the FSP-M FV (FFS2 format, FvInfo=PcdFspmBaseAddress, FvInfoSize=[base+0x20]).
+- Neither primary nor backup wrapper calls the FSP-M API or supplies FSPM_UPD.
 
 ### 3. FvBb1Pei ROML HOB is not an FV_INFO publication
 
@@ -4472,9 +4473,9 @@ No InstallPpi service call was identified in this image. The ROML GUID HOB is cu
 
 ### 5. Next discriminating target
 
-Trace PEI Core volume discovery from the initial BB1 Core and identify the first source of the FV handles/HOBs for FV_BB and FV_FSP_M. Inspect the BB1 Core's initial HOB/FV enumeration and its processing of ROML/FV-related HOBs; inspect FV_BB PEIMs for a runtime-derived FV publication path; determine whether FspmWrapperPeim is dispatched before or after FSP-M PEIM availability. Only then resume the FspMemoryInit/FSPM_UPD caller trace.
+Static FV discovery chain is now identified: BB1 PEI Core -> RomLayoutPei publishes FV_BB (ROML record 4) -> FspmWrapperPeim publishes FSP-M FV_INFO. Next prove runtime execution/order, read PcdFspmBaseAddress at wrapper entry, and verify FSP-M PEIM dispatch. Continue the API caller/FSPM_UPD search only as an alternative-path check.
 
-Do not treat the FSP-S 49ED publication as evidence that FSP-M itself was exposed.
+The FSP-S 49ED publication remains separate from FSP-M discovery; FspmWrapperPeim's second 49ED publication is the confirmed FSP-M FV_INFO path.
 
 
 ## RomLayoutPei consumes the FvBb1Pei ROML HOB and contains an FV_INFO publisher (2027-01-01)

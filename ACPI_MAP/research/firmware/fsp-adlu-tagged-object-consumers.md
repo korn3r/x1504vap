@@ -371,3 +371,37 @@ The FSP-M producer path previously analyzed constructs this PPI interface with +
 **Confirmed:** GUID identity; wrapper method is LocatePpi; caller argument roles; +8 read is BootLoaderTolumSize; separate +4 read is NvsBufferPtr; static PPI producer field mapping.
 
 **Unknown:** whether LocatePpi succeeds on the observed boot; actual runtime PPI interface pointer and values; whether another producer/reinstalled instance supersedes the FSP-created PPI; meaning of `0xFFFF) beyond its arithmetic use; EDI:ESI bound provenance; final InstallPeiMemory range and return status.
+
+## Provenance of the 64-bit range-builder bound (2027-01-02)
+
+The 64-bit bound in EDI:ESI at `0xFFB55028–0xFFB55034` is sourced from the C56C counted record in the C133 PPI, not from `FSPM_ARCH_CONFIG_PPI`.
+
+### Consumer path in primary SiInitPreMemFsp
+
+- `0xFFB54F56–0xFFB54F6D` calls PEI LocatePpi wrapper `0xFFB48792` with GUID pointer `0xFFBCE290` = `C133FE57-17C7-4B09-8B3C-97C189D0AB8D`, Instance 0, descriptor output NULL, PPI output at local `[ESP+0x60]`.
+- If that lookup succeeds, code calls custom counted-record search helper `0xFFB443F2` with key GUID pointer `0xFFBCE6B0` = `C56C73D0-1CDB-4C0C-A957-EA62A9E6F50C` and the C133 interface.
+- If the record is found, `0xFFB54F99` reads low DWORD `[record+0xF8]` into ESI and `0xFFB54F9F` reads high DWORD `[record+0xFC]` into EDI. Thus EDI:ESI is the record's 64-bit value.
+- The comparison at `0xFFB55028–0xFFB55034` is unsigned 64-bit `candidate <= EDI:ESI`, where `candidate = 0xFFFF + FSPM_ARCH_CONFIG_PPI.BootLoaderTolumSize`. If C133 lookup/search fails, the zero-initialized EDI:ESI pair remains zero; do not assume the comparison uses the configured bound on that path.
+
+### Matching static provider in primary SiInitPreMemFsp
+
+The primary image's C133 provider path and C56C initializer are documented in `touchpad/siinitprememfsp-c133-primary-backup-bound-provenance-2026-12-31/ANALYSIS.md`:
+
+- At `0xFFB39CC3`, constructor `0xFFB46ECF` creates the counted-record collection; descriptor GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` is installed via PEI Services InstallPpi at `0xFFB39CF3`.
+- The constructor processes C56C descriptor at `0xFFBD0118`, record size `0x108`, initializer `0xFFB41F91`.
+- Initializer `0xFFB41FD2` clears DWORD `record+0xFC`; `0xFFB41FD9` writes DWORD `record+0xF8 = 0x15000000`.
+- Therefore the initialized bound is `EDI:ESI = 0x00000000_15000000` (352 MiB) for this provider/record instance.
+
+The static provider and consumer are in the same primary image, which makes the data contract concrete. It still does not prove that the PEIM executes, InstallPpi succeeds, LocatePpi returns this instance, or that no later mutation/reinstallation occurs on a particular boot. The backup-image consumer was separately shown to use the same C133/C56C key contract; primary/backup execution pairing remains unproven.
+
+### Conditional arithmetic consequence
+
+If the C133/C56C record contains its initialized value and LocatePpi for FSPM_ARCH_CONFIG_PPI succeeds with BootLoaderTolumSize 0, the comparison is:
+
+`0x00000000_0000FFFF <= 0x00000000_15000000` → true.
+
+This only describes the bounds-check branch. It does not by itself identify the final MemoryBegin/MemoryLength passed to InstallPeiMemory.
+
+**Correction to prior conversational statement:** the C133/C56C lookup supplies EDI:ESI; the separate FSPM_ARCH_CONFIG_PPI lookup supplies BootLoaderTolumSize used in the candidate sum. These are two distinct PPIs and two distinct roles. Do not describe EDI:ESI as fields of FSPM_ARCH_CONFIG_PPI.
+
+**Evidence:** current primary TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; C133/C56C provider/backup consumer analysis above. Intel FSP EAS v2.3 §9.4.5 defines the FSPM_ARCH_CONFIG_PPI fields; §9.4.5 also states the bootloader is responsible for installing this PPI. The target's actual runtime provider/instance remains unobserved.

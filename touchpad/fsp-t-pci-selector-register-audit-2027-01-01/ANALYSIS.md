@@ -1592,3 +1592,12 @@ User supplied two read-only 64-bit main-counter samples in one Linux session, se
 This confirms the HPET main counter was advancing during this post-boot Linux observation. The unchanged high DWORD and increased low DWORD are consistent with normal forward progression. The quotient 20,151,757 ticks per nominal sleep interval is only an approximate observed rate; `sleep 1` is not a calibrated measurement and the two 64-bit reads are split low/high DWORD accesses, not an atomic latch. Exact frequency requires reading the 32-bit `COUNTER_CLK_PERIOD` field at 0xFED00004 (femtoseconds per tick) and preferably measuring elapsed time with a monotonic clock around repeated counter samples.
 
 Evidence: user-provided read-only `busybox devmem` output. This is a post-boot runtime observation; it does not identify which firmware/OS component enabled the counter or establish Timer 0/1/2 interrupt activity.
+
+
+## HPET clock period decode (2027-01-02)
+
+User supplied read-only read of `0xFED00004` (`COUNTER_CLK_PERIOD`): `0x031ABA85` = 52,083,333 femtoseconds per tick. The nominal frequency is `10^15 / 52,083,333` = approximately 19,200,000.12 Hz (19.2 MHz). This is the period advertised by the HPET hardware, not a frequency inferred from the uncalibrated `sleep 1` sample pair.
+
+The earlier counter delta was 20,151,757 ticks. At 19.2 MHz that corresponds to approximately 1.04957 seconds, so the two reads separated by shell `sleep 1` are not a calibrated one-second measurement; command/read overhead and scheduling explain why the apparent rate was higher. Retain the counter progression as proof that the counter advances, but use `COUNTER_CLK_PERIOD` for nominal frequency.
+
+Evidence: user-provided read-only Linux MMIO value; arithmetic decode. This remains a post-boot runtime observation.

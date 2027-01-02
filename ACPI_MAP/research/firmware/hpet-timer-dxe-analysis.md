@@ -116,3 +116,28 @@ General Configuration remains ENABLE_CNF=1 in both snapshots.
 - **Confirmed decode:** Timer 0 bits 14 and 2 are set in Shell and clear in Linux; Timer 2 interrupt/FSB enables are clear in both.
 - **Strongly consistent, not attribution proof:** Timer 0 transition matches HpetTimerDxe's static disable path.
 - **Unknown:** exact component and time of Timer 0 disable; reason for Timer 0 comparator update; writer/owner of the FSPD value at Timer 2 comparator.
+
+
+## Linux dereference of the same-boot Timer 2 comparator value (2027-01-02)
+
+After the same-boot UEFI Shell -> Linux comparison, the user dereferenced the Timer 2 comparator value 0x5E251C00 in Linux.
+
+Observed read-only values:
+- HPET Timer 2 comparator at 0xFED00148/0xFED0014C: 0x000000005E251C00 (unchanged).
+- devmem 0x5E251C00 32: 0xFFFFFFFF.
+- devmem 0x5E251C04 32: 0xFFFFFFFF.
+- devmem 0x5E251C10 32: 0xFFFFFFFF.
+- devmem 0x5E251C14 32: 0xFFFFFFFF.
+- devmem 0x5E251C58 32: 0xFFFFFFFF.
+- Repeated signature read at 0x5E251C00: 0xFFFFFFFF.
+- /proc/iomem grep around 5e251 returned no matching line.
+- EFI memmap entry /sys/firmware/memmap/4: 0x00100000–0x6A1FAFFF (System RAM), which contains 0x5E251C00.
+
+Interpretation:
+- The numeric pointer remains in HPET Timer 2 comparator across the handoff, but the pointed-to bytes do not read as an FSPD signature in Linux.
+- EFI memmap classifies the address as System RAM, so this is not simply an address outside the reported RAM range.
+- 0xFFFFFFFF does not prove that the allocation was freed or overwritten. The reason for the all-ones physical read remains unknown; possible explanations include page reuse/content changes, access/read-path limitations, or another platform-specific memory behavior.
+- Do not describe the FSPD object itself as surviving the handoff. Only the pointer value in the HPET comparator is observed to persist.
+- This boot's pointer 0x5E251C00 is distinct from the earlier Linux capture's 0x5DD51C00; do not merge object contents or memory observations across boots.
+
+Evidence: user-provided read-only busybox devmem, /proc/iomem, and /sys/firmware/memmap output. No memory writes were performed.

@@ -140,7 +140,7 @@ The current Linux configuration is useful for device enumeration and hardware co
 
 - **FSP-M API header decode:** primary/backup complete headers confirm `FspMemoryInit` offsets and matching executable stubs; actual API invocation remains unproven. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
 
-- **FSP-M launch-mode reconciliation:** Volume Top has no identified `FspMemoryInit` call; search now covers reset/SEC/bootblock/FSP-T integration rather than PEI PEIMs only. API Mode remains a hypothesis, not a runtime finding.
+- **FSP-M launch-mode reconciliation (2027-01-02):** static evidence now strongly favors the alternate Dispatch Mode path: VTF BFV fallback, RomLayoutPei FV_BB publication, FspmWrapperPeim FSP-M FV_INFO publication, and FspGlobalDataInitPei FspMode=1 fallback. API Mode remains an alternate static path; actual runtime dispatch and PCD value are unverified.
 
 
 - FSP dispatch boot-path reconstruction (2027-01-02 correction): VTF falls back to the BFV PEI Core; RomLayoutPei can expose FV_BB; FV_BB FspmWrapperPeim then installs standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for the selected FSP-M FV. This is a strong static match to EAS v2.4 alternate Dispatch Mode flow; runtime dispatch remains unverified. See touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md.

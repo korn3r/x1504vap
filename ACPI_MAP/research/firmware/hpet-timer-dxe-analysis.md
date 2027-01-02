@@ -141,3 +141,17 @@ Interpretation:
 - This boot's pointer 0x5E251C00 is distinct from the earlier Linux capture's 0x5DD51C00; do not merge object contents or memory observations across boots.
 
 Evidence: user-provided read-only busybox devmem, /proc/iomem, and /sys/firmware/memmap output. No memory writes were performed.
+
+
+## Same-boot page and adjacent-page physical-read check (2027-01-02)
+
+The user extended the Linux read-only `busybox devmem` test around the same-boot Timer 2 comparator value `0x5E251C00`:
+- `0x5E251000`, `0x5E251004`, `0x5E251C00`, `0x5E251FFC`: all returned `0xFFFFFFFF`.
+- Adjacent-page boundary `0x5E250FFC`, next-page start `0x5E252000`, and `0x5E252004`: all returned `0xFFFFFFFF`.
+- HPET Timer 2 comparator at `0xFED00148` still returned `0x5E251C00`.
+
+This broadens the all-ones observation from selected FSPD fields to every tested DWORD across three adjacent pages. It is not limited to the expected FSPD signature or one offset. However, it still does not distinguish physical RAM contents of all ones from a `/dev/mem` read-path/platform limitation. The EFI memmap previously classified `0x5E251C00` as System RAM, but that classification alone does not establish byte-level accessibility or allocation ownership. Do not conclude that the FSPD allocation was freed, erased, or overwritten.
+
+The UEFI Shell capture in this same boot read the HPET comparator value but did not dereference `0x5E251C00`; therefore no same-boot pre-Linux FSPD signature/content read exists. Only the numeric comparator value is confirmed to persist across handoff.
+
+Next discriminating check: compare an independent `/dev/mem` read path (e.g. `dd`/`od` or Python read-only mmap) against `busybox devmem` for this address and a known-readable RAM address in the same boot. No writes.

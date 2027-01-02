@@ -4698,27 +4698,31 @@ The user supplied the complete 0x98-byte raw FSP_INFO_HEADER payloads for both F
 | 0x28 | CfgRegionSize | `0x00000B40` |
 | 0x30 | TempRamInitEntryOffset | `0` |
 | 0x34 | Reserved3 | `0` |
-| 0x38 | NotifyPhaseEntryOffset | `0` |
-| 0x3C | FspMemoryInitEntryOffset | `0x220` |
-| 0x40 | TempRamExitEntryOffset | `0x234` |
+| 0x38 | NotifyPhaseEntryOffset | `0x220` |
+| 0x3C | FspMemoryInitEntryOffset | `0x234` |
+| 0x40 | TempRamExitEntryOffset | `0` |
 | 0x44 | FspSiliconInitEntryOffset | `0` |
 | 0x48 | FspMultiPhaseSiInitEntryOffset | `0` |
-| 0x4C | ExtendedImageRevision | `0x022A` |
+| 0x4C | ExtendedImageRevision | `0x0220` |
+| 0x4E | Reserved4 | `0` |
+| 0x50 | FspMultiPhaseMemInitEntryOffset | `0x22A` |
+| 0x54 | FspSmmInitEntryOffset | `0` |
 
-The offset mapping is cross-checked against the EDK II `FSP_INFO_HEADER` definition: `FspMemoryInitEntryOffset` is at +0x3C and `TempRamExitEntryOffset` at +0x40. Do not confuse +0x34 (Reserved3) with an API entry offset.
+The offset mapping is cross-checked against EDK II `FSP_INFO_HEADER` for HeaderRevision 6: `NotifyPhaseEntryOffset` is at +0x38, `FspMemoryInitEntryOffset` at +0x3C, and `TempRamExitEntryOffset` at +0x40. +0x34 is Reserved3; +0x4C is the 16-bit ExtendedImageRevision; +0x50 is FspMultiPhaseMemInitEntryOffset.
 
 ### API addresses and disassembly match
 
-- Primary FspMemoryInit: `0xFFB30000 + 0x220 = 0xFFB30220`.
-- Backup FspMemoryInit: `0xFF7E2000 + 0x220 = 0xFF7E2220`.
-- Primary TempRamExit: `0xFFB30234`.
-- Backup TempRamExit: `0xFF7E2234`.
+- Primary NotifyPhase: `0xFFB30000 + 0x220 = 0xFFB30220`.
+- Backup NotifyPhase: `0xFF7E2000 + 0x220 = 0xFF7E2220`.
+- Primary FspMemoryInit: `0xFFB30000 + 0x234 = 0xFFB30234`.
+- Backup FspMemoryInit: `0xFF7E2000 + 0x234 = 0xFF7E2234`.
+- TempRamExit is zero in both headers.
 
-Both archived FSP-M TE disassemblies place section 0 `.text` at VA ImageBase+0x220 (the disassembler's raw-binary heading calls the emitted block `.data`, but the TE section metadata identifies it as `.text`). The bytes at the FspMemoryInit entry are:
+Both archived FSP-M TE disassemblies place section 0 `.text` at VA ImageBase+0x220 (the disassembler's raw-binary heading calls the emitted block `.data`, but the TE section metadata identifies it as `.text`). The bytes at the NotifyPhase entry (+0x220) are:
 - primary: `mov eax, 3; jmp ImageBase+0x2F0`;
 - backup: same sequence at the relocated address.
 
-The TempRamExit entry at +0x234 is:
+The FspMemoryInit entry (+0x234) is:
 - `mov eax, 4; jmp ImageBase+0x2F0`;
 - same sequence in both copies.
 
@@ -4726,7 +4730,7 @@ This confirms the header offsets resolve to executable entry stubs in the corres
 
 ### Implications and boundaries
 
-- **Confirmed:** both images export a nonzero FspMemoryInit entry and a nonzero TempRamExit entry; TempRamInit, NotifyPhase and FspSiliconInit offsets are zero in these headers.
+- **Confirmed:** both images export nonzero NotifyPhase (`+0x220`) and FspMemoryInit (`+0x234`) entries; TempRamInit, TempRamExit and FspSiliconInit offsets are zero. The MultiPhase memory-init entry is `+0x22A`.
 - **Confirmed:** the PCD-selected backup base `0xFF7E2000` resolves to the backup FspMemoryInit stub `0xFF7E2220`.
 - **Not confirmed:** any platform caller actually invokes that stub; the presence of the PCD value and the API entry is not call proof.
 - **Unknown:** the caller, calling convention/argument provenance at the callsite, actual FSPM_UPD pointer, and whether `NvsBufferPtr` is non-NULL at runtime.
@@ -5404,3 +5408,12 @@ The VTF does more than scan for the SEC Platform Information PPIs. It conditiona
 - Both replacement interfaces point to method 0xFFFFC084. C084/C02E locate the HOB named 52B00CA9... and return its payload to later callers using the same size-query protocol.
 
 This explains how later FSP-S FspInit and CpuMpPei consumers can LocatePpi for PPI1/PPI2 even though those GUIDs are not entries in the VTF's static three-descriptor handoff template. VTF is an intermediate consumer/re-publisher; the original SEC provider and runtime availability remain unknown. Full instruction-level details: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.
+
+
+### Runtime FSP-M header confirmation and API-field correction (2027-01-02)
+
+The user read 0x98 bytes from runtime address `0xFFB30094`. SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2` exactly matches the archived primary FSP-M header. EFI memory map classifies `0xFF000000–0xFFFFFFFF` as Reserved; `/proc/iomem` has no matching line. Direct read succeeded. Runtime fields include ImageId `$RPLFSP$`, ImageBase `0xFFB30000`, ImageSize `0xBD000`, ImageAttribute `0x0003`, ComponentAttribute `0x2003`, CfgRegionOffset `0xAD004`, CfgRegionSize `0xB40`.
+
+**Parser correction:** the previous Python display script labelled API offsets four bytes too early. Under the HeaderRevision-6 EDK II layout, runtime bytes decode as NotifyPhase `+0x38=0x220`, FspMemoryInit `+0x3C=0x234`, TempRamExit `+0x40=0`, FspSiliconInit `+0x44=0`, MultiPhaseSiInit `+0x48=0`, ExtendedImageRevision `+0x4C=0x0220`, MultiPhaseMemInit `+0x50=0x22A`, SMM Init `+0x54=0`. Thus the entry at ImageBase+0x220 is NotifyPhase, while ImageBase+0x234 is FspMemoryInit. The earlier labels assigning +0x220 to FspMemoryInit and +0x234 to TempRamExit were wrong; the raw bytes and stub addresses themselves were read correctly.
+
+ComponentAttribute `0x2003` identifies FSP-M (type bits 15:12 = 2), release build (bit 0), official release (bit 1). ImageAttribute `0x3` sets Graphics Support and Dispatch Mode Support. CfgRegion runtime image address is `0xFFB30000+0xAD004=0xFFBDA004`, size `0xB40`, ending at `0xFFBDAB44`. Contents of this configuration region have not yet been read in this runtime capture.

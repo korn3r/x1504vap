@@ -298,3 +298,25 @@ Two PPI lookup paths in C13E use GUID 9E9F374B-8F16-4230-9824-5846EE766A97 first
 **UPD alias consequence:** C401's copy destination is the HOB payload returned by CreateHob, not an arbitrary interface-returned pointer. It is HOB-list memory and cannot explain a copy into the three static VTF UPD blocks. This closes the previously open C401/C3C8 dynamic-destination alias hypothesis. It does not exclude unrelated, untraced UPD writers.
 
 The vendor PPI/HOB GUID semantics, providers, and HOB consumers remain unknown. Instruction-level details and exact helper data flow are in `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.
+
+
+## 2027-01-02 correction: initial PEI Core PPI handoff contains a second template and VTF PPI1 provider
+
+The earlier Section 13 treated the three-entry template at 0xFFFFE118 as the complete initial PPI list. That is incomplete. VTF also has a separate three-entry template at 0xFFFFE200:
+- Notify descriptor for GUID 0ECC666B-4662-47F9-9DD5-D096FF7DA49E, callback 0xFFFFBB41.
+- EFI_PEI_TEMPORARY_RAM_DONE_PPI descriptor (GUID CEAB683C-EC56-4A2D-A906-4053FA4E9C16), interface method 0xFFFFBD83.
+- EFI_SEC_PLATFORM_INFORMATION_PPI descriptor (GUID 6F8C2B35-FEF4-448D-8256-E11B19D61077), interface method 0xFFFFC8F7.
+
+VTF copies Template A at E200 to PeiTemporaryRamBase, clears its final descriptor's TERMINATE_LIST flag, and appends Template B from E118. The Template B terminal descriptor is copied by the final-copy path at 0xFFFFBD31-0xFFFFBD47. The merged list is passed to the PEI Core entry indirectly at 0xFFFFBD78: PPI-list pointer in EDI, SEC handoff pointer in EBX. PEI Core entry is 0xFFFC05D1.
+
+PPI1 provider is therefore VTF method C8F7, not unknown:
+- Template A descriptor at E218 has GUID 6F8C2B35... and interface pointer E1F4 -> method C8F7.
+- C8F7 uses LocatePpi for GUID 2F3962B2-57C5-44EC-9EFC-A69FD302032B.
+- Template B descriptor at E118 publishes that PPI with interface pointer set by BA1C to TemporaryRamBase + TemporaryRamSize.
+- C8F7 reads a DWORD count at P-0x10, then copies count*4 bytes from P-0x10-count*4, where P is the returned TempRamEnd pointer. This is the SEC Platform Information PPI1 payload source; exact record semantics and writer remain unknown.
+
+VTF TemporaryRamDone method BD83 then tries PPI2 first, falls back to this PPI1 provider, stores the returned record in GUID HOB 1BA0062E-C779-4582-8566-336AE8F78F09, and ReInstallPpi's PPI1 with the HOB-backed C084 interface.
+
+The HOB Name GUID is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier 52B00CA9-062E-1BA0-79C7-82458566336A decode in the earlier status/plan note was incorrect and is superseded.
+
+Detailed instruction-level evidence: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.

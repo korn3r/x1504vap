@@ -709,3 +709,16 @@ Caller mapping (`0xFFB56F13–0xFFB57068`): EDI receives helper EAX at `0xFFB56E
 For EDI=0 or 1, this path is not selected. Other values are not demonstrated by the common helper exit; do not assume them without identifying another exit or altered control flow.
 
 **Unknown:** semantic names for the context fields `+0xF805`, `+0xF967`, `+0xE969`, and `+0xF8DF`; runtime values of those fields; and whether this callback reaches the helper with the conditions needed for return 0x28.
+
+
+### Simplified return-0x28 predicate from helper-local initialization
+
+Further tracing inside `0xFFB5F1C1` simplifies the return gate for this callsite:
+- `EBP` is loaded from `[EDI+0xF967]` at `0xFFB5F1DF`.
+- If that value is zero, `0xFFB5F254–0xFFB5F26D` sets `[EDI+0xE969]` to 1 iff either `[EDI+0xF8DF]` or `[EDI+0xF8E1]` is nonzero; otherwise it sets it to 0.
+- The return-0x28 gate later requires `[EDI+0xF967]==0` (via saved `[ESP+0x5C]`), `[EDI+0xE969]!=0`, and `[EDI+0xF8DF]!=0`. Given the immediately preceding assignment to E969, the last condition `[EDI+0xF8DF]!=0` itself guarantees E969 is nonzero; F8E1 is not needed for this path.
+- The remaining gate is `[EDI+0xF805]!=0` and the callsite-supplied second argument is zero (which makes the local bool `[ESP+0x38]` equal 1).
+
+Thus, for this exact callsite, the helper's return `0x28` condition reduces to: **context byte +0xF805 is nonzero, context DWORD +0xF967 is zero, context byte +0xF8DF is nonzero**, with the known zero second argument. Caller then maps 0x28 to the inherited-ECX/vtable branch. This is a static predicate only; runtime values and semantic field names remain unknown.
+
+The disassembly contains many reads of offset `+0xF805` in this image, but this pass has not established that they all use the same context object. Do not treat repeated numeric offsets in unrelated functions as proof of a shared base pointer.

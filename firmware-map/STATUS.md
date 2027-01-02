@@ -577,3 +577,6 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 
 
 - **Runtime HPET main-counter progression (2027-01-02):** Two read-only 64-bit samples in one Linux session, separated by `sleep 1`, were `0x000000052740E51A` and `0x00000005287462E7`; delta `0x01337DCD` = 20,151,757 ticks over the nominal one-second interval. Confirms the main counter advances post-boot. This is not a calibrated frequency measurement; read `0xFED00004` (`COUNTER_CLK_PERIOD`) for the nominal clock period. It does not prove any timer interrupt is enabled or identify which component enabled the counter. Details: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+- **HPET nominal clock period (2027-01-02):** Read-only `0xFED00004` = `0x031ABA85` = 52,083,333 fs/tick, corresponding to approximately 19.2 MHz. This is the hardware-advertised period; the prior counter delta over shell `sleep 1` is not a calibrated one-second measurement. Details: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

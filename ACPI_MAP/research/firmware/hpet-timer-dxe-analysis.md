@@ -191,10 +191,13 @@ This is direct same-boot evidence that the numeric Timer 2 comparator pointer ch
 The writer/timing/reason for the comparator change are unknown. Do not assume the new object is the same allocation moved, a copy of the old one, or a fresh initialization without further evidence. `/proc/iomem` grep produced no line for `5db51`, but direct reads succeeded; the grep result is not proof of absence. Full 0x198-byte FSPD and target UPD captures remain outstanding. No writes were performed.
 
 
-## Erratum: second full FSPD capture has +0x64/+0x68 difference (2027-01-02)
+## Correction: both full runtime FSPD captures place FspInfoHeader at +0x68 (2027-01-02)
 
-The original saved 408-byte `touchpad/fsp-global-data.bin` was re-fetched and decoded. Correction: its `0xFFB30094` value is at +0x68; +0x64 is zero. A second full runtime FSPD capture at `0x5DB51C00` (0x198 bytes, SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`) instead has `0xFFB30094` at +0x64 and zero at +0x68. Both captures have FSPD, Version 0, Dispatch Mode, OnSeparateStack=0, PERF at +0x88 and PerfIdx 2 at +0x90; +0x58 is the respective runtime UPD pointer (`0x5DD51C00` in the original capture; `0x5DB7A480` in the new one).
+The original saved 408-byte `touchpad/fsp-global-data.bin` was re-fetched and decoded. Correction: its `0xFFB30094` value is at +0x68; +0x64 is zero. A second full runtime FSPD capture at `0x5DB51C00` (0x198 bytes, SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`) also has `0xFFB30094` at +0x68 and zero at +0x64. Both captures have FSPD, Version 0, Dispatch Mode, OnSeparateStack=0, PERF at +0x88 and PerfIdx 2 at +0x90; +0x58 is the respective runtime UPD pointer (`0x5DD51C00` in the original capture; `0x5DB7A480` in the new one).
 
-The new capture is not byte-identical to the old one. The +0x64 placement conflicts with static FspGlobalDataInitPei store `mov [ESI+0x68], EAX` at `0xFFB38ACD` and with the original runtime capture. Treat the field offset discrepancy as unresolved; do not infer object relocation, alternate layout, or mutation without more evidence.
+The two captures differ in the +0x58 UPD pointer, consistent with different runtime addresses. Both place the FSP header pointer at +0x68, matching static FspGlobalDataInitPei store `mov [ESI+0x68], EAX` at `0xFFB38ACD`. The previously reported +0x64 placement was a decoding/offset-reading error, corrected by direct DWORD reads.
 
 The current UPD at `0x5DB7A480` has the same SHA-256 as the earlier runtime UPD (`52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed`) and remains byte-identical to the primary VTF UPD block at `0xFFFFE248`.
+
+
+**Follow-up verification (2027-01-02):** The user directly read DWORDs at FSPD offsets +0x50..+0x6C. Results: +0x58=`0x5DB7A480`, +0x5C=0, +0x60=0, +0x64=0, +0x68=`0xFFB30094`, +0x6C=0. Two consecutive complete 0x198-byte reads had the same SHA-256 `7404ba110c6cc44ed9a31cee9fa8169f0a4f3ca2e936c7f8a29ff8a03652a4fa`, and the HPET pointer before/after each read remained `0x5DB51C00`. This confirms the +0x68 location for the current capture and stable contents across the two reads. No offset discrepancy remains between the two supplied runtime captures; the earlier discrepancy was an assistant decoding error.

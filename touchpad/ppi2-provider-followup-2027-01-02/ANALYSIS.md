@@ -265,3 +265,70 @@ FspInit PE32:
 - **Observed:** raw scan results include nested volume/unc_data duplicates of VTF, FspInit, and CpuMpPei child images; these are not additional independent publishers.
 - **Unknown:** whether the FspInit PPI2 constant is referenced indirectly or is unused linked data; whether any pre-MemoryDiscovered module/SEC code constructs or installs an earlier PPI2 descriptor.
 - **No early PPI2 provider has been identified.** The FspInit raw hit does not change the dispatch-order conclusion.
+
+## FspInit PPI2 descriptor and conditional InstallPpi path (2027-01-02)
+
+This section corrects the earlier statement that the FspInit PPI2 GUID at RVA `0x4780` had no code xref and might be unused. There is no direct code immediate reference to the GUID address itself, but a relocated static PPI descriptor points to it and is passed to the PEI Services InstallPpi wrapper.
+
+### Section and raw-data mapping
+
+Source artifacts:
+- PE32 image SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Disassembly: `FW_DUMP/FSP/FspInit.text.asm`, Git blob `ec4f763f28489cc0c9fd6352526aecedc367c906`.
+- `.data`: `FW_DUMP/FSP/FspInit.data.bin`, Git blob `eff4773b37029db93ff17d23e2c5f2dae8d04937`, 0x5B8 bytes, RVA `0x4700`.
+- `.reloc`: `FW_DUMP/FSP/FspInit.reloc.bin`, Git blob `a9a830801dcce1f46890a162ea980d77c538201d`, 0x1E0 bytes.
+- Section map: `FW_DUMP/FSP/FspInit.sections.txt`, Git blob `7b5a2c18d4aa03d14b3ed1fb9d40c729d5756dd1`.
+
+### PPI2 descriptor object
+
+The 16-byte PPI2 GUID is at `.data` offset `0x80`, image RVA `0x4780`:
+`4B 37 9F 9E 16 8F 30 42 98 24 58 46 EE 76 6A 97`.
+
+The descriptor is at `.data` offset `0x468`, image RVA `0x4B68`:
+
+| Descriptor field | RVA | Value | Meaning |
+|---|---:|---:|---|
+| Flags | `0x4B68` | `0x00000010` | `EFI_PEI_PPI_DESCRIPTOR_PPI` |
+| Guid pointer | `0x4B6C` | `0x00004780` | PPI2 GUID |
+| Interface pointer | `0x4B70` | `0x00004B64` | Interface object |
+
+The interface object at RVA `0x4B64` contains DWORD `0x0000067D`, the method implementation RVA. The HIGHLOW relocation table contains entries for descriptor pointer slots `0x4B6C` and `0x4B70`, confirming these are image-relative pointer fields requiring relocation. The GUID itself is not a direct code immediate; code references the descriptor base.
+
+### Confirmed InstallPpi call path
+
+- FspInit PE entrypoint RVA `0x586` reaches its main routine via `jmp 0x7C9` at RVA `0x59C`.
+- Main routine sets EDI to a context-derived object pointer and stores it in shared context `[0xFED00148]+0x60` at RVA `0x807`.
+- At RVA `0x87A`, code tests `DWORD PTR [EDI+0x688]`.
+- If zero, it skips the PPI2 installation.
+- If nonzero, RVA `0x883` loads `ECX=0x4B68`; RVA `0x888` calls helper `0xD87`.
+- Helper `0xD87` obtains the PEI Services table through the SIDT/IDT-derived mechanism and invokes `call [EDX+0x18]` at RVA `0xDA3`, passing the descriptor pointer as the first argument. This is the PEI Services `InstallPpi` slot.
+- Therefore **FspInit contains a confirmed conditional InstallPpi publication of PPI2 descriptor 0x4B68**. Static code proves the conditional path; it does not prove that `[EDI+0x688]` was nonzero or that InstallPpi succeeded on the user's boot.
+
+### PPI2 interface method
+
+The interface object points to RVA `0x67D`. The method:
+- checks shared-context byte `[0xFED00148+0x15]`;
+- on the normal branch, loads the object pointer from shared-context `+0x60`, then loads `[object+0x688]`;
+- reads the first DWORD from that data object as a count;
+- computes required buffer size as `(count << 6) + 8`;
+- compares the caller-provided 64-bit size and returns `EFI_BUFFER_TOO_SMALL` (`0x80000005`) while updating the required size when the supplied buffer is insufficient;
+- on sufficient buffer size, forwards the data through copy helper `0xF08`.
+
+This matches the data shape expected by `EFI_SEC_PLATFORM_INFORMATION2_PPI.GetInformation()`: a count followed by fixed-size per-CPU records. The precise semantic name/type of the opaque object at `EDI+0x688` is not independently decoded here.
+
+### Dispatch-order consequence
+
+- FspInit DEPEX is confirmed as `MemoryDiscovered AND Reset2 AND PCD`.
+- PI/EDK II ordering evidence already recorded in this report places TemporaryRamDone before MemoryDiscovered installation and before post-memory dispatch.
+- Consequently this FspInit PPI2 InstallPpi path is **too late** to satisfy VTF C13E's earlier PPI2 LocatePpi from the TemporaryRamDone method on the standard PEI flow.
+- It is a plausible later PPI2 provider for CpuMpPei, whose DEPEX requires FspInit's private marker and whose code queries PPI2 before falling back to PPI1. This relationship is structurally consistent, but actual successful publication and the runtime branch remain unobserved.
+
+### Evidence classification and correction
+
+- **Confirmed:** static PPI2 descriptor at RVA `0x4B68`, GUID pointer to `0x4780`, interface method pointer to `0x67D`.
+- **Confirmed:** conditional code path calls PEI Services InstallPpi with descriptor `0x4B68` when `[EDI+0x688] != 0`.
+- **Confirmed:** method at `0x67D` exposes a count-plus-record-array buffer with 0x40-byte records.
+- **Observed:** relocation entries cover descriptor pointer fields `0x4B6C` and `0x4B70`.
+- **Inferred:** this is FspInit's later SEC Platform Information2 PPI provider and can supply CpuMpPei after FspInit dispatch.
+- **Unknown:** runtime value of `[EDI+0x688]`, whether the branch executes and InstallPpi succeeds, exact semantic type/provenance of the object at `EDI+0x688`, and which PPI2/PPI1 branch VTF C13E takes before this point.
+- **Important:** the previous subsection's “no direct code xref to PPI2 data offset 0x4780” remains literally true but was an incomplete reachability analysis. The descriptor pointer at `0x4B68` is the code-referenced object and its GUID pointer resolves to `0x4780`.

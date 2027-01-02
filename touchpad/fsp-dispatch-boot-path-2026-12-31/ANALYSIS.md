@@ -4849,7 +4849,7 @@ Source: same `PlatformInitPreMem` TE image and disassembly listed above.
 - The semantic identity of token space `72D1FFF7-192A-B942-955A-67536EA42A9F`.
 - The meaning of tokens `0x50000023/24` and whether their returned pointers are FSP-related.
 - Whether data token `0x50000002` belongs to the same PCD database/token space or is merely a field in another structure.
-- No call to `FspMemoryInit` or to address `0xFF7E2220` is established by these findings.
+- No call to `FspMemoryInit` or to its corrected backup entry address `0xFF7E2234` is established by these findings. Address `0xFF7E2220` is NotifyPhase.
 
 ### Next
 Identify the provider/database for token space `72D1FFF7-192A-B942-955A-67536EA42A9F` by searching PCD database initialization and token-space GUID descriptors across the firmware volumes. Then resolve the returned pointer consumers at `0xFFC94D2C` onward. Do not assign FSPM_UPD semantics until the pointer layout or data flow proves it.
@@ -4957,7 +4957,7 @@ Primary has the same rebased sequence at `0xFFB30263–0xFFB30282`.
 
 Search the full object set for:
 1. references to `PcdFspmBaseAddress` / Intel FSP2 Wrapper token-space GUID `A34CF082-0F50-4F0D-898A-3D39302BC51E`;
-2. code that obtains an FSP-M image base and reads the header entry offset at `+0x38), then calls the computed address;
+2. code that obtains an FSP-M image base and reads `FspMemoryInitEntryOffset` at header offset `+0x3C`, then calls the computed address;
 3. fixed primary/backup API addresses `0xFFB30220` / `0xFF7E2220` and equivalent register-based indirect calls.
 
 The reviewed FspmWrapperPeim is not an FSP-M API caller, but it does publish the FSP-M FV through a second standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI descriptor (49EDB1C1...). The API caller remains unresolved; the Dispatch Mode FV-publication route is now statically reconstructed.
@@ -5156,7 +5156,7 @@ No FSP-M `FspMemoryInit` invocation or FSP-M entrypoint calculation was identifi
 
 Do not limit the caller search to PEI PEIMs. Search the complete reset/SEC path and all firmware executable objects for code that:
 - obtains an FSP-M base from ROML/flash metadata or a platform-specific pointer;
-- reads `FspMemoryInitEntryOffset` from the FSP_INFO_HEADER (header offset +`0x38`), or otherwise computes base+`0x220`;
+- reads `FspMemoryInitEntryOffset` from the FSP_INFO_HEADER (header offset +`0x3C`), or otherwise computes base+`0x234`;
 - invokes the computed address with the FSP API ABI, including the UPD argument and HOB-list output argument;
 - selects primary `0xFFB30000` versus backup `0xFF7E2000` and supplies the actual configuration pointer.
 
@@ -5176,7 +5176,7 @@ Parsed results:
   - fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e — FspmWrapperPeim primary.
   - b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d — FvBb1Pei.
   - 8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368 — FspsWrapperPeim.
-- No raw .bin hit for either direct FSP-M entry pointer byte sequence 0xFFB30220 or 0xFF7E2220 was emitted.
+- No raw .bin hit for the then-assumed FspMemoryInit pointer byte sequences 0xFFB30220 or 0xFF7E2220 was emitted; these are now identified as NotifyPhase addresses. The corrected FspMemoryInit targets are 0xFFB30234 and 0xFF7E2234, and the old scan does not establish a negative result for those corrected addresses.
 - The only two indirect-call contexts carrying an explicit FSP-M base marker are in FvBb1Pei SHA b4d87c14ecd93dd5407ae56988a002759c20ece52dfbaefebdff8b0d7a54cc2d, around 0xFFFCCCA3 and 0xFFFCCCC9. They push 0xFF7E2000 and 0xFF732070 into the PCD Set32 interface for tokens 0x1000 and 0x1001; these are the already-known PcdFspmBaseAddress/PcdFspsBaseAddress writes, not FSP-M API invocations.
 
 **Bounded negative:** this candidate pass found no direct FSP-M API entry pointer, no direct raw pointer reference to either entry, and no new indirect-call context that can be identified as the FspMemoryInit caller. It does not exclude calls through dynamically computed pointers, a PPI/wrapper abstraction, or an API base/offset held in runtime data. The broad context set must not be interpreted as a full ABI-level audit of every candidate.
@@ -5430,3 +5430,6 @@ The runtime read at `0xFFB30094` returned 0x98 bytes with SHA-256 `f9ddde64467ed
 - `ExtendedImageRevision` is the 16-bit field at +0x4C = `0x0220`; +0x4E is Reserved4.
 
 The prior analysis assigned the +0x220 stub to FspMemoryInit and +0x234 to TempRamExit. Those labels were wrong due to a four-byte field-offset error in the earlier parser. The stub addresses and bytes were read correctly; their API names are now corrected. The +0x234 stub, not +0x220, is the FspMemoryInit entry. Consequently, earlier statements that the selector-3 path is necessarily the FspMemoryInit path are withdrawn. The API-mode FSPD creator at `0xFFB30804` is statically reached from the selector-3 path; the relationship of that path to the separately identified FspMemoryInit entry at +0x234 requires renewed control-flow analysis. Do not claim FspMemoryInit invocation from the selector-3 path.
+
+
+**Candidate-scan scope correction (2027-01-02):** the 2027-01-01 FSP-M candidate scan used `0x220` / `0xFFB30220` / `0xFF7E2220` as the assumed FspMemoryInit marker. The runtime-confirmed HeaderRevision-6 header maps those addresses to NotifyPhase. Therefore its zero-literal result is not a negative result for FspMemoryInit. The correct FspMemoryInit targets are `0xFFB30234` / `0xFF7E2234`; the candidate scan must be rerun or separately audited for these values and for dynamic `ImageBase + *(header+0x3C)` calls. Likewise, the `+0x38` header field is NotifyPhase, while FspMemoryInit is at `+0x3C`.

@@ -1349,3 +1349,59 @@ At 0xFFC80B4A–0xFFC80B6A:
 - Whether the subsequent byte write at PCIEXBAR-derived address +0xF9060 has any further platform-specific effect beyond the observed write/read.
 - Runtime readback values for PCIEXBAR/MCHBAR on the same boot as the UPD capture; current Linux state is not substituted for the pre-OS transaction trace.
 - Whether firmware later changes either BAR after TempRamInit.
+
+ 
+## 2027-01-02: decode PCIEXBAR-derived access as PCH Serial IO UART #1
+
+The follow-on transaction at 0xFFC80B4A–0xFFC80B6A can be decoded further.
+
+### ECAM address calculation
+
+After reading PCIEXBAR at BDF 00:00.0 offset 0x60:
+- `AND EAX,0xFC000000` preserves the configured 256-MiB-aligned base 0xC0000000.
+- `ADD ESI,0xF9060` produces 0xC00F9060.
+- For ECAM, bus 0/device 0x1E/function 1/register 0x60 maps to:
+  `0xC0000000 + (0x1E << 15) + (1 << 12) + 0x60 = 0xC00F9060`.
+- The code writes byte 0x80 to this address and reads the byte back.
+
+Thus the target is PCI configuration space BDF 00:1E.1, offset 0x60, accessed through the newly programmed PCIEXBAR aperture. It is not a generic MMIO register at an arbitrary offset.
+
+### Device identity
+
+Intel 600 Series Chipset Family On-Package PCH Datasheet, Vol. 1, Rev. 002, Table 5 (PCH Device and Revision ID), identifies:
+- Device 0x51A8 = D30:F0, UART #0.
+- Device 0x51A9 = D30:F1, UART #1.
+- Device 0x51AA = D30:F2, GSPI #0.
+- Device 0x51AB = D30:F3, GSPI #1.
+
+Therefore BDF 00:1E.1 is the PCH Serial IO UART #1 function in the documented Alder Lake 600-series PCH mapping. This is a platform-family identity from Intel's device table, not a runtime read of this laptop's device ID.
+
+### Relationship to runtime UPD and OS enumeration
+
+The captured ADLUPD_T has:
+- First SerialIO UART debug enable +0x60 = 0.
+- First UART number +0x61 = 0.
+- First UART MMIO base +0x88 = 0xFE036000.
+- Second SerialIO UART enable +0x90 = 0.
+- Second UART number +0x91 = 2.
+- Second UART MMIO base +0xAC = 0xFE034000.
+
+The access at 00:1E.1:0x60 is not the helper path that consumes UPD +0x60; it is an earlier explicit PCIEXBAR-based byte write in the main TempRamInit path. Do not equate this write with enabling the first UPD UART debug record. The exact semantics of UART #1 PCI config offset 0x60 and the reason for writing 0x80 remain unresolved.
+
+The user's previously supplied post-boot Linux PCI inventory did not enumerate 00:1E.1. That is an OS-time observation only; it does not establish whether the function responded to the pre-OS ECAM write, nor whether it was later hidden/disabled.
+
+### Evidence classification
+
+**Confirmed:**
+- ECAM arithmetic resolves 0xC00F9060 to BDF 00:1E.1, config offset 0x60.
+- FSP-T writes byte 0x80 there and reads it back.
+- Intel 600-series PCH Table 5 maps D30:F1 / BDF 00:1E.1 to UART #1.
+
+**Observed:**
+- The supplied post-boot Linux PCI inventory did not enumerate 00:1E.1.
+
+**Unknown:**
+- Runtime vendor/device ID or whether 00:1E.1 responded during TempRamInit.
+- Meaning of config offset 0x60 for this UART function.
+- Why this write occurs while the captured UPD's SerialIO UART debug-enable gates are zero.
+- Whether a later firmware stage disables/hides this function.

@@ -292,3 +292,63 @@ That pre-entry route contains no CALL to the `DA48` cache routine or the generic
 - Whether an untraced external/exception path can run before the FSP-T jump and supply an alias into a UPD block.
 - Semantic name of the `0xFFFFE244` cache byte and exact meaning of its 4/5 values.
 
+
+
+## 2027-01-02 follow-up: dynamic copy destinations and pointer provenance
+
+### 0xFFFFC47A is not an independent callsite
+
+0xFFFFC47A is reached only through 0xFFFFC46D. The wrapper at 0xFFFFC46D compares ECX and EDX; if unequal it forwards destination=ECX, source=EDX, and the caller's stack length to 0xFFFFB128.
+
+The only direct callers of 0xFFFFC46D in the listing are:
+- 0xFFFFC079 (inside 0xFFFFC02E),
+- 0xFFFFC435 (inside 0xFFFFC401),
+- 0xFFFFC957 (inside 0xFFFFC8F7).
+
+### 0xFFFFC401 / 0xFFFFC420 destination provenance
+
+At 0xFFFFC401:
+1. ECX and EDX are saved as the caller-provided interface/source context.
+2. The stack length is loaded into ESI.
+3. 0xFFFFC3C8 is called with ECX and EDX=ESI+0x18. C3C8 reaches an interface method through an IDT-derived pointer and returns EAX.
+4. EAX becomes EDI; 0xFFFFC483 copies the caller's 16-byte object at ECX into EDI+8.
+5. The variable-length copy path then sets destination EDI+0x18, source to the original caller EDX, and length to ESI; 0xFFFFC46D forwards this to 0xFFFFB128.
+
+Thus the destination is a pointer returned by an indirect interface method, plus 0x18; it is not a statically named VTF address. The source is the caller's EDX value. This is a genuine dynamic-pointer copy path, but the returned pointer's runtime identity is not recoverable from static disassembly alone.
+
+Direct callers of C401 are:
+- 0xFFFFC184 and 0xFFFFC1DC: ECX is fixed at 0xFFFFE1E0; source/context EDX is a stack-local value populated by the preceding C091 interface call; length is a stack-local value returned through the same setup.
+- 0xFFFFBB67: ECX is fixed at 0xFFFFE170; EDX points to a stack-local output from the preceding protocol call; length is 8.
+
+These callsites are in VTF's later PEI/PPI support routines, not in the statically traced reset-to-TempRamInit branch (0xFFFFAED8 through the indirect FSP-T jump at 0xFFFFB011). The interface-returned destination is therefore not evidence of a pre-TempRamInit UPD write.
+
+### Other 0xFFFFB128 direct callers
+
+- 0xFFFFBAB5: destination is the dynamic descriptor-list pointer in ESI; source is fixed 0xFFFFE118; length 0x24. Copy direction is from the static template to the runtime list.
+- 0xFFFFBBB9: destination is a stack buffer; source 0xFFFFE1F8; length 8.
+- 0xFFFFBCEC: destination is the dynamic descriptor-list pointer in EDI; source 0xFFFFE200; length 0x24. Static template to runtime list.
+- 0xFFFFBD12 and 0xFFFFBD3E: both are 12-byte descriptor-list entry compaction copies; source and destination are entries in the dynamic list being compacted.
+- 0xFFFFDD71: destination is the caller-supplied object in ESI (or default 0xFFFFEF10); source template 0xFFFFEEB0; length 0x34.
+- 0xFFFFDDBD: destination is caller-supplied ESI (or default 0xFFFFEF10); source template 0xFFFFEEB0; length 0x60.
+
+The B128 helper is overlap-safe and can copy to an arbitrary caller-supplied address in principle. Static callsite analysis can establish the pointer expressions above, but not runtime values of pointers returned by opaque interface calls.
+
+### Fill helper 0xFFFFB168
+
+The only direct callsite is 0xFFFFC4C9, reached from 0xFFFFDD0F. In DD0F, destination ECX is EBP-0x50+EAX, where EAX is a byte index bounded by the local 0x18-byte scan; length EDX is the remaining part of that local buffer. The fill is therefore stack-local in this callsite, not an UPD destination.
+
+### Evidence assessment / remaining limitation
+
+**Confirmed:**
+- C47A is reached only through C46D; C46D has three direct callers.
+- C401 produces a dynamic destination from an indirect interface-method return, then copies caller-supplied source bytes to returned pointer +0x18.
+- Its three direct callsites are C184, C1DC, and BB67; none lies on the statically traced reset-to-TempRamInit control-flow route.
+- The direct B128 callers listed above have statically resolved template/list/stack/caller-object expressions; none is shown writing to one of the three VTF UPD block addresses.
+- B168 has one direct callsite, with a stack-local destination.
+
+**Unknown:**
+- Runtime pointer returned by the interface method called from C3C8, and whether it could alias any VTF UPD block under some later PEI execution state.
+- Runtime source pointers supplied to C401 and whether an opaque caller could supply a UPD alias.
+- Whether any unlisted indirect call reaches B128 or B168.
+
+**Pre-TempRamInit conclusion:** the statically traced pre-entry path does not call C401, C46D, B128, or B168. The dynamic-pointer paths identified here are in later VTF PEI/PPI support code. They do not currently provide evidence of UPD mutation before FSP-T entry, while the general runtime-alias possibility remains unproven rather than disproven.

@@ -733,3 +733,26 @@ The tested offsets `EDI+0xF805`, `+0xF967`, `+0xF8DF`, `+0xF8E1`, and `+0xE969` 
 Within helper `0xFFB5F1C1`, `+0xF805` is read at `0xFFB5F246` and copied unchanged into the local byte at `[ESP+0x1B]`; at `0xFFB5F3ED` it is written back unchanged. `+0xF967` is read at `0xFFB5F1DF` and saved in `[ESP+0x5C]`; `+0xF8DF`/`+0xF8E1` are read at `0xFFB5F254–0xFFB5F264`; `+0xE969` is conditionally assigned at `0xFFB5F26D`. This helper does not establish who originally initialized the first three fields.
 
 **Updated unknown:** identify the stack-frame producer(s) for these fields, map their effective addresses to the large caller frame, and trace the writes before the helper call. The return-0x28 predicate remains valid but is a predicate over a caller-frame local subobject, not a firmware-global object.
+
+
+## Correction: range-helper input is the zeroed stack buffer (2027-01-02)
+
+The first argument passed to `0xFFB5F1C1` at `0xFFB56EA3` is the large local buffer of `0xFFB56721`, not a separate global context. The caller zeroes `0x2FD58` bytes beginning at `[ESP+0x35A8]` at `0xFFB56730–0xFFB56739`. At the helper call, after accounting for the two preceding pushes, `LEA EAX,[ESP+0x35B0]` resolves to the same buffer base `[frame ESP+0x35A8]`; the helper prologue's `[ESP+0xC4]` argument load places that pointer in EDI.
+
+Consequently helper accesses `[EDI+offset]` are accesses into this zero-initialized stack buffer. Their corresponding caller-frame offsets (relative to the post-prologue ESP base used by the zero-fill) are:
+
+| Buffer offset | Caller-frame offset | Access in helper |
+|---:|---:|---|
+| +0xF805 | +0x12DAD | read byte, copied to helper local |
+| +0xF967 | +0x12F0F | read DWORD; caller explicitly writes this slot |
+| +0xF8DF | +0x12E87 | conditional byte read |
+| +0xF8E1 | +0x12E89 | conditional byte read |
+| +0xE969 | +0x11F11 | helper writes derived byte |
+
+The `+0xF967` DWORD is explicitly written by the caller: `0xFFB56D88–0xFFB56D90` calls `0xFFB55DBF` and stores EAX at `[ESP+0x12F0F]`. A second call at `0xFFB56F63–0xFFB56F6B` can overwrite the same slot. Thus its value is not simply the initial zero from the buffer clear.
+
+At `0xFFB5F1C1`, the helper reads `+0xF967` into EBP, reads `+0xF805`, and only when EBP is zero checks `+0xF8DF` and `+0xF8E1`; it writes the resulting boolean to `+0xE969`. The previous description of these as fields of an external/global context is withdrawn. They are offsets in the range-builder's stack-local buffer.
+
+**Confirmed:** buffer identity, initial zero-fill range, exact caller-frame mapping, and explicit caller writes to +0xF967.
+
+**Unknown:** which producer(s) populate +0xF805/+0xF8DF/+0xF8E1 before the helper call; the semantic meaning and possible values of `0xFFB55DBF`'s return; whether the helper's `0x28` return gate is reached on the target boot.

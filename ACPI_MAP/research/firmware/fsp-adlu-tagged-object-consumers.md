@@ -237,3 +237,23 @@ The current runtime observations (`FspMode=1`, `OnSeparateStack=0`, PCD byte 0) 
 **Revised conclusion:** the candidate range `0xFEF17F00–0xFEF3FEFF` is an API-mode default temporary-memory/HOB-heap range in the static PD_M template. It is not evidence of an actual runtime allocation on the captured Dispatch Mode boot. Its actual reservation/ownership during earlier boot phases remains unknown; the Linux EFI memory map and `/proc/iomem` have no overlapping descriptor in the supplied snapshot. No memory access to the range was performed.
 
 References: Intel FSP EAS v2.2 §6.1.2 (StackBase/StackSize semantics), §7.2.2 (UPD not used for Dispatch Mode configuration), and §9.1 (shared PCD/PPI/HOB databases); TianoCore `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm`, `FspStackSetup` through `StackSetupDone`.
+
+## PEI InstallPeiMemory call in SiInitPreMemFsp (2027-01-02)
+
+Follow-up corrected the earlier bounded audit statement that no direct callsite to the `InstallPeiMemory` wrapper had been found. The wrapper at `0xFFB4888D` does have one direct callsite in the same `SiInitPreMemFsp` image.
+
+Source: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm` (image SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`).
+
+- Wrapper `0xFFB4888D–0xFFB488BD` obtains the PEI Services pointer using the IDT-derived mechanism, pushes all four caller stack DWORDs (`[EBP+0x14]`, `+0x10`, `+0x0C`, `+0x08`) plus the services pointer, and calls `[ECX+0x44]`. The slot is `EFI_PEI_SERVICES.InstallPeiMemory`.
+- Direct caller at `0xFFB552EE–0xFFB552F7` pushes `EBP`, `EBX`, `EDI`, `ESI` and calls `0xFFB4888D`.
+- In the branch where `[ESP+0x248] == 0x11`, it loads `ESI=[object+0x50]`, `EDI=[object+0x54]`, `EBX=[object+0x44]`, and sets `EBP=0` before the call. Under the IA32 stack argument layout, these are the low/high DWORDs of `MemoryBegin` (`ESI:EDI`) and `MemoryLength` (`EBX:EBP`) respectively. This is a 64-bit begin and 64-bit length passed to the standard service.
+- In the other branch, the same four registers are derived by preceding range arithmetic (`0xFFB5529E–0xFFB552B6`); the service call is still made. The call occurs before the subsequent read/test of FSPD `FspMode` at `0xFFB552FA–0xFFB55303`.
+- PI Specification defines `InstallPeiMemory(PeiServices, MemoryBegin, MemoryLength)` as registering a single contiguous permanent-memory region with PEI Foundation; the service creates the appropriate memory HOB and signals the permanent-memory handoff. It is not itself proof that the service returned success or that PEI later switched stacks.
+
+**Confirmed:** a static direct call path from `SiInitPreMemFsp` to PEI Services slot `+0x44` exists at `0xFFB552F2`; all four DWORDs for the 64-bit `MemoryBegin` and `MemoryLength` are forwarded by the wrapper. The type-`0x11` branch sources the pair from object offsets `+0x50/+0x54` and `+0x44/+0x48` (the high length DWORD is explicitly zero).
+
+**Observed/unknown:** this is a static path, not runtime call evidence. The actual object contents at the callsite, resulting `MemoryBegin/MemoryLength`, service return status, and whether PEI Core subsequently switches to permanent memory are unknown. The callsite is before the FspMode test, so it is not statically gated by the Dispatch-vs-API branch at `0xFFB552FA`; execution still depends on the containing PEIM/function path being reached.
+
+### Correction to 2026-12-30 scoped audit
+
+The earlier statement in `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/BIOSGUARD-66F0C42D-CREATEHOB-CANDIDATE-AUDIT-2026-12-30.md` that no direct callsite to the `0xFFB4888D` wrapper was found is superseded by this callsite at `0xFFB552F2`. The wrapper's own call to PEI Services slot `+0x44` was correctly distinguished from CreateHob slot `+0x34`; the missed direct caller is the correction.

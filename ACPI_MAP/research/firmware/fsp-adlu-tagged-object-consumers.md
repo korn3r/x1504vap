@@ -192,3 +192,35 @@ This is consistent with Intel FSP EAS §9.4.5 FSPM_ARCH_CONFIG_PPI. The runtime 
 **Unknown:** whether the selector-3 validator or FspInitPreMem PPI publication ran on the captured boot; whether an earlier pre-OS phase temporarily changed these fields (the post-OS runtime CfgRegion exactly matches the firmware default); whether StackBase/StackSize are consumed in the target's Dispatch Mode path.
 
 References: Intel FSP EAS v2.3 §6.1.2 and §9.4.5 (https://cdrdv2-public.intel.com/644852/644852_2.3_Firmware-Support-Package-External-Architecture-Specification.pdf); Intel Alder Lake FSP package FspmUpd.h (https://github.com/intel/FSP/blob/master/AlderLakeFspBinPkg/IoT/AlderLakeN/Include/FspmUpd.h).
+
+
+## FSP-M StackBase/StackSize and runtime stack-switch gate (2027-01-02)
+
+The runtime PD_M values at FSPM_ARCH_UPD offsets +0x28/+0x2C are `StackBase=0xFEF17F00` and `StackSize=0x28000`. The candidate half-open range is `[0xFEF17F00, 0xFEF3FF00)` (inclusive end `0xFEF3FEFF`).
+
+### Static entry-wrapper behavior
+
+Primary C5BC0719 FSP-M TE (SHA-256 `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`), disassembly `FW_DUMP/objdump-archive/objects/f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc/disassembly.asm`:
+- API entry common path `0xFFB30283–0xFFB302B5` reads UPD Revision at +0x20. For Revision <3 it loads StackBase from +0x28 and StackSize from +0x2C.
+- It reads byte `0xFFB30C00` and tests it. If nonzero, it adds StackSize to StackBase and exchanges `ESP` with that end address, switching to a dedicated FSP stack.
+- If zero, the `xchg ESP,EDI` is skipped; the path keeps the bootloader stack. This matches upstream TianoCore `FspApiEntryM.nasm` branch logic.
+- The byte is in the FSP-M `.data` section: section VA `0xFFB30BC0`, offset `+0x40` (`0xFFB30C00`). The archived `.data` byte is zero.
+
+### Runtime observation
+
+In one post-OS Linux snapshot, the user read-only sampled:
+- `[0xFFB30C00] = 0x00`.
+- FSPD pointer `0x5DB51C00`; signature `FSPD`; `FspMode=1` (Dispatch Mode); `OnSeparateStack=0`.
+- EFI memory-map scan found no descriptor overlapping `0xFEF17F00–0xFEF3FEFF`; `/proc/iomem` grep for `fef1|fef2|fef3` returned no entries.
+
+This confirms the current runtime PCD byte and FSPD state agree with the no-separate-stack path. It does not prove that the FSP-M API entry wrapper ran on this boot: the FSPD capture is post-OS, and the reported mode is Dispatch Mode. The Intel Dispatch Mode design removes StackBase/StackSize from `FSPM_ARCH_CONFIG_PPI` because a second stack/HOB list is not required in Dispatch Mode.
+
+### Region classification limits
+
+The absence of an overlapping EFI memory-map descriptor and `/proc/iomem` entry means this capture does not classify the range as System RAM, Reserved, or MMIO. Do not infer that it is free, safe to access, or physically absent. No reads or writes to the range were performed.
+
+**Confirmed:** static StackBase/StackSize values; static PCD-controlled stack-switch branch; archived and runtime PCD byte `0`; runtime FSPD `FspMode=1` and `OnSeparateStack=0`; no EFI descriptor or `/proc/iomem` entry overlapping the candidate range in this Linux snapshot.
+
+**Unknown:** whether the FSP-M API entry wrapper executes on this boot; whether any pre-OS code reserves or temporarily uses the range; why the EFI memory map contains no descriptor for it; whether the region has any runtime contents. No memory access to the range was attempted.
+
+References: Intel FSP EAS v2.2 §6.1.2 explains that for FSP 2.1+ StackBase/StackSize hold only FSP heap data during pre-memory and FSP uses the bootloader stack; TianoCore `IntelFsp2Pkg/FspSecCore/Ia32/FspApiEntryM.nasm` documents the `PcdFspHeapSizePercentage` zero/nonzero stack-switch branch; TianoCore Dispatch Mode discussion explains that StackBase/StackSize are omitted from `FSPM_ARCH_CONFIG_PPI` because a second stack/HOB list is unnecessary in Dispatch Mode.

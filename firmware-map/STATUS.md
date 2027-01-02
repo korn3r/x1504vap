@@ -554,3 +554,6 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - 0xFFFFC293 polls COM1 line-status port 0x3FD bit 0x20 and writes message bytes to data port 0x3F8.
 - UPD +0x8C=1 (LPC UART debug enable), +0x8D=0x02 (UART interface bit), +0x8F=0 (ISA base 0x3F8).
 - **Confirmed:** configured FSP debug callback is a legacy COM1 output routine. **Unknown:** whether FSP-T invokes it or the board routes COM1 externally.
+
+ 
+- **FSP-T early host-bridge BAR setup resolved (2027-01-02):** TempRamInit uses runtime ADLUPD_T +0x68/+0x70 to program PCIEXBAR at BDF 00:00.0 offset 0x60. The captured values produce `0xC0000001` (base 0xC0000000, 256-MiB aperture, enabled). Immediately afterward it writes `0xFEDC0001` to BDF 00:00.0 offset 0x48 (MCHBAR), using static data DWORD `0xFEDC0000` at FSP-T TE VA 0xFFC86CA0 / body file offset 0x6B50. Intel Alder Lake-P register documentation identifies offsets 0x60 and 0x48 as PCIEXBAR and MCHBAR respectively. The subsequent write/read at PCIEXBAR-derived address +0xF9060 remains semantically unresolved. Detailed instruction/dataflow and evidence limits: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.

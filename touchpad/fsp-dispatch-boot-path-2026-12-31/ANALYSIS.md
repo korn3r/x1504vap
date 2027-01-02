@@ -4955,7 +4955,7 @@ Search the full object set for:
 2. code that obtains an FSP-M image base and reads the header entry offset at `+0x38), then calls the computed address;
 3. fixed primary/backup API addresses `0xFFB30220` / `0xFF7E2220` and equivalent register-based indirect calls.
 
-The currently reviewed FspmWrapperPeim is not that caller: it reads the base only to publish the measurement-exclusion PPI. The FSP-M FV discovery/dispatch route and actual caller remain unresolved.
+The reviewed FspmWrapperPeim is not an FSP-M API caller, but it does publish the FSP-M FV through a second standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI descriptor (49EDB1C1...). The API caller remains unresolved; the Dispatch Mode FV-publication route is now statically reconstructed.
 
 ## Addendum: first uploaded entry-caller candidate scan reviewed (2027-01-01)
 
@@ -4996,7 +4996,7 @@ The primary and backup FspmWrapperPeim copies are near-identical PCD consumers. 
 
 **Not established:**
 - No new caller of `FspMemoryInit` was found.
-- No proof that `FspmWrapperPeim` invokes FSP-M; its code reads the base/header and publishes the measurement-exclusion PPI only.
+- No proof that FspmWrapperPeim invokes the FSP-M API; it publishes measurement-exclusion metadata and, separately, standard FV_INFO for the FSP-M FV.
 - No runtime value for the FSP-M base, the entrypoint target, or the `FSPM_UPD` pointer.
 - The `FspsWrapperPeim` GUID byte occurrence does not by itself prove a call to PCD Get32 or an FSP-M path.
 
@@ -5143,7 +5143,7 @@ No FSP-M `FspMemoryInit` invocation or FSP-M entrypoint calculation was identifi
 
 ### Reconciled candidate paths
 
-1. **Dispatch Mode:** local evidence currently shows the VTF's CAR PPI list has only three entries, terminates at the third, and contains no `EFI_PEI_CORE_FV_LOCATION_PPI`; the resolver therefore follows BFV fallback and strongly indicates BB1 PEI Core. The BB1 `RomLayoutPei` FV-info publisher has been audited at instruction level: FSP-M ROML records 6 and 21 fail the initial loop's DWORD5 bit-0x02 gate; the MemoryDiscovered callback also fails the FSP-M records' DWORD4-zero predicate after the DWORD5 masks pass. Thus neither analyzed RomLayoutPei route establishes FSP-M FV publication. The 49EDB1C1 publisher inside FSP-M `FspInitPreMem` publishes the FSP-S FV, not FSP-M; FV_BB `FspmWrapperPeim` publishes only measurement-exclusion metadata.
+1. **Dispatch Mode:** local evidence currently shows the VTF's CAR PPI list has only three entries, terminates at the third, and contains no `EFI_PEI_CORE_FV_LOCATION_PPI`; the resolver therefore follows BFV fallback and strongly indicates BB1 PEI Core. The BB1 RomLayoutPei direct ROML routes still exclude FSP-M records 6/21, but the initial route can publish FV_BB via ROML record 4 (base 0xFFC90000, flags 0x660A). FV_BB contains FspmWrapperPeim, which then publishes standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI (49EDB1C1...) for the FSP-M FV. The FspInitPreMem publisher inside FSP-M remains a separate publisher for the FSP-S FV. This two-stage route now provides the missing static FSP-M FV publication chain.
 2. **API Mode:** architecturally plausible because API Mode is mandatory and Dispatch Mode optional in EAS, but no actual caller has been located. The VTF disassembly does not contain the call. A possible caller must therefore be sought in code executed before or outside the analyzed Volume Top path (reset/SEC/bootblock/FSP-T integration) or in another platform-specific mechanism.
 3. **Custom flow:** remains possible until the caller and runtime FSP-M entry selection are identified.
 

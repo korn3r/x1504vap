@@ -744,3 +744,28 @@ Implication for provider tracing:
 - No static InstallPpi descriptor for PPI1 was found in the repository's broad descriptor inventory. This remains bounded negative evidence, not proof of runtime absence.
 
 This corrects the temporal interpretation of C13E without changing the instruction-level facts about LocatePpi, HOB creation, and ReInstallPpi.
+
+
+## 2027-01-02 ordering constraint: CpuMpPei cannot be the PPI2 source for the TemporaryRamDone callback on the standard PEI flow
+
+The previous subsection called CpuMpPei a possible pre-callback source for PPI2. The DEPEX and PI ordering rule now rule out that path on the standard PEI flow.
+
+### Firmware DEPEX facts
+- FSP-S FspInit DEPEX: MemoryDiscovered AND Reset2 AND PCD.
+- CpuMpPei DEPEX: PCD AND private marker PPI 1A266768-FD43-4E18-A88A-35C794C3910E.
+- FspInit is the static publisher of marker 1A266768... on its reviewed path.
+- Therefore CpuMpPei cannot become eligible until after FspInit has dispatched; FspInit itself cannot dispatch until MemoryDiscovered is installed.
+
+Source: touchpad/5cb9-dispatch-order-2026-12-31/ANALYSIS.md.
+
+### PEI Foundation ordering
+PI 1.8A defines EFI_PEI_TEMPORARY_RAM_DONE_PPI as an optional service called by the PEI Foundation only after transition from Temporary RAM to Permanent RAM is complete; it is invoked after EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI is installed. EDK II PeiMain performs the TemporaryRamDone lookup/call before it installs EFI_PEI_PERMANENT_MEMORY_INSTALLED_PPI / MemoryDiscovered and before calling the PEIM dispatcher for the post-memory phase:
+- EDK II source: MdeModulePkg/Core/Pei/PeiMain/PeiMain.c, TemporaryRamDone LocatePpi/call, then InstallPpi(&mMemoryDiscoveredPpi), then PeiDispatcher.
+- PI specification: EFI_PEI_TEMPORARY_RAM_DONE_PPI description and invocation timing.
+
+### Consequence
+On this standard ordering, the VTF TemporaryRamDone method at 0xFFFFBD83 calls C13E before FspInit and CpuMpPei can dispatch. CpuMpPei's later PPI2 InstallPpi/ReInstallPpi path therefore cannot be the provider that satisfies C13E's earlier PPI2 LocatePpi.
+
+The original PPI2 provider is consequently still unknown, as is PPI1. Candidate classes are limited to SEC/bootloader-provided initial PPI state or a pre-MemoryDiscovered PEIM path; no static InstallPpi descriptor for either standard SEC PPI has been identified in the current repository census. Do not treat CpuMpPei's later PPI2 publication as the original SEC provider.
+
+This ordering inference is based on PI/EDK II flow plus the target CpuMpPei/FspInit DEPEX. The target PEI Core's exact runtime call sequence and any vendor deviations remain to be verified from its own disassembly/runtime trace.

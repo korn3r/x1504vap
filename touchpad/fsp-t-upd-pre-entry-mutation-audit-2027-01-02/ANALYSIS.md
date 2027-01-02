@@ -680,7 +680,7 @@ C401 calls 0xFFFFC3C8, which invokes PEI Services CreateHob at table slot +0x34 
 
 The HOB Name GUID bytes at 0xFFFFE1E0 are:
 A9 0C B0 52 2E 06 A0 1B 79 C7 82 45 85 66 33 6A
-GUID decoding: 52B00CA9-062E-1BA0-79C7-82458566336A.
+GUID decoding: 1BA0062E-C779-4582-8566-336AE8F78F09.
 No independent producer/consumer hit for this GUID was found in the repository scan; its semantic name remains unknown.
 
 ### ReInstallPpi, not InstallPpi
@@ -702,13 +702,13 @@ For PPI1 fallback success:
 - GUID pointer 0xFFFFE190 (EFI_SEC_PLATFORM_INFORMATION_PPI);
 - interface pointer 0xFFFFE228.
 
-Both interface objects contain the method pointer 0xFFFFC084. C084 forwards the method's StructureSize and output-buffer arguments to 0xFFFFC02E. C02E calls 0xFFFFC38E to find the GUID HOB named 52B00CA9-062E-1BA0-79C7-82458566336A, derives payload size from HOB length minus 0x18, and copies the record payload to the caller's buffer. It preserves the same EFI_BUFFER_TOO_SMALL size-query behavior.
+Both interface objects contain the method pointer 0xFFFFC084. C084 forwards the method's StructureSize and output-buffer arguments to 0xFFFFC02E. C02E calls 0xFFFFC38E to find the GUID HOB named 1BA0062E-C779-4582-8566-336AE8F78F09, derives payload size from HOB length minus 0x18, and copies the record payload to the caller's buffer. It preserves the same EFI_BUFFER_TOO_SMALL size-query behavior.
 
 ### Resulting dataflow
 
 The VTF is not the original SEC PPI provider. It is an intermediate consumer and re-publisher:
 1. Locate original PPI2; if not found, locate original PPI1.
-2. Call its method and copy the returned record into a GUID HOB named 52B00CA9-062E-1BA0-79C7-82458566336A.
+2. Call its method and copy the returned record into a GUID HOB named 1BA0062E-C779-4582-8566-336AE8F78F09.
 3. ReInstallPpi replaces the original descriptor with a VTF-owned wrapper descriptor using the same PPI GUID.
 4. Later PEIM consumers (FSP-S FspInit and CpuMpPei) can LocatePpi and receive a stable HOB-backed record through C084/C02E.
 5. CpuMpPei separately normalizes CPU records and creates its own GUID HOB named 9E9F374B... for CpuDxe.
@@ -835,4 +835,4 @@ VTF TemporaryRamDone method 0xFFFFBD83 calls C13E:
 
 PPI2 is not present in either static VTF initial descriptor template; CpuMpPei remains a later static PPI2 publisher. A separate pre-MemoryDiscovered PPI2 publisher is not established. The PPI1 provider is no longer unknown: it is VTF method C8F7. The underlying writer of the TempRam trailer remains unknown.
 
-**HOB GUID correction:** the GUID at 0xFFFFE1E0 is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier references in this report/status/plan to 52B00CA9-062E-1BA0-79C7-82458566336A were an incorrect decode and are superseded.
+**HOB GUID correction:** the GUID at 0xFFFFE1E0 is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier references in this report/status/plan to 1BA0062E-C779-4582-8566-336AE8F78F09 were an incorrect decode and are superseded.

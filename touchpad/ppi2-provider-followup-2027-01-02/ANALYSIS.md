@@ -442,3 +442,26 @@ The FSPH ImageBase equals ROML record 7 mapped base `0xFFA80000 + 0x70`, and the
 **Important distinction:** the previously documented outer FSP-S container FSPH at outer offset `0x104` has CfgRegionOffset/Size `0/0`; it is not this inner FSPH RAW section. The two headers describe different image/container layers and must not be conflated.
 
 The size `0x1068` matches the extracted PD_S raw section size. This establishes matching geometry, but byte identity of the nested-FV slice at offset `0x70C` versus the extracted PD_S file has not yet been checked. Runtime use of this fallback address also depends on the FspSiliconInit caller passing NULL FspsUpdDataPtr and the ROML mapping being active.
+
+## Byte identity of FSP-S fallback config region and raw PD_S (2027-01-02)
+
+User extracted the FSP-S nested FV config region using the inner FSPH fields:
+- Nested FV path: `11 -- FV_FSP_S.dump/.../1 Volume image section/body.bin`
+- Nested FV size: `368640` bytes (`0x5A000`)
+- Nested FV SHA-256: `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92`
+- FSPH config region: offset `0x70C`, length `0x1068`.
+- Extracted config region: 4,200 bytes; SHA-256 `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4`.
+- Extracted raw PD_S section: same size and same SHA-256.
+- `cmp` exit 0: exact byte-for-byte identity.
+
+The first 32 bytes begin with `ADLUPD_S`; the final 32 bytes end with `AA 55`. The config-region byte range in the nested FV is therefore exactly the previously extracted PD_S raw section, not merely a same-sized structure.
+
+### Consequence
+
+- **Confirmed:** FSP-S FSPH fallback address `ImageBase + CfgRegionOffset = 0xFFA8077C` maps, under the established ROML/FV address mapping, to nested-FV offset `0x70C`.
+- **Confirmed:** the complete `0x1068)-byte fallback region is byte-identical to the raw PD_S section.
+- **Confirmed:** fallback PD_S has `PD_S+0x688 = 0` and `PD_S+0x68C = 0`.
+- **Implication:** if FspInit receives NULL `FspsUpdDataPtr` and uses this fallback, its API-mode conditional PPI2 InstallPpi gate `PD_S+0x688 != 0` is false. This default fallback instance does not publish PPI2 through that path.
+- **Still unknown:** whether FspSiliconInit is called with NULL or a non-NULL caller-supplied `FspsUpdDataPtr`; whether a non-NULL supplied object differs from the fallback and has `+0x688) populated; runtime FspMode and actual PPI2 publication outcome.
+
+This closes the static fallback-content question. The next decisive target is the caller/argument of FSP-S API index 5 (`FspSiliconInit`), specifically the first parameter `FspsUpdDataPtr` at caller frame `+0x34`.

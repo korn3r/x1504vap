@@ -1066,8 +1066,8 @@ This closes the concern that a separate, externally supplied SEC PPI list might 
 ### PPI list creation
 
 - BC40 calls BA1C with the handoff structure.
-- BA1C computes PeiTemporaryRamBase + PeiTemporaryRamSize/2, which is the StackBase derived above.
-- Unless that destination already equals the static source, BA1C copies exactly 0x24 bytes from VTF .data template 0xFFFFE118 to that destination.
+- BA1C computes PeiTemporaryRamBase + (PeiTemporaryRamSize >> 1), i.e. a point halfway through the PEI temporary-RAM subrange; this is not StackBase.
+- Unless that destination already equals the static source, BA1C copies exactly 0x24 bytes from VTF .data template 0xFFFFE118 to that destination. Separately, BC40 copies the E200 template to PeiTemporaryRamBase.
 - It then patches the first template descriptor's interface pointer to TemporaryRamBase + TemporaryRamSize (= TempRamEnd), and patches the PD_T pointer field after validating the ADLU/PD_T signature.
 - The E118 template is the three-entry descriptor list already decoded in this report: PPI 2F3962B2..., PPI FC4DD4F2..., and PPI 0ECC666B....
 - BC40 separately copies the 0x24-byte E200 template, containing the PPI1 descriptor for GUID 6F8C2B35... / method C8F7, into the VTF-generated list storage and compacts/merges the entries before transferring control to the PEI Core entry function.

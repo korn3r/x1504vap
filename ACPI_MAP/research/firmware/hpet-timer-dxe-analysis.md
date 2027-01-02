@@ -155,3 +155,14 @@ This broadens the all-ones observation from selected FSPD fields to every tested
 The UEFI Shell capture in this same boot read the HPET comparator value but did not dereference `0x5E251C00`; therefore no same-boot pre-Linux FSPD signature/content read exists. Only the numeric comparator value is confirmed to persist across handoff.
 
 Next discriminating check: compare an independent `/dev/mem` read path (e.g. `dd`/`od` or Python read-only mmap) against `busybox devmem` for this address and a known-readable RAM address in the same boot. No writes.
+
+## Independent /dev/mem read-path comparison (2027-01-02)
+
+The user compared `busybox devmem` with direct `dd if=/dev/mem` reads in the same Linux boot:
+- Target page `0x5E251000`, 32 bytes via `dd`: all `0xFF`.
+- FSPD offset `0x5E251C00`, 32 bytes via `dd`: all `0xFF`.
+- Control RAM `0x00100000`, 32 bytes via `dd`: non-uniform data (`5A 5A 5A 5A 00 00 00 00 48 5B 8D 54 85 12 1E 7A ...`).
+
+Together with the prior `busybox devmem` all-ones reads across the target and adjacent pages, this shows the all-ones result is reproduced by two independent `/dev/mem` read methods and is not specific to the `busybox devmem` utility. The control address confirms `/dev/mem` can return non-uniform bytes from another System RAM address. The target page appears to read as all ones through both tested paths.
+
+This still does not establish whether the target physical bytes truly contain 0xFF, whether the page is reserved/reclaimed/otherwise specially handled despite the EFI System RAM classification, or whether the platform/memory controller returns all ones for this range. Do not infer that FSPD was freed, erased, or overwritten. The same-boot UEFI Shell did not read the target bytes, so their pre-Linux contents remain unknown. No writes were performed.

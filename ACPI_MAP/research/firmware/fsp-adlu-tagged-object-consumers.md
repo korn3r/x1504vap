@@ -390,7 +390,7 @@ The primary image's C133 provider path and C56C initializer are documented in `t
 - At `0xFFB39CC3`, constructor `0xFFB46ECF` creates the counted-record collection; descriptor GUID `C133FE57-17C7-4B09-8B3C-97C189D0AB8D` is installed via PEI Services InstallPpi at `0xFFB39CF3`.
 - The constructor processes C56C descriptor at `0xFFBD0118`, record size `0x108`, initializer `0xFFB41F91`.
 - Initializer `0xFFB41FD2` clears DWORD `record+0xFC`; `0xFFB41FD9` writes DWORD `record+0xF8 = 0x15000000`.
-- Therefore the initialized bound is `EDI:ESI = 0x00000000_15000000` (352 MiB) for this provider/record instance.
+- Therefore the initialized bound is `EDI:ESI = 0x00000000_15000000` (336 MiB) for this provider/record instance.
 
 The static provider and consumer are in the same primary image, which makes the data contract concrete. It still does not prove that the PEIM executes, InstallPpi succeeds, LocatePpi returns this instance, or that no later mutation/reinstallation occurs on a particular boot. The backup-image consumer was separately shown to use the same C133/C56C key contract; primary/backup execution pairing remains unproven.
 

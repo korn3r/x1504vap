@@ -769,3 +769,75 @@ On this standard ordering, the VTF TemporaryRamDone method at 0xFFFFBD83 calls C
 The original PPI2 provider is consequently still unknown, as is PPI1. Candidate classes are limited to SEC/bootloader-provided initial PPI state or a pre-MemoryDiscovered PEIM path; no static InstallPpi descriptor for either standard SEC PPI has been identified in the current repository census. Do not treat CpuMpPei's later PPI2 publication as the original SEC provider.
 
 This ordering inference is based on PI/EDK II flow plus the target CpuMpPei/FspInit DEPEX. The target PEI Core's exact runtime call sequence and any vendor deviations remain to be verified from its own disassembly/runtime trace.
+
+
+## 2027-01-02 correction: VTF is the initial PPI1 provider; C8F7 reads the record from the Temporary RAM trailer
+
+The earlier provider census incorrectly treated the PPI1 GUID hit as consumer-only and treated the E118 template as the entire initial SEC PPI list. The VTF contains a second, separate descriptor template at E200. The PEI Core handoff merges the two templates.
+
+### Initial PPI descriptor templates
+
+VTF .data begins at VA 0xFFFFE118.
+
+**Template A at 0xFFFFE200 (0x24 bytes, three descriptors):**
+- Descriptor 0 at 0xFFFFE200:
+  - Flags 0x00000020 (NotifyCallback descriptor).
+  - GUID pointer 0xFFFFE204 -> 0ECC666B-6246-47F9-9DD5-D096FF7DA49E.
+  - Notify callback pointer 0xFFFFE208 -> 0xFFFFBB41.
+- Descriptor 1 at 0xFFFFE20C:
+  - Flags 0x00000010.
+  - GUID pointer 0xFFFFE210 -> 0xFFFFE1A0 -> CEAB683C-EC56-4A2D-A906-4053FA4E9C16 (EFI_PEI_TEMPORARY_RAM_DONE_PPI).
+  - Interface pointer 0xFFFFE214 -> 0xFFFFE1F0, whose first method pointer is 0xFFFFBD83.
+- Descriptor 2 at 0xFFFFE218:
+  - Flags 0x80000010 (PPI descriptor + TERMINATE_LIST in this template).
+  - GUID pointer 0xFFFFE21C -> 0xFFFFE190 -> 6F8C2B35-FEF4-448D-8256-E11B19D61077 (EFI_SEC_PLATFORM_INFORMATION_PPI).
+  - Interface pointer 0xFFFFE220 -> 0xFFFFE1F4, whose method pointer is 0xFFFFC8F7.
+
+**Template B at 0xFFFFE118 (0x24 bytes, three descriptors):**
+- Descriptor 0 at 0xFFFFE118: Flags 0x10, GUID pointer 0xFFFFE140 -> 2F3962B2-57C5-44EC-9EFC-A69FD302032B, initially NULL interface.
+- Descriptor 1 at 0xFFFFE124: Flags 0x10, GUID pointer 0xFFFFE160 -> FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9, initially NULL interface.
+- Descriptor 2 at 0xFFFFE130: Flags 0x80000010, GUID pointer 0xFFFFE150 -> 0ECC666B-4662-47F9-9DD5-D096FF7DA49E, interface pointer 0xFFFFE13C -> 0xFFFFBAEA.
+
+### Dynamic interface initialization and merged handoff
+
+At 0xFFFFBAA0-0xFFFFBAE2, helper 0xFFFFBA1C:
+- Copies Template B (0x24 bytes) to PeiTemporaryRamBase + PeiTemporaryRamSize/2.
+- Writes TemporaryRamBase + TemporaryRamSize to descriptor 0's interface slot at dynamic-list offset +0x08.
+- Calls 0xFFFFB1B8 to recover the TempRamInit UPD pointer; if it begins with ADLUPD_T, writes that pointer to descriptor 1's interface slot at dynamic-list offset +0x14.
+Thus PPI 2F3962B2 is an opaque pointer interface whose value is the end of the TempRamInit temporary-RAM range. PPI FC4DD4F2 carries the ADLUPD_T pointer when the signature check passes.
+
+At 0xFFFFBCDF-0xFFFFBD64, helper 0xFFFFBC40:
+- Copies Template A (0x24 bytes) to PeiTemporaryRamBase (unless already at that address).
+- Clears Template A descriptor 2's TERMINATE_LIST bit to allow descriptors from Template B to be appended.
+- Copies the non-terminating Template B entries, then copies its terminal descriptor in the final-copy path at 0xFFFFBD31-0xFFFFBD47.
+- Updates PeiTemporaryRamBase and PeiTemporaryRamSize to account for the descriptor storage.
+- Calls the PEI Core entry point indirectly at 0xFFFFBD78, with EDI = merged PPI list and EBX = SEC handoff structure (push EDI; push EBX at 0xFFFFBD76-0xFFFFBD77).
+
+PEI Core entry:
+- TE image SHA-256 512457cf32981ded11f6f39587f2811811122564b2cfe6441eea048abaf2c1ea, ImageBase 0xFFFC0214, entry 0xFFFC05D1.
+- Entry passes [EBP+0x08] (SEC handoff structure) and [EBP+0x0C] (initial PPI descriptor list) into its initializer.
+- Core initialization imports the descriptor list through InstallPpi/ReInstallPpi wrappers; the list is not merely a GUID scan.
+This establishes that Template A's PPI1 descriptor is part of the initial PEI Core handoff list.
+
+### PPI1 provider method 0xFFFFC8F7
+
+The interface pointer in Template A descriptor 2 is 0xFFFFE1F4; the first DWORD there is 0xFFFFC8F7. This method implements the EFI_SEC_PLATFORM_INFORMATION_PPI size-query/buffer-copy contract:
+- Receives PeiServices, StructureSize pointer, and output buffer.
+- Calls LocatePpi through PEI Services table slot +0x20 for GUID 2F3962B2-57C5-44EC-9EFC-A69FD302032B (GUID pointer 0xFFFFE140).
+- The returned interface is the pointer installed by Template B descriptor 0, whose value was initialized to TemporaryRamBase + TemporaryRamSize.
+- Let P be that returned interface pointer. C8F7 reads a DWORD count at P - 0x10, multiplies it by 4, and copies that many bytes from P - 0x10 - (count * 4) to the caller's buffer.
+- If the caller's supplied size is insufficient, it writes the required byte count and returns EFI_BUFFER_TOO_SMALL (0x80000005); otherwise it copies the record and returns success.
+The exact semantic name of PPI 2F3962B2 and the code that writes the record/trailer into Temporary RAM remain unknown. The observed layout is a variable-length record immediately preceding a 16-byte trailer at the end of the TempRam range; do not label its payload as BIST or a specific CPU record until the writer/record definition is recovered.
+
+### Consequence for TemporaryRamDone capture
+
+VTF TemporaryRamDone method 0xFFFFBD83 calls C13E:
+1. It tries PPI2 9E9F374B... first.
+2. On EFI_NOT_FOUND, it tries PPI1 6F8C2B35....
+3. The initial VTF handoff list now proves a PPI1 provider: descriptor at 0xFFFFE218 -> interface 0xFFFFE1F4 -> method C8F7.
+4. C8F7 reads the record from the TempRam trailer through PPI 2F3962B2.
+5. C13E copies the record into GUID HOB 1BA0062E-C779-4582-8566-336AE8F78F09 and ReInstallPpi's the PPI1 descriptor at 0xFFFFE238 with the HOB-backed C084 interface.
+
+PPI2 is not present in either static VTF initial descriptor template; CpuMpPei remains a later static PPI2 publisher. A separate pre-MemoryDiscovered PPI2 publisher is not established. The PPI1 provider is no longer unknown: it is VTF method C8F7. The underlying writer of the TempRam trailer remains unknown.
+
+**HOB GUID correction:** the GUID at 0xFFFFE1E0 is 1BA0062E-C779-4582-8566-336AE8F78F09. Earlier references in this report/status/plan to 52B00CA9-062E-1BA0-79C7-82458566336A were an incorrect decode and are superseded.

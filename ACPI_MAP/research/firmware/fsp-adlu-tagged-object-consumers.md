@@ -311,3 +311,18 @@ Image object SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e
 **Unknown:** whether the slot is modified indirectly at runtime; semantic meaning of the initial `0xFFFF`; whether it is an input range endpoint, sentinel, or part of a larger state object; how the recursive argument is ultimately derived from it.
 
 Next step: inspect all code that accesses the surrounding `.data` object by base/index or copies it into stack locals, and trace the writes to the related locals through the recursive range-builder. Do not treat `0xFFBD3FB0` as a pointer or a memory base without further evidence.
+
+
+## Reclassification of `0xFFBD3FB0` and adjacent data (2027-01-02)
+
+The neighboring `.data` bytes and additional xrefs show that `0xFFBD3FB0` must not be described as a likely range-object pointer. Its initial DWORD `0x0000FFFF` is followed at `0xFFBD3FB4` by a 16-byte GUID-like constant and then ASCII protocol/phase strings.
+
+- `0xFFBD3FB0`: initial DWORD `0x0000FFFF`; only direct absolute code reference is `mov eax, ds:0xFFBD3FB0` at `0xFFB54FE8`, copied into the current routine's local `[esp+0x2C]` at `0xFFB54FEF`.
+- `0xFFBD3FB4..0xFFBD3FC3`: bytes decode as GUID `CD1E94F0-895A-40B2-E3B9-A5C879A70C53` (UEFI GUID byte order).
+- `0xFFBD3FC4` onward begins ASCII `SEC\0PEI\0DXE\0BDS\0DB:Start:\0...`; additional strings continue through this data block.
+- Code at `0xFFB528CA–0xFFB528D7` copies four DWORDs (16 bytes) from `0xFFBD3FB4` into an allocated object at +8, consistent with copying the adjacent GUID into a structure. This is separate from the direct load of the preceding sentinel DWORD.
+- Code around `0xFFB3D624–0xFFB3D6C8` passes addresses `0xFFBD3FC4`, `+0xFC8`, `+0xFCC`, `+0xFD0`, `+0xFD4`, `+0xFE0`, `+0xFEC`, `+0xFF8`, `+0x1004`, and `+0x1010` to helper `0xFFB466EE), checking each return. This is a string-table consumer, not evidence that these bytes describe memory ranges.
+
+**Correction:** the previous hypothesis that `0xFFBD3FB0` might be a source pointer/range object is withdrawn. It is an initialized sentinel-like scalar (`0xFFFF`) adjacent to a GUID and protocol/phase string table. The code copies its scalar value into a local used by the recursive range-building routine, but the semantic role of that scalar remains unknown. The GUID's semantic identity and the precise structure receiving it are also unknown.
+
+**Confirmed:** byte layout and direct consumer xrefs above. **Unknown:** meaning of `0xFFFF`; GUID's registered interface/protocol identity; whether scalar is a sentinel/limit/count; its role in range calculations; final InstallPeiMemory range.

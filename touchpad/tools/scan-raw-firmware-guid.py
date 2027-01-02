@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan an extracted firmware tree for the AMI CMOS Access PPI GUID.
+"""Scan an extracted firmware tree for an arbitrary GUID.
 
 Searches raw file contents for EFI byte order, canonical/network byte order,
 and ASCII/UTF-16 textual GUID representations. Results are grouped by SHA-256
@@ -10,22 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import uuid
 from pathlib import Path
 
-GUID = "CCBF2786-CD6C-4308-BDFA-625870CEBF81"
-EFI_BYTES = bytes.fromhex("86 27 BF CC 6C CD 08 43 BD FA 62 58 70 CE BF 81")
-CANONICAL_BYTES = bytes.fromhex("CC BF 27 86 CD 6C 43 08 BD FA 62 58 70 CE BF 81")
-
-TEXT = GUID.encode("ascii")
-TEXT_LOWER = GUID.lower().encode("ascii")
-PATTERNS = {
-    "efi_guid_bytes": EFI_BYTES,
-    "canonical_guid_bytes": CANONICAL_BYTES,
-    "ascii_upper": TEXT,
-    "ascii_lower": TEXT_LOWER,
-    "utf16le_upper": TEXT.decode("ascii").encode("utf-16le"),
-    "utf16le_lower": TEXT_LOWER.decode("ascii").encode("utf-16le"),
-}
+DEFAULT_GUID = "CCBF2786-CD6C-4308-BDFA-625870CEBF81"
 
 TEXT_SUFFIXES = {
     ".asm", ".c", ".h", ".hpp", ".cpp", ".py", ".md", ".txt", ".log",
@@ -50,7 +38,25 @@ def main():
                     help="Root of the extracted firmware tree")
     ap.add_argument("--output", required=True, type=Path,
                     help="Output JSONL path")
+    ap.add_argument("--guid", default=DEFAULT_GUID,
+                    help=f"GUID to search (default: {DEFAULT_GUID})")
     args = ap.parse_args()
+
+    try:
+        parsed_guid = uuid.UUID(args.guid)
+    except ValueError as exc:
+        ap.error(f"invalid GUID {args.guid!r}: {exc}")
+    guid_text = str(parsed_guid).upper()
+    text_upper = guid_text.encode("ascii")
+    text_lower = guid_text.lower().encode("ascii")
+    patterns = {
+        "efi_guid_bytes": parsed_guid.bytes_le,
+        "canonical_guid_bytes": parsed_guid.bytes,
+        "ascii_upper": text_upper,
+        "ascii_lower": text_lower,
+        "utf16le_upper": guid_text.encode("utf-16le"),
+        "utf16le_lower": guid_text.lower().encode("utf-16le"),
+    }
 
     root = args.root.resolve()
     if not root.is_dir():
@@ -72,7 +78,7 @@ def main():
         files_seen += 1
         bytes_seen += len(data)
         hits = []
-        for label, pattern in PATTERNS.items():
+        for label, pattern in patterns.items():
             for offset in find_all(data, pattern):
                 hits.append({"encoding": label, "offset": offset})
 
@@ -95,6 +101,7 @@ def main():
             item["paths"].sort()
             f.write(json.dumps(item, sort_keys=True) + "\n")
 
+    print(f"GUID: {guid_text}")
     print(f"ROOT: {root}")
     print(f"FILES_SCANNED: {files_seen}")
     print(f"BYTES_SCANNED: {bytes_seen}")

@@ -581,3 +581,21 @@ Further source: same object/disassembly, addresses 0xFFB55BFA–0xFFB55C7A and 0
 **Confirmed:** callback pointer stored at descriptor +0x0C; PEI NotifyPpi service slot +0x24 invoked with descriptor+4; descriptor GUID pointer is selected between two data addresses; callback forwards three stack arguments to 0xFFB56721 and separately preserves incoming ECX.
 
 **Unknown:** actual GUID values at 0xFFBCE520/0xFFBCE3F0; why callback entry ECX contains the object used by the range builder; whether that ECX is guaranteed by the PEI notify dispatcher or is a build-specific calling convention/context; semantic identity of the EBX object and vtable slots +0x80/+0x58.
+
+
+## Decode of the two PEI NotifyPpi GUIDs (2027-01-02)
+
+Source image: `FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/image.bin`, SHA-256 object ID `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`, TE ImageBase `0xFFB38F4C`, `.data` VA `0xFFBCDC6C`, raw file offset `0x94B88`.
+
+- Data at VA `0xFFBCE3F0` (file offset `0x9530C`) decodes from EFI_GUID bytes `48 D7 08 74 8C FC E6 4E 92 88 C4 BE C0 92 A4 10` as `7408D748-FC8C-4EE6-9288-C4BEC092A410`.
+- Data at VA `0xFFBCE520` (file offset `0x9543C`) decodes from EFI_GUID bytes `30 FD CA 9E E2 29 F6 42 BA F3 8B 7D B8 FE 1F 22` as `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`.
+- This confirms the callback descriptor created at `0xFFB55BFA` registers NotifyPpi for `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` when config byte `[object+0x3C]` bit 2 is set, and for `7408D748-FC8C-4EE6-9288-C4BEC092A410` when clear.
+- Callback `0xFFB572EF` itself calls LocatePpi wrapper `0xFFB48792` with GUID `7408D748-FC8C-4EE6-9288-C4BEC092A410` at `0xFFB5730C–0xFFB57314`, regardless of which notification GUID caused the callback (unless descriptor byte +0x14 already equals 1, in which case it skips the LocatePpi path). If LocatePpi succeeds, it sets descriptor byte +0x14 to 1 and calls range-builder `0xFFB56721` with PPI pointer from descriptor +0x10, PEI Services pointer, and descriptor base.
+- Repo cross-module evidence already identifies `7408D748-FC8C-4EE6-9288-C4BEC092A410` as a NotifyPpi GUID used by SetupVariablePei and SbPei. `touchpad/disassembly/README.md` reports SetupVariablePei registers NotifyPpi for this GUID and then installs one of two boot-mode-dependent PPIs; SbPei also registers NotifyPpi for it. This is cross-module registration evidence, not yet proof that either module installs the PPI being located by this SiInitPreMemFsp callback.
+- Existing repo scan `touchpad/relocation-map-postmem-tpm-tcg-2026-12-30/ANALYSIS.md` notes no established provider/publication site for `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`; no provider is asserted here.
+
+**Confirmed:** both GUID values and their conditional selection; callback's independent LocatePpi target is always `7408D748-...`; on successful lookup, callback sets descriptor +0x14 and forwards the located PPI pointer to the range-builder.
+
+**Observed elsewhere in repository:** SetupVariablePei and SbPei also register NotifyPpi for `7408D748-...`.
+
+**Unknown:** semantic names of both GUIDs; provider that installs `7408D748-...` for this consumer; provider for `9ECAFD30-...`; meaning and initialization source of the incoming callback ECX value; runtime callback invocation and whether this callback reaches the range-builder on this boot.

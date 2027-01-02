@@ -166,3 +166,11 @@ The user compared `busybox devmem` with direct `dd if=/dev/mem` reads in the sam
 Together with the prior `busybox devmem` all-ones reads across the target and adjacent pages, this shows the all-ones result is reproduced by two independent `/dev/mem` read methods and is not specific to the `busybox devmem` utility. The control address confirms `/dev/mem` can return non-uniform bytes from another System RAM address. The target page appears to read as all ones through both tested paths.
 
 This still does not establish whether the target physical bytes truly contain 0xFF, whether the page is reserved/reclaimed/otherwise specially handled despite the EFI System RAM classification, or whether the platform/memory controller returns all ones for this range. Do not infer that FSPD was freed, erased, or overwritten. The same-boot UEFI Shell did not read the target bytes, so their pre-Linux contents remain unknown. No writes were performed.
+
+## Timer 2 pointer target: same-address Shell/Linux byte comparison (2027-01-02)
+
+UEFI Shell reads at 0x5E251000 and 0x5E251C00 each returned a repeating 32-byte pattern 00 00 00 FF (little-endian DWORD 0xFF000000), not an FSPD signature. In the subsequent Linux capture, the Timer 2 comparator at 0xFED00148/0xFED0014C read 0x5DB51C00/0, while the old addresses 0x5E251000, 0x5E251004, 0x5E251C00, and 0x5E251C04 returned 0xFF000000 via devmem. Independent dd reads at the old page and old target offset returned the identical 00 00 00 FF pattern.
+
+The old target's Linux bytes therefore match the supplied Shell bytes; the earlier Linux all-FF result is from a different capture and is not representative of this read pair. The current Timer 2 comparator value is now a different address, 0x5DB51C00. Its contents have not yet been inspected.
+
+Caveat: this is a same-boot handoff comparison only if the user did not reset between the Shell and Linux captures. No writes were performed. Do not infer the meaning of the repeating pattern or the ownership/lifetime of either target from these reads alone.

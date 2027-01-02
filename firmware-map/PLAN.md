@@ -276,9 +276,9 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [x] **Identify FSPM_ARCH_CONFIG_PPI:** GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB is standard Intel FSPM_ARCH_CONFIG_PPI for Dispatch Mode. FspInitPreMem publishes Revision=1, NvsBufferPtr=PD_M+0x24, BootLoaderTolumSize=PD_M+0x30; SiInitPreMemFsp consumes NvsBufferPtr. See touchpad/siinitprememfsp-c56c-record-interface-table-2026-12-31/ANALYSIS.md.
 
-- [x] **Classify VTF PPI1/PPI2 GUID hits:** VTF queries EFI_SEC_PLATFORM_INFORMATION2_PPI at 0xFFFFC155 and PPI1 at 0xFFFFC1B8 through LocatePpi helper 0xFFFFC091; PPI2 first, PPI1 fallback. This is a consumer path, not a provider. Original SEC provider remains unresolved.
+- [x] **Classify VTF PPI1/PPI2 GUID hits:** VTF's TemporaryRamDone method queries PPI2 first and PPI1 fallback via C091. Separately, its E200 initial handoff template publishes PPI1 with interface method C8F7; C8F7 obtains the record via VTF PPI 2F3962B2... at TempRamEnd. VTF is both the initial PPI1 provider and later HOB-backed re-publisher.
 
-- [x] **Trace VTF SEC PPI republishing:** PPI2/PPI1 source records are copied into GUID HOB 1BA0062E-C779-4582-8566-336AE8F78F09; VTF ReInstallPpi replaces the original PPI descriptor with a wrapper method that reads the HOB. Original SEC provider/runtime presence remains open.
+- [x] **Trace VTF SEC PPI republishing:** PPI2/PPI1 source records are copied into GUID HOB 1BA0062E-C779-4582-8566-336AE8F78F09; VTF ReInstallPpi replaces the source descriptor with a wrapper method that reads the HOB. VTF's initial PPI1 provider is C8F7; the record writer and PPI2 availability remain open.
 
 - [x] **Correct VTF SEC PPI lookup phase:** PPI2/PPI1 capture is called from VTF's EFI_PEI_TEMPORARY_RAM_DONE_PPI method (CEAB683C..., interface method 0xFFFFBD83), not the pre-PEI-Core reset path. CpuMpPei's static PPI2 publication is later than the callback on the standard flow; VTF PPI1 method C8F7 is available in the initial merged handoff list.
 

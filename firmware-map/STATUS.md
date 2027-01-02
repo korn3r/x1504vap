@@ -506,3 +506,6 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 
 
 - **UEFI Shell FSPD pointee check (2027-01-02):** Shell memmap places current slot value 0x5E251C00 in Available range 0x5E244000-0x5F3E7FFF; mm 0xFED00148 -w 4 -MMIO -n returned that pointer. dmem 0x5E251C00 0x20 returned 32 bytes of FF, not FSPD (46 53 50 44). Thus this address is not a recognizable FSP_GLOBAL_DATA object at the time of capture. Do not interpret +0x04/+0x15/+0x16 or read the full 0x198 bytes as FSPD. Stale/released/reused pointer is only a hypothesis. Detailed evidence: touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md.
+
+
+- **UEFI Shell slot reread (2027-01-02):** two consecutive reads of MMIO slot `0xFED00148` returned `0x5DD51C00`, stable across the pair but different from the earlier `0x5E251C00`. The prior all-FF `dmem` result applies only to `0x5E251C00`; the new pointee is not yet validated. Rerun `memmap` and verify the descriptor/type containing `0x5DD51C00` before any dereference; then read 0x20 bytes and require FSPD signature. See `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.

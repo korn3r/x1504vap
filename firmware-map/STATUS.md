@@ -580,3 +580,6 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 
 
 - **HPET nominal clock period (2027-01-02):** Read-only `0xFED00004` = `0x031ABA85` = 52,083,333 fs/tick, corresponding to approximately 19.2 MHz. This is the hardware-advertised period; the prior counter delta over shell `sleep 1` is not a calibrated one-second measurement. Details: `touchpad/fsp-t-pci-selector-register-audit-2027-01-01/ANALYSIS.md`.
+
+
+- **HpetTimerDxe correlation (2027-01-02):** FV_MAIN_WRAPPER contains x64 PE HpetTimerDxe (5,536 bytes, SHA-256 `cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62`, entry RVA `0x3E4`). Its scan selects the first FSB-capable HPET timer; supplied capabilities make that Timer 0. Its code writes FSB data `0x16C` and an APIC-derived address to Timer 0 route, matching observed `0xFEE000000000016C`. Its zero-period path clears Timer 0 FSB-enable bit 14 and interrupt-enable bit 2 but leaves route data programmed, so the current disabled state does not prove Linux cleared it. The selected comparator is Timer 0 `0xFED00108`; this path does not use Timer 2 comparator/FSPD slot `0xFED00148`. Execution and zero-period caller remain unproven. Details: `ACPI_MAP/research/firmware/hpet-timer-dxe-analysis.md`.

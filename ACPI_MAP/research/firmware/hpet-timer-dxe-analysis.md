@@ -1,0 +1,68 @@
+# HpetTimerDxe static analysis and HPET runtime correlation
+
+Date: 2027-01-02
+
+## Image identity
+
+- Module path: `08 -- FV_MAIN_WRAPPER.dump/.../13 HpetTimerDxe/1 PE32 image section/body.bin`
+- SHA-256: `cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62`
+- Size: 5,536 bytes.
+- PE machine: x86-64 (`0x8664`); entry-point RVA `0x3E4`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62/disassembly.asm`
+- Disassembly blob SHA-1: `5b558dff335c4eb0e74cdc4a6fb41dcbf2103ce8`.
+- Metadata: `FW_DUMP/objdump-archive/embedded-images/objects/cf07bfe5107b318ebd9ce7cd28711923967984d83165b9e88d633c8f7be8ed62/metadata.json`.
+
+## Static HPET initialization path
+
+- Entry point `0x3E4` calls helper `0x3F8`, then initialization routine `0xAA4`.
+- `0xAA4` obtains the HPET register base through a firmware protocol call, reads General Capabilities at base+`0x00` and General Configuration at base+`0x10`, then scans timer blocks beginning at base+`0x100`, with a stride of `0x20`.
+- Timer count is derived from the General Capabilities register. For each timer the code reads the 64-bit Timer N Configuration and Capabilities register.
+- At `0xB47`, it tests bit 15 (FSB interrupt-delivery capability). A sentinel index `0xFF` is replaced with the current timer index only once; therefore the first timer advertising FSB capability is selected.
+- At `0xB5B–0xB85`, it also finds a first timer with a nonzero IOAPIC-route capability bitmap and records a route bit for the fallback path.
+- If an FSB-capable timer was found, its index is saved at global `0x13A0`. The timer register accesses later use this index multiplied by `0x20`.
+- At `0x8C8–0x90A`, the FSB path obtains the local APIC ID via helper `0xEDC`, constructs the FSB message address, writes fixed message data `0x16C`, and stores the 64-bit message address/data pair at selected timer base+`0x110`.
+- The address construction at `0x8D4–0x8FA` uses the APIC ID in the standard local-APIC FSB message-address form. APIC ID 0 yields address `0xFEE00000`.
+- At `0x914`, bit 14 (FSB_EN_CNF) is set in the selected timer configuration.
+- The common path at `0x977` sets bit 2 (INT_ENB_CNF), writes the selected timer configuration, and enables the HPET main counter at General Configuration bit 0 (`0x99F–0x9AD`).
+- The selected timer comparator is addressed as base+`0x108` + index*`0x20` (e.g. `0x5B3–0x628` and `0x78E–0x7C5`).
+
+## Correlation with the supplied Linux snapshot
+
+User-provided read-only values from one Linux session:
+- Timer 0 Configuration low DWORD: `0x00008030`; high DWORD: `0x00F00000`.
+- Timer 0 FSB route low DWORD: `0x0000016C`; high DWORD: `0xFEE00000`.
+- Timer 1 Configuration low DWORD: `0x00008000`; high DWORD: `0x00F00000`.
+
+The read-only capability bits show Timer 0 advertises FSB delivery (bit 15), and its high DWORD advertises IOAPIC routes. Since Timer 0 is the first timer in the scan and already has FSB capability, this driver's selection algorithm chooses index 0 for the FSB path. The selected register set is therefore Timer 0:
+- Configuration: `0xFED00100`
+- Comparator: `0xFED00108`
+- FSB route: `0xFED00110`
+
+The observed Timer 0 FSB route `0xFEE000000000016C` exactly matches the driver's fixed message data `0x16C` and its APIC-derived address construction. If this path executed with APIC ID 0, it produces the observed pair. This is a strong static/runtime correlation, but it is not by itself a runtime execution trace; the route could persist after an earlier initialization.
+
+## Why Timer 0 enable bits can be clear while the route remains programmed
+
+The timer-period control routine begins at `0x70C`. It receives a period value and converts nonzero periods from 100-ns units to HPET ticks (multiplication by `100,000,000`, division by the HPET clock period at `0x83A–0x849`).
+
+When the period argument is zero, the disable path reaches `0x7C7–0x835`:
+- If the selected timer supports FSB delivery, `0x7D3` clears bit 14 (FSB_EN_CNF).
+- `0x82B` clears bit 2 (INT_ENB_CNF).
+- The timer configuration is written back at `0x981`.
+- This path does not clear the FSB route register at selected timer base+`0x110`.
+
+Therefore the observed Timer 0 state (route still `0xFEE000000000016C`, bits 14 and 2 clear) is compatible with HpetTimerDxe having configured the route and later receiving a zero-period/disable request. It does not require Linux to be the component that cleared those bits. The caller and timing of such a request remain unknown.
+
+## Relation to the FSPD pointer at 0xFED00148
+
+- The fixed shared pointer slot `0xFED00148` overlaps the HPET Timer 2 Comparator Value register (Timer 2 block starts at `0xFED00140`; comparator offset is +`0x08`).
+- HpetTimerDxe uses one selected timer index. With the supplied capability snapshot, Timer 0 is the first FSB-capable timer, so the selected index is 0 and its comparator is `0xFED00108`, not `0xFED00148`.
+- Thus this HpetTimerDxe path does not explain or overwrite the FSPD pointer in Timer 2 comparator space for the observed capability configuration. It operates on Timer 0.
+- This is a bounded conclusion about this image's selected path. It does not exclude other firmware modules, OS code, or a different boot-time capability state from accessing Timer 2.
+
+## Evidence classification
+
+- **Confirmed (static):** image identity, entry and initialization calls, timer scan stride, first-FSB-capable selection, FSB route construction with data `0x16C`, bit-14/bit-2 enable path, zero-period disable path, and dynamic comparator address calculation.
+- **Observed (runtime):** Timer 0 route `0xFEE000000000016C`; Timer 0 capability bit 15 and IOAPIC capability bitmap; Timer 0 enable bits clear; FSPD pointer stored at `0xFED00148`.
+- **Strongly correlated, not execution proof:** the Timer 0 FSB route exactly matches the HpetTimerDxe code's programmed route format/data.
+- **Inferred:** given the observed read-only capabilities, this driver's scan selects Timer 0 rather than Timer 2.
+- **Unknown:** whether HpetTimerDxe's entry point executed on the captured boot; which caller supplied a zero timer period; whether the Timer 0 route was programmed by this image or retained from a previous phase; whether any other component accesses Timer 2.

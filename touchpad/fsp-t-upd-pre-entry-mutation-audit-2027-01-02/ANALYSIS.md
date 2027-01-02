@@ -1041,3 +1041,40 @@ Interpretation:
 - A GUID hit is only a reference, not proof of publication.
 - A zero-hit image does not exclude runtime GUID construction or a descriptor copied from external data.
 - Any hit must be classified by dataflow into PEI Services InstallPpi (+0x18) or ReInstallPpi (+0x1C), with the descriptor flags, GUID pointer, interface pointer, and callsite recovered.
+
+
+## 2027-01-02 VTF constructs the initial PEI Core PPI list from its own templates
+
+This closes the concern that a separate, externally supplied SEC PPI list might add an untracked PPI2 descriptor before PEI Core entry.
+
+### Handoff construction path
+
+- After the B0B8 TempRam trailer write, control follows 0xFFFFE0F1 -> 0xFFFFB11E -> CALL 0xFFFFBB74.
+- BB74 receives TempRamSize and TempRamBase from the B0B8 continuation, plus the BFV base obtained from [0xFFFFFFFC].
+- BB74 constructs a 0x24-byte EFI_SEC_PEI_HAND_OFF-shaped structure on its stack:
+  - DataSize = 0x24.
+  - BootFirmwareVolumeBase = value from [0xFFFFFFFC].
+  - BootFirmwareVolumeSize = DWORD at BFV base +0x20 (FV header FvLength).
+  - TemporaryRamBase = returned TempRamBase.
+  - TemporaryRamSize = returned TempRamEnd - TempRamBase.
+  - PeiTemporaryRamBase = TempRamBase.
+  - PeiTemporaryRamSize = ceil(TempRamSize/2).
+  - StackBase = TempRamBase + PeiTemporaryRamSize.
+  - StackSize = floor(TempRamSize/2).
+- The structure is passed to VTF helper BC40.
+
+### PPI list creation
+
+- BC40 calls BA1C with the handoff structure.
+- BA1C computes PeiTemporaryRamBase + PeiTemporaryRamSize/2, which is the StackBase derived above.
+- Unless that destination already equals the static source, BA1C copies exactly 0x24 bytes from VTF .data template 0xFFFFE118 to that destination.
+- It then patches the first template descriptor's interface pointer to TemporaryRamBase + TemporaryRamSize (= TempRamEnd), and patches the PD_T pointer field after validating the ADLU/PD_T signature.
+- The E118 template is the three-entry descriptor list already decoded in this report: PPI 2F3962B2..., PPI FC4DD4F2..., and PPI 0ECC666B....
+- BC40 separately copies the 0x24-byte E200 template, containing the PPI1 descriptor for GUID 6F8C2B35... / method C8F7, into the VTF-generated list storage and compacts/merges the entries before transferring control to the PEI Core entry function.
+- Neither E118 nor E200 contains PPI2 GUID 9E9F374B...; no external PPI-list pointer is read from the reset/TempRamInit caller. The PEI Core's initial SEC PPI list is assembled by this VTF path from the two in-image templates.
+
+### Evidence boundary
+
+This establishes that the VTF-generated initial list contains the known E118 and E200 descriptors and no static PPI2 descriptor. It does not exclude a pre-memory PEIM publishing PPI2 after the first PEI Core dispatcher pass but before TemporaryRamDone, nor runtime construction of a PPI2 GUID/descriptor by such a PEIM.
+
+The PI specification permits PEIMs to publish PPIs through InstallPpi/ReinstallPpi and has a pre-memory dispatcher phase; therefore the remaining search is specifically for an early PEIM publication path, not for an additional external SEC list. See UEFI PI 1.8A PEI Dispatcher and PPI definitions: https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf.

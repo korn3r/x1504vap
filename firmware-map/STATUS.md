@@ -517,3 +517,11 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - Read `0x198` bytes from the pointee successfully. Signature bytes at +0: `46 53 50 44` (`FSPD`); Version at +4 = 0; FspMode at +0x15 = 1 (`FSP_IN_DISPATCH_MODE`); OnSeparateStack at +0x16 = 0.
 - **Confirmed runtime observation:** the current Linux boot can read a signature-valid FSP_GLOBAL_DATA object through the fixed slot, and its FspMode field records Dispatch Mode. This upgrades Dispatch Mode from leading static inference to a direct runtime field observation.
 - Scope: post-OS capture; does not by itself prove the object's initialization time, unchanged PEI contents, or execution of any specific FSP-S/FSP-M branch. Earlier Shell all-FF read was at a different pointer (`0x5E251C00`) in a separate boot and is not contradictory. Full evidence: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md` and `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md`.
+
+
+### Full runtime FSP_GLOBAL_DATA dump decoded (2027-01-02)
+
+- Uploaded `touchpad/fsp-global-data.bin`: 0x198 bytes; user-reported SHA-256 `1723ce6325f94ef03f517608cf36e1f26027053123227a8b2842d8b399d1014a`; GitHub blob SHA-1 `dfde3602d86bf6c50ebbb058c29093263ec121c5`.
+- Runtime values: `FSPD` signature; Version `0`; `+0x10=0xD000` (semantics unknown); `FspMode +0x15=1` (Dispatch); `OnSeparateStack +0x16=0`; `+0x58=0x5DD7A480`; `+0x5C=0`; `+0x60=0`; `+0x64=0xFFB30094`; `+0x68=0`; `PERF` at `+0x88`; `+0x90=2`. Other bytes in the capture are zero.
+- **Important discrepancy:** static instruction `0xFFB38ACD` is `mov [esi+0x68],eax`, with helper result `0xFFB30094`; runtime dump places `0xFFB30094` at `+0x64` and has zero at `+0x68`. Do not silently map +0x64 as FspInfoHeader or assume the static store executed on this boot. Runtime producer/layout and reason for the four-byte offset mismatch are unresolved.
+- `+0x58` matches the known TempRamInitUpdPtr field offset, but validity/contents of target `0x5DD7A480` are not yet checked. Post-OS capture caveat remains: contents do not prove exact PEI-time provenance or execution of individual branches. Full analysis: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md` and `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md`.

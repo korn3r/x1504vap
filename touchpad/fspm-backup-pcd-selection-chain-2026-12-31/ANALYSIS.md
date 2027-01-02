@@ -90,7 +90,7 @@ The main image's relevant code is at `0xFFCA64D4` and helpers `0xFFCA6555`, `0xF
 4. The second returned value is dereferenced:
    - `[base+0x20]` is copied to local structure `+0x10`;
    - `[base+0x24]` is copied to local structure `+0x14`.
-5. The module installs a PPI descriptor with GUID `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`, interface pointer to this 0x18-byte structure.
+5. The module installs a PPI descriptor with GUID `6E056FF9-C695-4364-9E2C-6126F5CEEAAE`, interface pointer to this 0x18-byte measurement-exclusion structure. A separate standard `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` publication was found later; see the correction below.
 
 The reads at `base+0x20` and `base+0x24` match the FSP_INFO_HEADER `ImageAttribute` and `ComponentAttribute` offsets. The wrapper therefore consumes the base-address PCD as a pointer to an FSP-M information header and publishes a derived local interface.
 
@@ -306,3 +306,81 @@ The FV_BB FspmWrapperPeim publishes the distinct 6E056FF9-C695-4364-9E2C-6126F5C
 The BB1 FvBb1Pei image creates a type-4 GUID Extension HOB under 00781CA1-5DE3-405F-ABB8-379C3C076984 containing ROML metadata and writes PcdFspmBaseAddress; no InstallPpi service call was identified in its disassembly. The ROML HOB is not itself an FV_INFO PPI.
 
 Updated unknown: how FV_BB and FV_FSP_M are first exposed to the BB1 PEI Core, whether the BB1 Core dispatches FSP-M PEIMs, and which component invokes FspMemoryInit/FSPM_UPD. See the FSP dispatch boot-path report.
+
+
+## Correction (2027-01-02): FspmWrapperPeim also publishes the standard FSP-M FV_INFO PPI
+
+The earlier conclusion that FspmWrapperPeim publishes only EFI_PEI_FIRMWARE_VOLUME_INFO_MEASUREMENT_EXCLUDED_PPI was incomplete. A second, separate PPI descriptor was missed.
+
+Image:
+- FV: 14 -- FV_BB.dump
+- FFS GUID: 9FAAD0FF-0E0C-4885-A738-BAB4E4FA1E66
+- Primary TE SHA-256: fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e
+- Backup TE SHA-256: 49dada63e2022b2de616c96ef7f879b748f82ce03b0ac7ea0f5e4ec4cffb1d94
+- Entry VA: 0xFFCA6496
+- DEPEX: EFI_PEI_MASTER_BOOT_MODE_PPI AND EFI_PEI_RESET2_PPI AND EFI_PEI_PCD_PPI.
+
+### First PPI: measurement exclusion
+
+The already documented descriptor at 0xFFCA6510–0xFFCA6527 is GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE, installed through PEI Services slot +0x18. It is the separate measurement-exclusion PPI and is not the standard FV-discovery PPI.
+
+### Second PPI: standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI
+
+The entry routine calls 0xFFCA64D4. After the measurement-exclusion publication and PcdFspmBaseAddress reads, it calls 0xFFCA6638 with:
+- first argument: FSP-M base address returned by PCD token-space A34CF082-0F50-4F0D-898A-3D39302BC51E, token 0x1000;
+- second argument: DWORD [base+0x20], the FV header's FvLength low DWORD.
+
+At 0xFFCA6638–0xFFCA6674, the code allocates/zeroes a 0x20-byte interface object and writes:
+- +0x00..+0x0F: FvFormat GUID 8C8CE578-8A3D-4F1C-9935-896185C32DD3 (EFI_FIRMWARE_FILE_SYSTEM2_GUID / FFS2).
+- +0x10: FvInfo pointer = PcdFspmBaseAddress.
+- +0x14: FvInfoSize = [base+0x20] (FvLength).
+- +0x18 and +0x1C: remain zero (ParentFvName and ParentFileName).
+
+This exactly matches the IA32 EFI_PEI_FIRMWARE_VOLUME_INFO_PPI structure in EDK II MdePkg/Include/Ppi/FirmwareVolumeInfo.h.
+
+The second descriptor is built at 0xFFCA6677–0xFFCA6688:
+- Flags = 0x80000010 (PPI descriptor + terminate-list).
+- GUID pointer = 0xFFCA6760.
+- Raw bytes at 0xFFCA6760 decode to 49EDB1C1-BF21-4761-BB12-EB0031AABB39 (EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID).
+- Interface pointer = the 0x20-byte object above.
+- 0xFFCA668F jumps to InstallPpi wrapper 0xFFCA65E6, which calls PEI Services slot +0x18.
+
+Therefore FspmWrapperPeim statically publishes the FSP-M FV itself to the PEI dispatcher, in addition to publishing the measurement-exclusion metadata. This corrects the earlier section-4 description.
+
+### Relationship to the upstream wrapper source
+
+The current upstream Intel FspmWrapperPeim.c has a PcdFspModeSelection branch and calls PeiFspMemoryInit() in API mode, or installs FV_INFO PPI in Dispatch mode. The ASUS TE image is only 1568 bytes and does not contain that visible branch or a call to PeiFspMemoryInit(); its observed entry path installs both the measurement-exclusion PPI and the standard FV_INFO PPI. Do not import the current upstream branch structure as if it were the exact source for this older/custom ASUS binary.
+
+### Two-stage FV discovery path
+
+The first-stage ROML-to-FV_INFO bridge is in RomLayoutPei in FV_BB1:
+- FvBb1Pei creates the ROML GUID HOB.
+- RomLayoutPei reads that HOB and installs standard FV_INFO PPIs for eligible ROML entries.
+- ROML record 4 maps FV_BB at 0xFFC90000, length 0x00100000, DWORD4=0, DWORD5=0x660A. It passes the initial attribute predicates (DWORD5 bit 0x02 set; bit 0x20 clear). This is the FV containing FspmWrapperPeim.
+- FSP-M records 6 and 21 do not pass RomLayoutPei's initial ROML predicate. Therefore the FspmWrapperPeim in FV_BB provides a separate second-stage publication of the selected FSP-M FV.
+
+The resulting static chain is:
+1. VTF's SEC handoff falls back to the BFV PEI Core in FV_BB1 when no EFI_PEI_CORE_FV_LOCATION_PPI descriptor is found in its three-entry PPI list.
+2. That PEI Core dispatches RomLayoutPei, which can publish FV_BB (ROML record 4) using EFI_PEI_FIRMWARE_VOLUME_INFO_PPI.
+3. The PEI Core dispatches FspmWrapperPeim from FV_BB.
+4. FspmWrapperPeim reads PcdFspmBaseAddress and installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for the FSP-M FV.
+5. The PEI Core can then dispatch FSP-M PEIMs from that FV.
+
+This matches Intel FSP EAS v2.4 section 7.2.3, the alternate Dispatch Mode boot flow: SEC calls the PEI Core in BFV, a bootloader PEIM installs EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for FSP-M, and the PEI dispatcher skips the nested FSP-M PEI Core image (not a PEIM) while dispatching FSP-M PEIMs. See https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf, section 7.2.3.
+
+### Mode implication and limits
+
+This is strong static evidence for the alternate Dispatch Mode path:
+- The VTF handoff code selects the BFV PEI Core when no core-location PPI is found.
+- RomLayoutPei can expose FV_BB.
+- FspmWrapperPeim explicitly installs the standard FV_INFO PPI for FSP-M.
+- FspGlobalDataInitPei's fallback initializer sets FSP_GLOBAL_DATA.FspMode=1 (Dispatch) when the shared slot is still NULL/0xFFFFFFFF.
+- The FSP-M API-mode initializer at 0xFFB30804 is an alternate API entry path; it is not called by FspmWrapperPeim and the VTF's traced reset-to-PEI path does not call FspMemoryInit.
+
+Still not proven:
+- Actual runtime dispatch of each stage and success of each InstallPpi.
+- Actual PcdFspmBaseAddress value when FspmWrapperPeim executes; FvBb1Pei writes backup base 0xFF7E2000 only under its guarded branch.
+- Whether the PEI Core receives and acts on the FV_INFO descriptors on the target boot.
+- Runtime FSP_GLOBAL_DATA contents at 0xFED00148.
+
+The prior claim that FspmWrapperPeim publishes only the measurement-exclusion PPI is withdrawn. The standard FSP-M FV_INFO publication is now confirmed statically.

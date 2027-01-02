@@ -486,3 +486,13 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - **FSP-S fallback config bytes verified (2027-01-02):** inner FSPH config region at nested-FV offset `0x70C`, length `0x1068`, was extracted and compared against the raw PD_S section. Nested FV size `0x5A000`, SHA-256 `847d9a31b4ff991c348e3736484d5d19f33c0ead2aa9ed9a9816e159d3d38e92`; extracted config region SHA-256 `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4`, exactly matching raw PD_S (`cmp` exit 0). Thus NULL `FspsUpdDataPtr` fallback uses a byte-identical PD_S with `+0x688=0`; FspInit's API-mode PPI2 publication gate is false for this fallback. Non-NULL caller-supplied UPD and runtime FspMode remain unknown. Details: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.
 
 - **FspSiliconInit caller audit (2027-01-02):** FSP-S FSPH has API index 5 at preferred VA `0xFFA8026A` (field `+0x40=0x1FA`), but reviewed `FspWrapperPeim` and `FspsWrapperPeim` images show no API call or FSPS_UPD copy/update path. `FspsWrapperPeim` publishes FSP-S via FV_INFO PPI. Existing `fsp-s-upd-callsite-scan.txt` has 26 textual `0x1FA` candidates, all reviewed hits are unrelated selectors/structure offsets; none establishes FSPH+0x40 -> ImageBase+offset -> indirect call. Strong static interpretation is that alternate Dispatch Mode path is used and no FspSiliconInit call is needed: FSP-M `FspGlobalDataInitPei` fallback creates FspMode=1, and FSP-S FspInit takes its PPI1 branch. Runtime FspMode and any alternate API invocation remain unobserved. See `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.
+
+
+### Runtime FSP_GLOBAL_DATA pointer: EFI memory-map classification (2027-01-02)
+
+- Runtime slot `0xFED00148` read as `0x5DD51C00`.
+- `/sys/firmware/memmap` entry 17 classifies `0xFED00000-0xFED00FFF` (including the pointer slot) as `Reserved`.
+- Entry 4 classifies `0x00100000-0x6A1FAFFF` (including pointee `0x5DD51C00`) as `System RAM`.
+- Root-readable `/proc/iomem` independently places the pointee in System RAM.
+- **Unknown:** whether the PEI FSP_GLOBAL_DATA bytes survive at that address after OS handoff. The memory map does not prove allocation lifetime or current contents; no runtime signature/version/FspMode read was obtained.
+- Detailed evidence: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.

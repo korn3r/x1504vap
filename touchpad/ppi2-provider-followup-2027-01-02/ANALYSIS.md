@@ -592,3 +592,17 @@ returned 32 bytes of FF (all bytes in 0x5E251C00-0x5E251C1F are 0xFF). Expected 
 **Not established:** why the slot contains this pointer or why the target bytes are FF. Possible stale pointer / released or uninitialized memory are hypotheses only. Do not interpret +0x04, +0x15, or +0x16 as FSPD fields; do not capture/interpret the remaining 0x198 bytes as FSP_GLOBAL_DATA.
 
 **Next read-only check:** reread the MMIO slot once or twice to determine whether the pointer value is stable at Shell, then stop if it remains unchanged and the target still lacks FSPD. A stable slot does not make the target object valid. No writes or forced OS-side /dev/mem access.
+
+
+## 2027-01-02 UEFI Shell repeated slot read: pointer changed between observations
+
+After the earlier Shell observation returned 0x5E251C00 (whose first 0x20 bytes were all FF), the user read the fixed MMIO slot twice more:
+
+    mm 0xFED00148 -w 4 -MMIO -n
+    mm 0xFED00148 -w 4 -MMIO -n
+
+Both reads returned 0x5DD51C00.
+
+**Confirmed:** the slot was stable at 0x5DD51C00 across these two consecutive reads. This differs from the earlier observed value 0x5E251C00. The previous all-FF read applies only to 0x5E251C00 and says nothing about the new target 0x5DD51C00.
+
+**Next safety gate:** rerun `memmap` for the current Shell state and identify the descriptor containing 0x5DD51C00. Do not dereference it until its range/type is verified. If it is in readable System Memory, read only 0x20 bytes and require FSPD before interpreting any fields. A stable MMIO slot does not prove a valid pointee.

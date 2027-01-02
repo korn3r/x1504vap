@@ -1580,3 +1580,15 @@ Evidence classification:
 - Observed (one Linux snapshot): all register values above.
 - Confirmed decode: Intel vendor/revision; 8 timers; 64-bit main counter and legacy replacement capability; Timer 0/1 IOAPIC route capability mask; both timers' interrupt and FSB enable bits clear; Timer 0 FSB route programmed as address/data.
 - Unknown: whether these values were programmed by BIOS, FSP, OS, or another runtime component; whether Timer 0 comparator is used for polling or was stale; whether Timer 2 snapshot is from the same boot.
+
+
+## Runtime HPET main-counter progression (2027-01-02)
+
+User supplied two read-only 64-bit main-counter samples in one Linux session, separated by `sleep 1`:
+- First: low DWORD at 0xFED000F0 = 0x2740E51A; high DWORD at 0xFED000F4 = 0x00000005; combined 0x000000052740E51A.
+- Second: low DWORD = 0x287462E7; high DWORD = 0x00000005; combined 0x00000005287462E7.
+- Observed delta = 0x01337DCD = 20,151,757 ticks over the nominal one-second sleep interval.
+
+This confirms the HPET main counter was advancing during this post-boot Linux observation. The unchanged high DWORD and increased low DWORD are consistent with normal forward progression. The quotient 20,151,757 ticks per nominal sleep interval is only an approximate observed rate; `sleep 1` is not a calibrated measurement and the two 64-bit reads are split low/high DWORD accesses, not an atomic latch. Exact frequency requires reading the 32-bit `COUNTER_CLK_PERIOD` field at 0xFED00004 (femtoseconds per tick) and preferably measuring elapsed time with a monotonic clock around repeated counter samples.
+
+Evidence: user-provided read-only `busybox devmem` output. This is a post-boot runtime observation; it does not identify which firmware/OS component enabled the counter or establish Timer 0/1/2 interrupt activity.

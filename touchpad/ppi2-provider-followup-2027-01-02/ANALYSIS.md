@@ -223,3 +223,45 @@ python3 touchpad/tools/scan-raw-firmware-guid.py \
 Expected console summary includes GUID, files scanned, bytes scanned, unique matching blobs, matching paths, and output path. Upload/commit the JSONL result for direct follow-up. This scan will cover raw FV/FFS and other extracted binary files beyond the 189 PE/TE image references in the earlier PPI2 image scan.
 
 **Important:** a no-hit result would still not rule out runtime construction from split immediates or external data not present in the extracted tree. A hit is only a byte occurrence; it must be mapped to a descriptor or provider call before assigning PPI2 publication semantics.
+
+## Raw extracted-tree PPI2 GUID scan results (2027-01-02)
+
+### Artifact and parse status
+- Input: `touchpad/ppi2-provider-followup-2027-01-02/raw-firmware-ppi2-guid-scan.jsonl`
+- Git blob SHA: `4003409b233ea95e0e9ab3862fd09dacb172d72b`
+- 16 JSONL records; 0 parse errors.
+- Every recorded hit is `efi_guid_bytes`; no canonical, ASCII, or UTF-16 hit is present.
+- The uploaded JSONL contains only matching blobs, not the scanner's console summary, so total `FILES_SCANNED` / `BYTES_SCANNED` coverage cannot be independently recovered from this artifact.
+
+### Hit classification
+
+| Firmware object / representation | SHA-256 | Hit offset | Interpretation |
+|---|---|---:|---|
+| CpuDxe PE32 section body | `9f2ad06a835b3ee588e716253cdc34b288d7bfb36d817a23e85b7aa0cb2c92bc` | `0xAD10` | Existing code audit identifies PPI2 GUID value as a GUID-HOB Name consumed by CpuDxe, not a PPI publication. |
+| CpuDxe body representation | `e5aba6b48869e99886ba13fba6e0849917fec8920abd2196e6c8ac794d6fadd2` | `0xAD2C` | Alternate extracted representation of the same CpuDxe module; shifted file offset, not a second provider. |
+| FV_MAIN_WRAPPER nested-volume / unc_data copies | `e2c9c7b8204823d77bbd641e9169387c5d584854776271ffa7fcf4c0b34b0e80`, `b5fa31bf4a77ba8eb86c43048dd1d850ebc237bc860e252598548727f6390507`, `5fcb7e670f75b13ddd47c53588a94ea8494e0df70f25be4ecfba9deb0cf2de76` | `0xE08...` | Container/unc_data copies include nested child firmware; not independent publisher evidence. |
+| FV_BB1 primary/backup volume and file-body representations | `aef678506c850a1710475dcfff97c6bb8633bd97695cf13ed3a5b4541d6ae187`, `090eb3d421c5153085dc1c71ba4b32f0119ebc203c3ecdfdbec971495df4e2c9`, `7fb788ddd117f53ab82b3ed2d151c69171b446c464119fa4ac62f71d09f72ff7`, `9e4731d687053b35c481942fb8f45059833b2b68acf501ef38ca567c6d23b818` | `0x3E2C0` / `0x3E248` | Volume-level duplicates of the VTF child hit; not separate PPI2 providers. |
+| VTF TE image / body representations | `9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef`, `b434ddcf1b0604cdcaec7e993dc29b4259472b501545a2fe3c7cb7d5dc3614c2`, `51057d627d145f2acfafd41d8f2b1f4ca432afefaa4aa0cb79331cc75cfb00ff` | `0x3398` / `0x33A0` | Previously identified VTF C13E LocatePpi consumer. The hit does not establish a provider. |
+| FSP-S FspInit PE32 body / unc_data | `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`, `fec400eaa16450501bdc7725a443608220b4b2e6dc3629bc13c95b49b51f3f1e` | `0x4780` / `0x4784` | New unexplained PPI2 GUID constant in FspInit data. |
+| FSP-S CpuMpPei PE32 body / unc_data | `c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c`, `64e30ebe04a11f08af75ea41d86ef87f37a8d8c63283152bc1ecadfe12aaac0d` | `0x66E0` / `0x66E4` | Previously confirmed CpuMpPei PPI2 consumer and later conditional publisher/re-publisher. |
+
+### FspInit PPI2 constant: xref and phase check
+
+FspInit PE32:
+- Image SHA-256: `84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b`.
+- Archive disassembly: `FW_DUMP/objdump-archive/objects/84dc781b7642a0ae66f1d3a96d5e6b11847ebe5a4de034f881da05fde965a97b/disassembly.asm`.
+- Metadata: IA32 PE, ImageBase 0, EntryPoint RVA `0x586`.
+- PPI2 EFI byte sequence begins at file/data offset `0x4780`: `4B 37 9F 9E 16 8F 30 42 98 24 58 46 EE 76 6A 97`.
+- Adjacent PPI1 GUID begins at `0x4840`: `35 2B 8C 6F F4 44 8D 82 56 E1 1B 19 D6 10 77`.
+- Confirmed code xref to PPI1: RVA `0x5FD` loads `ECX=0x4840`; helper at `0x602` performs LocatePpi (PEI Services slot `+0x20`). This is the already documented PPI1 consumer.
+- No direct executable immediate reference to `0x4780` was found in the complete archive disassembly. A literal in `.data` alone does not establish a LocatePpi, InstallPpi, descriptor, or active use. The GUID may be an unreferenced linked-library constant or data used through an indirect/table path; that remains unknown.
+- The FspInit PEI DEPEX is `MemoryDiscovered AND Reset2 AND PCD`. Under the PI/EDK II ordering already documented for this target, TemporaryRamDone runs before MemoryDiscovered and before post-memory dispatch. Therefore FspInit is not an eligible source for the earlier VTF TemporaryRamDone PPI2 lookup, even if a future audit were to establish a PPI2 use/publication inside FspInit.
+
+### Updated conclusion
+
+- **Confirmed:** the raw scan adds one PPI2 literal in FspInit data at `0x4780`; the same image contains the known PPI1 GUID at `0x4840`.
+- **Confirmed:** the FspInit code has a direct PPI1 LocatePpi xref at `0x5FD`; no direct code xref to PPI2 data offset `0x4780` was found in its complete disassembly.
+- **Confirmed:** CpuDxe's PPI2 literal is consumed as a GUID-HOB Name, not as a PPI; CpuMpPei's known PPI2 publication is later than MemoryDiscovered.
+- **Observed:** raw scan results include nested volume/unc_data duplicates of VTF, FspInit, and CpuMpPei child images; these are not additional independent publishers.
+- **Unknown:** whether the FspInit PPI2 constant is referenced indirectly or is unused linked data; whether any pre-MemoryDiscovered module/SEC code constructs or installs an earlier PPI2 descriptor.
+- **No early PPI2 provider has been identified.** The FspInit raw hit does not change the dispatch-order conclusion.

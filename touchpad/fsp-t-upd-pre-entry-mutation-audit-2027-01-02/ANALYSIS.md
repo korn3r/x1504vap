@@ -467,3 +467,91 @@ Therefore CpuMpPei is a confirmed static consumer of both PPI GUIDs. The same im
 
 **Important limitation:** a GUID occurrence or LocatePpi call is consumer evidence, not provider evidence. For 9E9F374B, the separate CpuMpPei InstallPpi descriptor scan supplies the provider-side static evidence. For 6F8C2B35, the reviewed FspInit/CpuMpPei hits are LocatePpi consumers only; no InstallPpi descriptor for that GUID has been confirmed.
 
+
+
+## 2027-01-02 follow-up: identify the SEC Platform Information PPIs and their data contracts
+
+The two GUIDs previously treated as vendor-unknown are standard PI PPIs:
+
+| GUID | Standard name | Contract |
+|---|---|---|
+| 6F8C2B35-FEF4-448D-8256-E11B19D61077 | EFI_SEC_PLATFORM_INFORMATION_PPI | Single-CPU SEC handoff information |
+| 9E9F374B-8F16-4230-9824-5846EE766A97 | EFI_SEC_PLATFORM_INFORMATION2_PPI | Multi-CPU SEC handoff information |
+
+The PI Specification 1.8A defines both GUIDs and their methods. Both interface structures contain one function pointer, and both methods have the same prototype:
+
+EFI_STATUS EFIAPI PlatformInformation*(IN CONST EFI_PEI_SERVICES **PeiServices, IN OUT UINT64 *StructureSize, OUT EFI_SEC_PLATFORM_INFORMATION_RECORD / RECORD2*).
+
+The caller first supplies a size pointer and may pass a NULL output buffer. EFI_BUFFER_TOO_SMALL returns the required size; the caller allocates and retries. This exactly matches the call patterns in the inspected FSP-S FspInit and CpuMpPei code. References:
+- PI 1.8A, SEC Platform Information PPI: https://uefi.org/specs/PI/1.8A/V1_Additional_PPIs.html
+- PI 1.8A, SEC Platform Information2 PPI: https://uefi.org/specs/PI/1.8A/V1_Additional_PPIs.html
+- EDK II headers MdePkg/Include/Ppi/SecPlatformInformation.h and SecPlatformInformation2.h.
+
+### Record layouts
+
+- EFI_SEC_PLATFORM_INFORMATION_RECORD is the single-CPU health/BIST record union.
+- EFI_SEC_PLATFORM_INFORMATION_RECORD2 begins with UINT32 NumberOfCpus, followed by EFI_SEC_PLATFORM_INFORMATION_CPU CpuInstance[].
+- Each EFI_SEC_PLATFORM_INFORMATION_CPU contains UINT32 CpuLocation (local APIC ID) and one EFI_SEC_PLATFORM_INFORMATION_RECORD InfoRecord.
+
+Do not confuse the standard PPI record2 layout with the separate 0x40-byte per-CPU working records that CpuMpPei constructs internally.
+
+### FSP-S FspInit: consumer of the single-CPU PPI
+
+Source: FW_DUMP/FSP/FspInit.text.asm.
+
+- RVA 0x5EF locates GUID 6F8C2B35... through helper 0xDAC.
+- 0xDAC invokes PEI Services LocatePpi at table slot +0x20.
+- At 0x623, the PPI's sole interface function is called with the PEI Services pointer, a UINT64 size pointer, and initially a NULL data buffer.
+- On EFI_BUFFER_TOO_SMALL, code allocates the requested size through PEI Services AllocatePool (0xEBA) and retries at 0x64B.
+- On success, it allocates a separate 0x48-byte object, writes 1 at +0, 0 at +8, and copies the first DWORD of the SEC record to +0x10. This is a FSP-S internal transformed object; its full semantic structure is not established by this pass.
+- The caller at RVA 0x6BE invokes this helper when its own branch selects the PPI path.
+
+This confirms the method contract and data flow, not runtime PPI availability or invocation on this machine.
+
+### CpuMpPei: PPI2-first, PPI1-fallback, then publishes multi-CPU data
+
+Source object: FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm.
+
+- Helper RVA 0x1990 calls LocatePpi and then invokes the returned PPI's sole function pointer.
+- Callsite 0x1A76 passes GUID 9E9F374B... (EFI_SEC_PLATFORM_INFORMATION2_PPI).
+- If that lookup fails, callsite 0x1AA3 passes GUID 6F8C2B35... (EFI_SEC_PLATFORM_INFORMATION_PPI).
+- The common helper uses the size-query / AllocatePool / retry sequence, matching the PI contract.
+- On the single-CPU fallback path, CpuMpPei synthesizes a one-CPU record using its current CPU/APIC context and the single-CPU health record.
+- At RVA 0x1B51, CpuMpPei calls its GUID-HOB creation helper with Name GUID 9E9F374B.... This is a Type-4 GUID Extension HOB; the payload is the multi-CPU record it has assembled.
+- It then installs or reinstalls the PPI descriptor at 0x67D4 (InstallPpi helper 0x21F0 on the install path; direct PEI Services table slot +0x1C on the reinstall path). The descriptor audit identifies this as the 9E9F374B... PPI2 descriptor.
+- A separate descriptor at 0x67BC is installed at 0x1FE1; this is the other CpuMpPei PPI descriptor, not the SEC Platform Information PPI.
+
+This refines the earlier matrix: CpuMpPei is both a PPI2 consumer (when an earlier PPI2 instance exists) and a later PPI2 publisher/re-publisher. Its explicit fallback is the single-CPU SEC Platform Information PPI.
+
+### CpuDxe: the same GUIDs are also used as HOB Name GUIDs
+
+Source object: FW_DUMP/objdump-archive/objects/9f2ad06a835b3ee588e716253cdc34b288d7bfb36d817a23e85b7aa0cb2c92bc/disassembly.asm.
+
+This is a distinct mechanism from LocatePpi:
+- Helper 0x2F90 searches the x64 EFI System Table ConfigurationTable array (count at SystemTable+0x68, pointer at +0x70, 24-byte EFI_CONFIGURATION_TABLE entries) for the HOB-list configuration-table GUID at 0xAD90.
+- Helper 0x2FF0 caches the resulting HOB-list pointer.
+- Helper 0x3020 walks HOBs, selects Type 4 (EFI_HOB_TYPE_GUID_EXTENSION), and compares the HOB Name GUID at Hob+8.
+- CpuDxe first searches HOB Name 9E9F374B... at RVA 0x1E39; on absence it searches HOB Name 6F8C2B35... at 0x1E5A.
+- For the PPI2-named HOB, it reads the first payload DWORD at Hob+0x18 and starts the record array at Hob+0x20.
+- For the single-CPU fallback HOB, it reads the first payload DWORD at Hob+0x18.
+
+Therefore CpuDxe is a consumer of GUID HOBs named with these GUIDs, not evidence that it calls either PPI. The PPI GUID namespace and GUID-HOB Name namespace are separate uses even though the same GUID values are reused.
+
+### Provider status and evidence boundaries
+
+**Confirmed:**
+- The GUID identities and PI method signatures are standard, not vendor-specific.
+- FSP-S FspInit consumes the single-CPU PPI.
+- CpuMpPei consumes PPI2 first and falls back to the single-CPU PPI.
+- CpuMpPei creates a PPI2-named GUID HOB and installs/reinstalls its PPI2 descriptor.
+- CpuDxe reads GUID HOBs with the PPI1/PPI2 GUID values through the HOB list, not LocatePpi.
+
+**Not yet confirmed:**
+- The original provider of EFI_SEC_PLATFORM_INFORMATION_PPI (6F8C2B35...) in this firmware. PI describes it as SEC-published, but no concrete provider descriptor or implementation was found in the reviewed static image set.
+- Whether an original EFI_SEC_PLATFORM_INFORMATION2_PPI is installed before CpuMpPei runs. CpuMpPei's code supports both a pre-existing PPI2 and a PPI1 fallback, then publishes/re-publishes PPI2.
+- A producer for the CpuDxe fallback HOB named 6F8C2B35...; no such producer was established in this pass.
+- Runtime presence, method invocation, returned BIST values, or actual CPU/AP count on this laptop.
+
+The VTF static three-entry PPI descriptor list at 0xFFFFE118 has GUID pointers to 2F3962B2..., FC4DD4F2..., and CEAB683C...; it does not itself provide a static descriptor for either 6F8C2B35... or 9E9F374B.... This is a bounded negative for that list only, not proof that no other SEC/PEI path supplies them.
+
+This section supersedes the earlier "vendor PPI semantics unknown" wording for GUIDs 6F8C2B35... and 9E9F374B..., and corrects the earlier description of CpuDxe as a PPI consumer: its reviewed helper is a GUID-HOB lookup.

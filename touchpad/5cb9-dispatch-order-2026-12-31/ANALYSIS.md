@@ -325,3 +325,14 @@ Consequences for this target:
 - CpuMpPei remains too late: its DEPEX requires FspInit's marker, and FspInit requires MemoryDiscovered.
 - The current static scan of eight FV_FSP_M PEI images plus selected FV_BB/FV_FSP_S pre-memory images found no literal PPI2 GUID bytes. This is bounded negative evidence only; dynamic GUID construction, external PPI descriptors/HOBs, and unscanned PEIMs remain possible.
 - Therefore the actual C13E branch (PPI2 success vs PPI1 C8F7 fallback) is still unknown until all pre-memory publishers or a runtime trace are accounted for.
+
+
+## 2027-01-02 CpuMpPei PPI1/PPI2 data-format cross-check
+
+CpuMpPei object c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c:
+- PPI2 GUID at .data offset 0x66E0; PPI1 GUID at 0x6710.
+- Function 0x1A11 queries PPI2 first through helper 0x1990. On success it reads NumberOfCpus at record+0 and CPU records at record+8.
+- On PPI2 EFI_NOT_FOUND it queries PPI1, sets local CPU count to 1, and consumes only the first DWORD of the returned PPI1 buffer as BSP health/BIST. It does not iterate over the extra DWORD copies in VTF's C8F7 payload.
+- CpuMpPei later publishes/reinstalls PPI2 descriptor at 0x67D4 (GUID pointer 0x66E0, interface 0x67E0) through InstallPpi/ReInstallPpi. This is after its MemoryDiscovered + FspInit-marker DEPEX and therefore later than VTF TemporaryRamDone.
+
+This confirms the later consumer's fallback compatibility with the first DWORD of the VTF PPI1 array, while leaving any earlier PPI2 provider and the actual C13E branch unresolved. Detailed trace: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.

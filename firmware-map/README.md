@@ -122,21 +122,21 @@ The current Linux configuration is useful for device enumeration and hardware co
 
 - [WMI0 RAMB/PMIM provenance audit](inventories/wmi0-ramb-pmim-provenance-audit-2027-01-01.md) — section 15 narrows the C56C wrapper context to FSPM_ARCH_UPD.NvsBufferPtr and documents the unresolved +0xF97C address base.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — the VTF's previously unknown GUID is confirmed as `EFI_PEI_CORE_FV_LOCATION_PPI`; its descriptor-list scan selects an FV for the PEI Foundation entry resolver. Runtime selected FV and FSP-M UPD remain unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — correction: the VTF scans for EFI_PEI_CORE_FV_LOCATION_PPI but its static three-entry list does not contain that GUID; the traced no-match path selects BFV/BB1 PEI Core.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — Volume Top's final call matches the PI EFI_PEI_CORE_ENTRY_POINT ABI; its 0x24-byte context matches EFI_SEC_PEI_HAND_OFF layout and it consumes the standard EFI_PEI_CORE_FV_LOCATION_PPI with BFV fallback. Runtime selected FV remains unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — Volume Top's final call matches the PI EFI_PEI_CORE_ENTRY_POINT ABI; its 0x24-byte context matches EFI_SEC_PEI_HAND_OFF. The core-location PPI is absent from the static list, so the no-match path falls back to BFV.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-T TempRamInit outputs resolve the CAR range and PPI-list source at `0xFEF3FFC0`; the VTF copies a fixed three-entry list, fills the first two interface pointers, and the list has no `EFI_PEI_CORE_FV_LOCATION_PPI`, so the static resolver follows BFV fallback.
 
 - [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — correction: VTF copies its static three-entry PPI descriptor template into CAR; the third entry terminates the list and no EFI_PEI_CORE_FV_LOCATION_PPI is present. The initial PEI Core path therefore falls back to BFV/BB1. Later FSP-M MemoryInit dispatch is tracked separately.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — distinguishes the FSP-S FV_INFO PPI published by FSP-M FspInitPreMem from the separate FSP-M measurement-exclusion PPI; the first mechanism exposing FV_FSP_M to the BB1 PEI Core remains unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FspmWrapperPeim in FV_BB publishes both measurement-exclusion metadata and standard FV_INFO for FSP-M. This is the second stage of the FSP-M FV discovery chain.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — instruction-level audit shows both RomLayoutPei FV_INFO routes exclude FSP-M ROML records 6/21 under the observed attributes; the actual FSP-M launch/caller remains unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — RomLayoutPei's direct FV_INFO routes exclude FSP-M ROML records 6/21, but can expose FV_BB via record 4; FspmWrapperPeim in FV_BB then publishes FSP-M FV_INFO.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M ROML records are reconciled against FvBb1Pei's conditional flag writes and RomLayoutPei's initial/MemoryDiscovered gates; direct early FspMemoryInit caller remains unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FvBb1Pei's conditional PcdFspmBaseAddress writer and RomLayoutPei's ROML gates remain relevant to which FSP-M copy the wrapper exposes; actual PCD value at wrapper execution is unknown.
 
-- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — FSP-M supports Dispatch Mode (`ImageAttribute=0x0003`), but the VTF PPI list has no `EFI_PEI_CORE_FV_LOCATION_PPI` and follows BFV fallback to BB1 PEI Core. API Mode remains possible but unconfirmed; the actual caller and any independent FSP-M FV publisher remain unknown.
+- [FSP dispatch boot-path reconstruction](../touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md) — VTF BFV fallback, RomLayoutPei's FV_BB publication, and FspmWrapperPeim's FSP-M FV_INFO PPI form a strong static match to EAS v2.4 §7.2.3 alternate Dispatch Mode. Runtime dispatch and PCD value remain unverified.
 
 - **FSP-M API header decode:** primary/backup complete headers confirm `FspMemoryInit` offsets and matching executable stubs; actual API invocation remains unproven. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
 

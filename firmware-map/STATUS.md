@@ -545,3 +545,12 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - Runtime +0x60=0 and +0x90=0 cause 0xFFC82DCD / 0xFFC82E95 UART records to be gated off; +0xBC=0 causes SPI helper 0xFFC82D1C to return disabled, and caller 0xFFC81A46 skips 0xFFC82FFE. The Bank-A per-index 0xFFC832AD calls are also skipped by the two UART gate values.
 - Correction: do not say caller 0xFFC81A46 proceeds through Bank-B mode-0 handling when +0xBC=0; it branches to exit before calling 0xFFC82FFE.
 - Full field map and evidence: touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md.
+
+ 
+### FSP-T debug callback resolves to legacy COM1 (2027-01-02)
+
+- Runtime UPD +0xB4 = 0xFFFFBA0F.
+- VTF thunk 0xFFFFBA0F forwards message pointer/length in ECX/EDX to 0xFFFFC293.
+- 0xFFFFC293 polls COM1 line-status port 0x3FD bit 0x20 and writes message bytes to data port 0x3F8.
+- UPD +0x8C=1 (LPC UART debug enable), +0x8D=0x02 (UART interface bit), +0x8F=0 (ISA base 0x3F8).
+- **Confirmed:** configured FSP debug callback is a legacy COM1 output routine. **Unknown:** whether FSP-T invokes it or the board routes COM1 externally.

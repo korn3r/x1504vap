@@ -275,3 +275,18 @@ Source image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e
 **Unknown:** semantic type and producer of the fourth-argument object; whether it is populated from a HOB, PPI, hardware memory map, or private FSP structure; actual runtime contents and InstallPeiMemory arguments; whether the call succeeds. The present static trace does not justify naming the record format as EFI_MEMORY_DESCRIPTOR.
 
 **Next static target:** trace the caller of `0xFFB572B1` and the origin of its fourth argument, then inspect `0xFFB5414E`'s return/output contract. Do not infer the InstallPeiMemory range from PD_M StackBase/StackSize.
+
+
+## Recursive InstallPeiMemory range-builder clarification (2027-01-02)
+
+The call at `0xFFB572C7` to `0xFFB54EFD` is recursive: `0xFFB54EFD` is the enclosing routine's own entry, and the recursive call occurs inside that same routine. This corrects any interpretation that `0xFFB54EFD` is an independently called external helper.
+
+At `0xFFB572C7`, the fourth argument is pushed from the current routine's stack-local state (`push DWORD PTR [esp+0x2C]` in the call sequence), not directly from an independently identified external caller argument. The function's local state is modified along multiple range-processing paths before this recursive call. An earlier initialization in this routine stores the value loaded from global address `0xFFBD3FB0` into a stack local at `0xFFB54FE8–0xFFB54FEF`; however, stack offsets are affected by subsequent pushes/calls and this alone does not establish that the value passed as recursive argument four is still that original global value.
+
+The recursive frame then treats its fourth argument as the object used by the type-`0x11` branch to read `MemoryLength` at +0x44 and `MemoryBegin` at +0x50/+0x54. Thus the range object is propagated/constructed through recursive range processing. Its exact origin, whether it is always `0xFFBD3FB0`, and the meaning of that global remain unproven.
+
+**Confirmed:** self-recursive call `0xFFB572C7 -> 0xFFB54EFD`; recursive argument four is sourced from the current stack-local state; routine has a global-derived local initialization from `[0xFFBD3FB0]` at `0xFFB54FE8–0xFFB54FEF`.
+
+**Unknown:** exact stack-slot lineage at the recursive call after intervening stack adjustments; whether the recursive argument equals `[0xFFBD3FB0]` or a transformed object; global `0xFFBD3FB0`'s contents/meaning; final runtime range and InstallPeiMemory result.
+
+Next step is to resolve `0xFFBD3FB0` in the FSP-S image's data/relocation map and trace all references to that global, then do a stack-delta-aware dataflow through the range-building branches. Do not equate this object with PD_M StackBase/StackSize or an EFI memory descriptor yet.

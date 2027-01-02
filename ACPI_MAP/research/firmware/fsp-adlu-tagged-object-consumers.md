@@ -257,3 +257,21 @@ Source: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73
 ### Correction to 2026-12-30 scoped audit
 
 The earlier statement in `touchpad/ffs-ppi-consumers-2026-12-30/depex-2026-12-30/fsp-notify-phase-depex/provider-scan/BIOSGUARD-66F0C42D-CREATEHOB-CANDIDATE-AUDIT-2026-12-30.md` that no direct callsite to the `0xFFB4888D` wrapper was found is superseded by this callsite at `0xFFB552F2`. The wrapper's own call to PEI Services slot `+0x44` was correctly distinguished from CreateHob slot `+0x34`; the missed direct caller is the correction.
+
+## InstallPeiMemory input-structure provenance follow-up (2027-01-02)
+
+Further inspection of the same SiInitPreMemFsp disassembly narrows the source chain but does not yet identify the semantic producer of the object passed to InstallPeiMemory.
+
+Source image SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; disassembly path: `FW_DUMP/objdump-archive/objects/a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3/disassembly.asm`.
+
+- `0xFFB572B1` calls helper `0xFFB5414E`, passing a pointer to a caller-local buffer at approximately `[ESP+0x35A8]`.
+- It then calls `0xFFB54EFD` at `0xFFB572C7`, passing four stack arguments. The first is a pointer to a nearby caller-local buffer (`[ESP+0x35B0]` before the call); the other arguments are forwarded from the caller's stack/register state.
+- `0xFFB54EFD` allocates a 0x22C-byte local frame, calls `0xFFB549C0` with a pointer argument, then processes the resulting records. The record walker in `0xFFB549C0` uses a 0x1D-byte stride and reads 64-bit address/length-like pairs at record offsets including +0x00/+0x04 and +0x10/+0x14.
+- Later in `0xFFB54EFD`, the type-`0x11` branch obtains the InstallPeiMemory range from a separate pointer held in its fourth incoming argument: low/high MemoryBegin at object +0x50/+0x54; low MemoryLength at +0x44, with high DWORD explicitly zero. The non-type-0x11 branch derives the range through arithmetic over local 64-bit values.
+- Therefore the pointer walked by `0xFFB549C0` must not yet be conflated with the type-`0x11` object supplying `InstallPeiMemory` arguments. They are passed through distinct call arguments in this routine. Their relationship, if any, remains unknown.
+
+**Confirmed:** `0xFFB572B1 -> 0xFFB5414E`; `0xFFB572C7 -> 0xFFB54EFD`; `0xFFB54EFD -> 0xFFB549C0`; 0x1D-byte record traversal; separate fourth-argument object used by the type-0x11 InstallPeiMemory branch.
+
+**Unknown:** semantic type and producer of the fourth-argument object; whether it is populated from a HOB, PPI, hardware memory map, or private FSP structure; actual runtime contents and InstallPeiMemory arguments; whether the call succeeds. The present static trace does not justify naming the record format as EFI_MEMORY_DESCRIPTOR.
+
+**Next static target:** trace the caller of `0xFFB572B1` and the origin of its fourth argument, then inspect `0xFFB5414E`'s return/output contract. Do not infer the InstallPeiMemory range from PD_M StackBase/StackSize.

@@ -370,3 +370,41 @@ The PPI2 interface method at RVA `0x67D` separately checks FspMode. Its API-mode
 - **Confirmed:** FspMode 1 / Dispatch Mode bypasses this InstallPpi call in the reviewed entry path.
 - **Unknown:** runtime FspMode, PD_S+0x688 default/runtime value, producer/format of its payload, and whether the conditional InstallPpi succeeds.
 - **Timing:** even the API-mode publication is after MemoryDiscovered due FspInit DEPEX, so it remains too late for VTF TemporaryRamDone PPI2 lookup on standard PEI order.
+
+## Raw PD_S primary/backup field verification (2027-01-02)
+
+User-side extraction and byte inspection verified the static raw PD_S section in both FV_FSP_S and FV_FSP_S_BACKUP.
+
+Exact paths:
+- Primary: `11 -- FV_FSP_S.dump/0 8C8CE578-8A3D-4F1C-9935-896185C32DD3/0 3417F275-4CF1-42D8-A0C3-B3F60779DF4D/1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/2 E3CD9B18-998C-4F76-B65E-98B154E5446F/0 Raw section/body.bin`
+- Backup: same nested path under `20 -- FV_FSP_S_BACKUP.dump`.
+- Both files: 4,200 bytes (`0x1068`), SHA-256 `817f8176fa240cda14c2bdb31fd36bd90bb3bf0dab4256268c6dc44ff161c7b4`; `cmp` exit 0.
+
+DWORDs:
+- `PD_S+0x680 = 0x00000000`
+- `PD_S+0x684 = 0x00080000`
+- `PD_S+0x688 = 0x00000000` (conditional PPI2 record-payload pointer)
+- `PD_S+0x68C = 0x00000000` (separate 5CB9 proxy source pointer)
+- `PD_S+0x690 = 0`, `+0x694 = 0`, `+0x698 = 0`
+- `PD_S+0x69C = 0x00A00000`
+
+The 32-byte raw window `+0x680..+0x69F` is identical in primary and backup:
+`00 00 00 00 00 00 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 A0 00`.
+
+### Consequences
+
+- **Confirmed:** the static raw PD_S template does not supply a non-NULL PPI2 payload pointer at +0x688.
+- **Confirmed:** the static raw PD_S template also does not supply the 5CB9 source pointer at +0x68C.
+- **Confirmed:** primary and backup PD_S raw templates are byte-identical.
+- **Not established:** runtime PD_S contents. FspInit may select a CoreStack-provided pointer at `CoreStack+0x34`, or fallback to `FSP_INFO_HEADER.ImageBase + CfgRegionOffset`; the selected runtime object could be modified or be a different instance from this extracted raw section.
+- **Implication:** in FspMode 0/API mode, FspInit's conditional PPI2 InstallPpi at RVA `0x87A–0x888` is skipped if the selected runtime `PD_S+0x688` remains zero. The static raw template alone therefore does not establish that FspInit publishes PPI2.
+- The PPI2 interface method at RVA `0x67D` dereferences `[PD_S+0x688]` and reads its first DWORD as the CPU record count. The publisher's nonzero gate is therefore important: it prevents publication when the static/default payload pointer is absent.
+
+### Next unresolved provenance
+
+The next target is the selected runtime PD_S pointer, not merely the raw section:
+1. Determine the actual FSP-S `FSP_INFO_HEADER.CfgRegionOffset/CfgRegionSize` and whether its fallback points to this raw PD_S section or another config object.
+2. Trace the value supplied at `CoreStack+0x34` when FSP-S FspInit runs, and identify any writer/copy/patch of `PD_S+0x688`.
+3. Audit writes to the selected PD_S configuration object before FspInit's conditional InstallPpi.
+
+Do not infer that zero raw bytes prove zero runtime bytes.

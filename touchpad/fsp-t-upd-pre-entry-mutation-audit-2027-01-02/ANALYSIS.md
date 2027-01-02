@@ -618,3 +618,40 @@ The additional store at 0xFFB3072B is not another creator: it is inside 0xFFB306
 FSP-S FspInit at RVA 0x685 uses FspMode=0 to select SiliconInitUpdPtr/PD_S; FspMode=1 selects SEC Platform Information PPI1 lookup. Therefore PPI1 is required only by the Dispatch-mode branch. Actual target mode remains unresolved pending proof of the FSP-M API-vs-dispatch route.
 
 Full address-level evidence is in ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md.
+
+
+## 2027-01-02 VTF consumer correction: SEC Platform Information PPI1/PPI2 are queried before PEI Core entry
+
+The earlier raw-GUID census noted a hit for PPI1 in the VTF image but did not yet classify its use. The hit is a consumer-side lookup key, not a provider descriptor.
+
+VTF source: FW_DUMP/fvbb1-full-disasm/volume-top-full.asm.
+
+GUID constants in VTF .data (VA):
+- 0xFFFFE180: 9E9F374B-8F16-4230-9824-5846EE766A97 (EFI_SEC_PLATFORM_INFORMATION2_PPI).
+- 0xFFFFE190: 6F8C2B35-FEF4-448D-8256-E11B19D61077 (EFI_SEC_PLATFORM_INFORMATION_PPI).
+- 0xFFFFE1C0: 52888EAE-5B10-47D0-A87F-B822ABA0CAF4 (EFI_PEI_CORE_FV_LOCATION_PPI).
+
+Callsites:
+- 0xFFFFC155 passes GUID pointer 0xFFFFE180 to helper 0xFFFFC091.
+- 0xFFFFC1B8 passes GUID pointer 0xFFFFE190 to the same helper.
+- 0xFFFFBC67 passes GUID pointer 0xFFFFE1C0 to the FV-location PPI search.
+
+Helper 0xFFFFC091:
+- Uses the supplied PEI Services-like table pointer and calls LocatePpi through table slot +0x20.
+- If LocatePpi succeeds, it invokes the returned PPI's sole method.
+- It uses the standard StructureSize / NULL-buffer query, handles EFI_BUFFER_TOO_SMALL (0x80000005), allocates a pool buffer, and retries.
+- If the requested PPI is not found, it returns EFI_NOT_FOUND (0x8000000E).
+
+VTF order:
+1. Query EFI_SEC_PLATFORM_INFORMATION2_PPI (PPI2).
+2. On EFI_NOT_FOUND, query EFI_SEC_PLATFORM_INFORMATION_PPI (PPI1).
+3. Pass any returned record data into subsequent VTF processing/copy helpers; the exact semantic use of every returned field remains under analysis.
+
+This is direct proof that VTF is a consumer of both SEC Platform Information PPIs before its PEI Core handoff. It is not proof that VTF publishes either PPI. The static three-entry SEC handoff descriptor template at 0xFFFFE118 remains distinct and does not contain these GUIDs.
+
+Provider implication:
+- If either PPI is found, it must already be present in the temporary SEC/PEI-services PPI database visible to VTF at this stage.
+- The full-image GUID census still has not identified a separate static InstallPpi provider for PPI1 or PPI2. Their original provider and runtime availability remain unknown.
+- The VTF helper explicitly tolerates EFI_NOT_FOUND, so the existence of the lookup does not prove either PPI is installed on every boot.
+
+This explains the VTF GUID hits and strengthens the evidence that the SEC PPI pair is a shared handoff contract: VTF consumes PPI2/PPI1; CpuMpPei later consumes PPI2/PPI1; CpuDxe consumes GUID HOBs named with those GUIDs.

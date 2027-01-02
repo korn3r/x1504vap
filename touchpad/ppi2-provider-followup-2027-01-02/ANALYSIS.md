@@ -685,3 +685,21 @@ The runtime dump instead contains `0xFFB30094` at `+0x64`, with `+0x68` equal to
 - **Not established:** whether the full object is byte-for-byte unchanged from PEI; whether the `+0x58` target remains a valid TempRamInit UPD/PPI interface; whether the `+0x64` pointer is currently consumed as FspInfoHeader; and which exact PEIM/API branches executed. The capture is after OS handoff.
 
 Next useful read-only investigation: inspect the target range around `0x5DD7A480` only after checking its current EFI/Linux memory-map classification, and trace the runtime writer/consumer of the `+0x64` slot. Do not write to the pointer slot or pointee.
+
+
+## 2027-01-02 runtime dereference of FSP_GLOBAL_DATA.TempRamInitUpdPtr
+
+The user read the DWORD at `FSP_GLOBAL_DATA` offset `+0x58` from the current Linux boot. The object base was `0x5DD51C00`; the field contained `0x5DD7A480`. The target was checked against the current `/sys/firmware/memmap` and falls inside `System RAM` range `0x00100000-0x6A1FAFFF`.
+
+A read-only `/dev/mem` read of 0x40 bytes at `0x5DD7A480` returned:
+
+    5DD7A480: 41 44 4C 55 50 44 5F 54 02 00 00 00 00 00 00 00
+    5DD7A490: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    5DD7A4A0: 01 00 00 00 20 00 00 00 00 00 00 00 00 00 00 00
+    5DD7A4B0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+**Confirmed:** `FSP_GLOBAL_DATA+0x58` points to readable System RAM whose first eight bytes are ASCII `ADLUPD_T`. This directly identifies the runtime target as an `ADLUPD_T` structure (TempRamInit UPD). It confirms the field's practical role in this captured Dispatch Mode object, not just a static offset interpretation.
+
+The first 0x40 bytes are consistent with the previously extracted raw PD_T/ADLUPD_T template at a glance (signature, revision byte 2, and DWORD values at +0x20/+0x24 matching the visible `1` and `0x20` pattern), but a byte-for-byte comparison has not yet been performed. Do not claim the entire runtime UPD equals any one of the primary/backup VTF templates. The VTF templates differ at 15 offsets and runtime modifications remain possible.
+
+**Next evidence needed:** read the full 0xE0-byte structure from the current pointer in one read-only operation, calculate SHA-256, and compare bytewise against all three embedded VTF UPD blocks and `FW_DUMP/raw/FSP/PD_T-primary.bin`. Record exact differing offsets. Do not write to the UPD or FSPD object.

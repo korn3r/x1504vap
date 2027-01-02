@@ -1234,7 +1234,7 @@ Evidence classification:
 At `0xFFB56926–0xFFB56934`, the code calls the PEI LocatePpi helper with GUID bytes at TE file offset `0x9514C` (data VA `0xFFBCE230`):
 - Raw bytes: `3a 5a 4d 82 92 af 0c 4c 9f 19 19 52 6d ca 4a bb`.
 - EFI_GUID: `824d5a3a-af92-4c0c-9f19-19526dca4abb`.
-- This is an unidentified/private PPI GUID in the reviewed image. The LocatePpi call occurs after the earlier `0xFFB565EC` consumer call, so it is **not evidence** that this GUID provides the already-used service-table pointer.
+- This GUID is standard Intel FSPM_ARCH_CONFIG_PPI (defined for FSP-M Dispatch Mode); this later LocatePpi is distinct and does not prove it provides the earlier service-table pointer. The LocatePpi call occurs after the earlier `0xFFB565EC` consumer call, so it is **not evidence** that this GUID provides the already-used service-table pointer.
 
 Unknowns:
 - Exact producer/initializer of `[Context+0x14784]`.
@@ -2361,7 +2361,7 @@ Image: `FspInitPreMem`, TE SHA-256 `ccbf5109120b3c67d1aeffd522b6b178ee110209939d
   - byte `+0x00 = 1`;
   - DWORD `+0x04 = [EDI+0x24]`;
   - DWORD `+0x08 = [EDI+0x30]`.
-- It allocates a 12-byte PPI descriptor at `0xFFBD7142–0xFFBD715A`, sets Flags `0x80000010`, GUID pointer `0xFFBDC388` (private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`), and interface pointer to the new object; InstallPpi wrapper call at `0xFFBD715D`.
+- It allocates a 12-byte PPI descriptor at `0xFFBD7142–0xFFBD715A`, sets Flags `0x80000010`, GUID pointer `0xFFBDC388` (standard FSPM_ARCH_CONFIG_PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB`), and interface pointer to the new object; InstallPpi wrapper call at `0xFFBD715D`.
 - Thus the published PPI's two pointer fields are copied from offsets `+0x24` and `+0x30` of the descriptor-backed buffer. The buffer itself is relocated/copied before those fields are read.
 - The consumer `SiInitPreMemFsp` loads only interface DWORD `+0x04` into EBP at `0xFFB56943`; no use of interface DWORD `+0x08` has yet been tied to the BDAT callback path.
 
@@ -2487,7 +2487,7 @@ FSP-S `FspInit` independently validates the object at shared-context `+0x5C` as 
 
 Therefore the selected FSP-M configuration region is the `ADLU/PD_M)-tagged data object. Its full formal UPD typedef remains unknown, but the FSP header field use and copy length match the standard FSP configuration-region/UPD mechanism.
 
-FspInitPreMem builds private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` from the copied PD_M region:
+FspInitPreMem builds standard FSPM_ARCH_CONFIG_PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` from the copied PD_M region:
 - PPI interface `+0x04 = [PD_M_copy+0x24]`.
 - PPI interface `+0x08 = [PD_M_copy+0x30]`.
 - SiInitPreMemFsp loads interface `+0x04` into EBP at `0xFFB56943` and uses it as the large MRC/BDAT context pointer.
@@ -3014,7 +3014,7 @@ The earlier negative statement that no direct callsite to this wrapper was found
 ### Correction: C56C effective-address base belongs to the NvsBufferPtr context (2027-01-01)
 
 The prior private-service-table analysis described `[Context+0xF97C] + offset` as a generic context-derived address. Cross-reference with the FSP-M UPD provenance chain now narrows the context pointer:
-- The context argument is obtained from private PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` interface `+0x04).
+- The context argument is obtained from standard FSPM_ARCH_CONFIG_PPI `824D5A3A-AF92-4C0C-9F19-19526DCA4ABB` interface `+0x04).
 - That interface field is copied from PD_M `+0x24`.
 - PD_M `+0x24` is `FSPM_ARCH_UPD.NvsBufferPtr`; the firmware default is zero.
 - Thus the wrappers consume the NvsBufferPtr buffer as their context object. They read its DWORD at `+0xF97C), add the caller-supplied offset, and pass the effective address to the copied C56C memory-access callback.

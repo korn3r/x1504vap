@@ -174,3 +174,18 @@ UEFI Shell reads at 0x5E251000 and 0x5E251C00 each returned a repeating 32-byte 
 The old target's Linux bytes therefore match the supplied Shell bytes; the earlier Linux all-FF result is from a different capture and is not representative of this read pair. The current Timer 2 comparator value is now a different address, 0x5DB51C00. Its contents have not yet been inspected.
 
 Caveat: this is a same-boot handoff comparison only if the user did not reset between the Shell and Linux captures. No writes were performed. Do not infer the meaning of the repeating pattern or the ownership/lifetime of either target from these reads alone.
+
+
+## Same-boot HPET Timer 2 pointer change; new target is FSPD (2027-01-02)
+
+The user explicitly confirmed the UEFI Shell and Linux captures were from the same boot, with Shell exited via `exit` and no reset.
+
+- Shell: Timer 2 comparator low/high `0x5E251C00/0`; reads at `0x5E251000` and `0x5E251C00` returned repeating bytes `00 00 00 FF`.
+- Linux after Shell exit: old addresses `0x5E251000`, `0x5E251004`, `0x5E251C00`, `0x5E251C04` read as `0xFF000000`; `dd` reproduced the same byte pattern.
+- Linux HPET Timer 2 comparator now reads `0x5DB51C00/0`.
+- New target `0x5DB51C00` is a valid `FSPD` signature (`0x44505346`). `+0x04=0`, `+0x10=0xD000`, `+0x14=0x100`, hence byte `+0x15=1` (Dispatch Mode), `+0x16=0`; `+0x58=0x5DB7A480`.
+- `dd if=/dev/mem` confirms the same signature/initial bytes.
+
+This is direct same-boot evidence that the numeric Timer 2 comparator pointer changed across the Shell-to-Linux handoff, from `0x5E251C00` to `0x5DB51C00`, and that the post-handoff target is a readable FSPD object in Dispatch Mode. The old target's tested bytes remained `00 00 00 FF` across the handoff.
+
+The writer/timing/reason for the comparator change are unknown. Do not assume the new object is the same allocation moved, a copy of the old one, or a fresh initialization without further evidence. `/proc/iomem` grep produced no line for `5db51`, but direct reads succeeded; the grep result is not proof of absence. Full 0x198-byte FSPD and target UPD captures remain outstanding. No writes were performed.

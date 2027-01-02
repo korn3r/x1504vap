@@ -862,7 +862,7 @@ At 0xFFC803D0:
   - P-0x34: DWORD 0.
 - Control then returns through the saved continuation in MM7 to 0xFFC805BC and the TempRamInit return path.
 
-This proves that FSP-T TempRamInit writes structured/tagged data at the top of the same TempRam range whose end pointer VTF publishes through PPI 2F3962B2... and whose trailer PPI1 C8F7 later reads. It is a concrete candidate writer, but the exact PPI1 payload/trailer relationship is not yet proven:
+This proves that FSP-T TempRamInit writes structured/tagged data at its internal top-of-range. A later VTF routine at 0xFFFFB0B8 resets ESP to the TempRamEnd returned by FSP-T and writes a new record before PEI Core entry. The FSP-T MCUD/PER0 record is therefore not the established source of the bytes returned by PPI1 C8F7; see the later correction section.
 - C8F7 reads a DWORD count at P-0x10 and copies count*4 bytes from P-0x10-count*4.
 - The FSP-T MCUD/PER0 stack writes above are at the same end pointer, but the runtime value at P-0x10 and any subsequent writes before C8F7 executes have not been observed.
 - Do not equate MCUD or PER0 with the PPI1 record until the dynamic count and source bytes are reconciled.
@@ -872,3 +872,84 @@ This proves that FSP-T TempRamInit writes structured/tagged data at the top of t
 PI 1.8A defines EFI_SEC_PLATFORM_INFORMATION_RECORD as the health-flags union for the BSP on IA32; the PPI1 method returns this record using StructureSize/EFI_BUFFER_TOO_SMALL semantics. The IA32 record is one UINT32 (4 bytes). C8F7's count*4 copy size is compatible with a one-DWORD record when the runtime count at P-0x10 is 1, but the static code does not establish that value. PPI2's multi-CPU record is a separate structure containing NumberOfCpus and per-CPU CpuLocation + InfoRecord entries.
 
 Reference: UEFI PI Specification 1.8A, SEC Platform Information PPI, https://uefi.org/sites/default/files/resources/PI_Spec_1_8_A_final_2024.03.05.pdf (I-12.3.1 and related definitions).
+
+
+## 2027-01-02 resolution: VTF B0B8 writes the exact variable-length payload consumed by PPI1 C8F7
+
+The previous FSP-T MCUD/PER0 writer candidate is superseded for the PPI1 payload. The actual record is built by VTF after TempRamInit returns and before PEI Core entry.
+
+### Reset EAX capture
+
+At the VTF entry:
+- 0xFFFFAED8: FINIT.
+- 0xFFFFAEDA: MOVD EAX, MM0.
+This captures the incoming EAX value before VTF executes the PCI reset check, RDTSC, or other register-clobbering setup. On IA32 this is the reset BIST/health-flags value conveyed by EFI_SEC_PLATFORM_INFORMATION_RECORD.
+
+The following instructions at 0xFFFFAEFA-0xFFFFAF00 execute RDTSC and save timestamp halves in MM5 and MM6. MM0 remains the captured reset EAX value.
+
+### TempRamInit return continuation
+
+VTF FSP-T transfer at 0xFFFFB011 jumps to the selected TempRamInit entry. Its synthetic return address is 0xFFFFB013. On return:
+- 0xFFFFB013 accepts status 0 or EFI_NOT_FOUND (0x8000000E); other statuses enter the failure loop at 0xFFFFB031.
+- For EFI_NOT_FOUND it normalizes EAX to zero.
+- 0xFFFFB021 sets ESP from EDX, aligns it to 4 bytes, then pushes EDX, ECX, EAX.
+- 0xFFFFB02C calls VTF helper 0xFFFFB0B8.
+
+At B0B8:
+- [ESP+4] is status EAX.
+- [ESP+8] is TempRamBase (ECX).
+- [ESP+0xC] is TempRamEnd (EDX).
+- B0B8 calls B9B8 with those values while preserving the original registers, then resets ESP to TempRamEnd.
+
+This is the same TempRamEnd pointer exposed by the VTF E118 PPI descriptor for GUID 2F3962B2...: BA1C sets that interface to SEC handoff TemporaryRamBase + TemporaryRamSize, which equals ECX + (EDX-ECX) = EDX.
+
+### Exact payload layout written by B0B8
+
+Let P = TempRamEnd = EDX at B0B8 entry. B0B8 performs:
+1. Push status EAX at P-0x04.
+2. Save EBP = P-0x04.
+3. Push TempRamBase ECX at P-0x08.
+4. Push TempRamEnd EDX at P-0x0C.
+5. Execute CPUID leaf 1; compute N = max(1, (EBX >> 16) & 0xFF).
+6. Push N at P-0x10.
+7. Loop N times, each time MOVD MM0,EAX and PUSH EAX. The N DWORD values occupy P-0x14 through P-0x10-(4*N), all equal to the reset EAX value captured at VTF entry.
+8. Push MM5/MM6 timestamp values and reset-vector metadata below the payload; these are outside the byte range returned by C8F7.
+
+Thus:
+- DWORD [P-0x10] = N.
+- Payload start = P-0x10-(N*4).
+- Payload length = N*4 bytes.
+- Payload = N repeated copies of the initial reset EAX/MM0 value.
+
+### Exact match to PPI1 method C8F7
+
+C8F7:
+- Locates PPI 2F3962B2... and obtains P = TempRamEnd.
+- Reads DWORD [P-0x10].
+- Multiplies it by 4.
+- Returns EFI_BUFFER_TOO_SMALL with the required size if the caller buffer is too small.
+- Otherwise copies exactly N*4 bytes from P-0x10-(N*4).
+
+This is an exact static address/size/dataflow match with B0B8's count and repeated-MM0 payload. The PPI1 payload writer is therefore VTF B0B8, not the earlier FSP-T MCUD/PER0 writer.
+
+### Record semantics and standards caveat
+
+PI 1.8A defines EFI_SEC_PLATFORM_INFORMATION_RECORD for IA32 as a 32-bit EFI_HEALTH_FLAGS union carrying reset/BIST health state for the BSP. PPI2's standard multi-CPU record instead contains NumberOfCpus and an array of per-CPU records, each with CpuLocation plus InfoRecord.
+
+The VTF PPI1 method returns N DWORDs (N from CPUID.1 EBX[23:16], minimum 1), all copied from the single reset EAX value captured in MM0. This is a vendor-specific variable-length extension of the PPI1 data path, not the standard one-DWORD BSP record shape when N > 1. It is also not a standard PPI2 record because it has no per-CPU CpuLocation fields.
+
+Do not infer that the repeated value is a distinct BIST result for every logical processor: the code duplicates the one captured reset EAX value N times. The exact consumer interpretation of this vendor-specific array remains to be checked in FSP-S consumers.
+
+### Consequence for the earlier FSP-T candidate
+
+FSP-T TempRamInit does write MCUD/PER0-tagged data at its internal stack top. However, after FSP-T returns, VTF B0B8 resets ESP to TempRamEnd and overwrites the PPI1 read window with:
+- TempRamEnd-0x10 count N;
+- N copies of reset EAX immediately below that count.
+
+C8F7 reads this later VTF-built payload. The earlier MCUD/PER0 values are not the source of the C8F7 buffer.
+
+### Remaining open point: PPI2 availability before TemporaryRamDone
+
+PEI Foundation has a pre-memory dispatcher phase before the memory-installed/TemporaryRamDone transition. Thus a pre-memory PEIM could still publish PPI2 9E9F374B... before C13E runs. CpuMpPei is too late because its DEPEX requires MemoryDiscovered and FspInit's marker. A bounded raw-section scan of the eight identified FV_FSP_M PEI images and selected FV_BB/FV_FSP_S pre-memory images found no literal PPI2 GUID bytes; this does not exclude dynamic GUID construction, an unscanned PEIM, or a PPI supplied through an external descriptor/HOB. Therefore C13E's actual branch (PPI2 vs PPI1 fallback) remains unknown.
+
+Reference for the standard structures: UEFI PI Specification 1.8A, SEC Platform Information PPI and PPI2, https://uefi.org/specs/PI/1.8A/V1_Additional_PPIs.html.

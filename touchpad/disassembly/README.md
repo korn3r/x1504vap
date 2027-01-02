@@ -456,3 +456,12 @@ The GUID `268F33A9-CCCD-48BE-8817-86053AC32ED6` is the standard `PEI_SMM_ACCESS_
 - **NvmeUnlockPei S3 gate (2026-12-30):** TE entry RVA 0x349 jumps to 0xFFCB343C, calls GetBootMode (+0x28), and exits unless boot mode is 0x11 (`BOOT_ON_S3_RESUME`). Its SMM Access lookup uses LocatePpi Instance=0. Since S3Pei's provider is deferred until End-of-PEI → FspSiliconInitDonePpi, FspWrapperPeim is the only identified provider available early enough if it is dispatched and the conditional lookup path is reached. DEPEX/FV exposure still need direct extraction. See `touchpad/ffs-ppi-consumers-2026-12-30/ANALYSIS.md`.
 
 - **FSP-T API-entry distinction (2027-01-01):** the TE `AddressOfEntryPoint` at RVA `0x644` maps to VA `0xFFC80614` and disassembles as `jmp $`; this is not the FSP API `TempRamInit()` entry. The API entry is selected by `FSP_INFO_HEADER.TempRamInitEntryOffset` (raw header offset `0x30`). The 152-byte primary/backup header hashes are `62bad084...` and `e47b3314...`; exact offsets still require decoding. `primary-entry.asm` begins at VA `0xFFC80834`, which is neither the TE entry nor yet a confirmed API entry. See `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md`.
+
+
+### FspmWrapperPeim — corrected two-PPI inventory (2027-01-02)
+
+The primary TE SHA fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e publishes two distinct PPIs:
+- Measurement-exclusion PPI GUID 6E056FF9-C695-4364-9E2C-6126F5CEEAAE at 0xFFCA6510–0xFFCA6527.
+- Standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI GUID 49EDB1C1-BF21-4761-BB12-EB0031AABB39 at 0xFFCA6677–0xFFCA668F. Interface: FFS2 format, FvInfo=PcdFspmBaseAddress, FvInfoSize=[base+0x20], ParentFvName/ParentFileName NULL.
+
+Both use InstallPpi wrapper 0xFFCA65E6 / PEI Services slot +0x18. The second PPI is the FSP-M FV discovery publication. Full field-level analysis: touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.

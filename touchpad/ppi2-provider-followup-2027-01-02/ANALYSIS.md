@@ -61,3 +61,63 @@ No earlier PPI2 provider has been identified by this scan. The current best-supp
 1. Audit actual InstallPpi/ReInstallPpi candidates in pre-memory PEIMs, validating PEI Services table provenance and tracing descriptor argument construction. Raw `[reg+0x18]` pattern matches alone are not sufficient: many are unrelated interface methods.
 2. Prioritize descriptor-producing paths in `PlatformInitPreMem`, `PlatformInitAdvancedPreMem`, `SiliconPolicyPeiPreMem`, `BootGuardPei`, `IsRecovery`, `IsSecRecoveryPEI`, and FSP-M wrappers.
 3. If no dynamic publisher is found, record the PPI1 fallback as the leading static interpretation, not a runtime-confirmed branch.
+
+## InstallPpi descriptor-decode follow-up (2027-01-02)
+
+### Input artifact
+- `touchpad/ppi2-provider-followup-2027-01-02/installppi-descriptor-decode-2027-01-02.jsonl`
+- Git blob SHA: `b4d867328ef694fe325555d7f253d62212444dc3`
+- 261 JSONL records; all parse successfully.
+- Status counts:
+  - `DESCRIPTOR_DECODED`: 90
+  - `DESCRIPTOR_NOT_IN_IMAGE_SECTIONS`: 87
+  - `NO_STATIC_DESCRIPTOR_ARGUMENT`: 84
+- No record contains literal target PPI2 GUID `9E9F374B-8F16-4230-9824-5846EE766A97`.
+
+### Relevant candidate groups
+
+| Module | Candidate count (primary/backup rows) | Decoder result |
+|---|---:|---|
+| PlatformInitPreMem | 14 | 2 no-static-argument rows; 12 unresolved small/immediate descriptor values |
+| PlatformInitAdvancedPreMem | 14 | 4 no-static-argument rows; 10 unresolved small/immediate values |
+| SiliconPolicyPeiPreMem | 34 | 2 no-static-argument rows; 32 unresolved small/immediate values |
+| FspmWrapperPeim | 2 | no-static-argument |
+| FspInitPreMem | 2 | no-static-argument |
+| FspGlobalDataInitPei | 2 | no-static-argument |
+| SiInitPreMemFsp | 6 | no-static-argument |
+| PEI Core (FV_BB1 and FSP-M copies) | 6 | no-static-argument |
+| NbPei | 6 | 3 decoded descriptors per image copy; GUIDs are B6EC423C..., 9CE4D938..., 71A8917B..., none PPI2 |
+| SbPei | 8 | 4 decoded descriptors per image copy; GUIDs DB75358D..., C5CBDBEA..., EF398D58..., 95E8152B..., none PPI2 |
+| IsRecovery | 8 | 4 decoded descriptors per image copy; GUIDs F13DA2ED..., 17EE496A..., 6512CEC3..., 2A6E902B..., none PPI2 |
+| BootGuardPei | 4 | two decoded GUIDs 4C860CB3... and 6EE1B483..., none PPI2 |
+| IsSecRecoveryPEI | 2 | GUID 17EE496A..., not PPI2 |
+| RomLayoutPei | 6 | one decoded GUID 17EE496A...; remaining candidates unresolved/no-static |
+| Volume Top File | 1 | loaded-slot-then-call-eax at `0xFFFFBD5C`; no static descriptor argument (this is not evidence of InstallPpi) |
+
+### Important interpretation limits
+
+- These rows are scanner candidates, not independently confirmed calls to PEI Services InstallPpi/ReInstallPpi. The decoder's input contains `candidate_kind=direct-call-candidate` and one `loaded-slot-then-call-eax`; the call target and receiver provenance must still be checked in disassembly.
+- `DESCRIPTOR_NOT_IN_IMAGE_SECTIONS` does not mean a valid dynamic descriptor. Many reported descriptor values are small constants such as `0x53`, `0x129`, `0x16E`, `0x126`, `0xB2`, `0xC7`, or `0x50000015`; these are not plausible image-local descriptor pointers without additional relocation/base context and are likely ABI/argument-position false positives.
+- `NO_STATIC_DESCRIPTOR_ARGUMENT` is also ambiguous: it may represent a dynamic pointer in a register/stack slot, an indirect wrapper, or a false candidate. No inference about dynamic PPI publication is justified from this status alone.
+- Decoded descriptors in NbPei/SbPei/IsRecovery/BootGuardPei/IsSecRecoveryPEI/RomLayoutPei are not the target PPI2 GUID. Their actual installation path/timing is not established by this table.
+- The PPI2 GUID scan remains the bounded literal-byte result documented above. This descriptor decode adds no identified early PPI2 provider.
+
+### Next disassembly triage
+
+1. Inspect the call-site basic blocks for `PlatformInitPreMem` and `PlatformInitAdvancedPreMem`, starting with no-static-argument candidates:
+   - `PlatformInitPreMem`: `0xFFC94045` (backup `0xFF946045`)
+   - `PlatformInitAdvancedPreMem`: `0xFFC9F6F5`, `0xFFC9FAD8` (backup `0xFF9516F5`, `0xFF951AD8`)
+2. Inspect `SiliconPolicyPeiPreMem` no-static-argument candidates `0xFFCB707D` / `0xFF96907D`.
+3. For each, validate:
+   - actual call target resolves to PEI Services table slot InstallPpi/ReInstallPpi, not an arbitrary object method;
+   - PEI Services table pointer provenance (SIDT/IDT-derived or known PEI Services pointer);
+   - descriptor pointer construction and whether GUID bytes/pointer can be runtime supplied;
+   - module DEPEX / phase relative to MemoryDiscovered and TemporaryRamDone.
+4. Only after ABI validation should unresolved descriptor candidates be treated as dynamic publishers.
+
+## Updated conclusion
+
+- **Confirmed:** this decode contains no PPI2 GUID descriptor.
+- **Observed:** several pre-memory modules have unresolved scanner candidates, including no-static-argument cases.
+- **Inferred:** most small-immediate unresolved values are likely false positives until call ABI is proven.
+- **Unknown:** whether any of these candidates is a genuine dynamic InstallPpi/ReInstallPpi publisher of PPI2 before TemporaryRamDone.

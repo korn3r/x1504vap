@@ -465,3 +465,57 @@ The first 32 bytes begin with `ADLUPD_S`; the final 32 bytes end with `AA 55`. T
 - **Still unknown:** whether FspSiliconInit is called with NULL or a non-NULL caller-supplied `FspsUpdDataPtr`; whether a non-NULL supplied object differs from the fallback and has `+0x688) populated; runtime FspMode and actual PPI2 publication outcome.
 
 This closes the static fallback-content question. The next decisive target is the caller/argument of FSP-S API index 5 (`FspSiliconInit`), specifically the first parameter `FspsUpdDataPtr` at caller frame `+0x34`.
+
+## FspSiliconInit caller audit and Dispatch-Mode relevance (2027-01-02)
+
+This follow-up distinguishes the existence of the FSP-S API entry stub from evidence that platform firmware calls it.
+
+### FSP-S API entrypoint
+
+The inner FSP-S FSPH declares:
+- `FspSiliconInitEntryOffset = 0x1FA` at FSP_INFO_HEADER field offset `+0x40`.
+- API entry address under preferred ImageBase: `0xFFA80070 + 0x1FA = 0xFFA8026A`.
+- The stub at `0xFFA8026A` loads API index 5 and jumps to the common dispatcher.
+- This is a valid API entrypoint, but its static presence does not establish invocation.
+
+### Wrapper callsite review
+
+Two platform wrapper images were inspected:
+1. `FspWrapperPeim`, TE SHA-256 `ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c`, archive disassembly `FW_DUMP/objdump-archive/objects/ddc4af4bcb1eca5f39f11280008ce2bee1244aeccc619ef7743b40bec43b486c/disassembly.asm`, Git blob `c5e6a68b8cbdf5547160529e113af05c5fc86f0a`.
+2. `FspsWrapperPeim`, TE SHA-256 `8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368`, archive disassembly `FW_DUMP/objdump-archive/objects/8486e5b48faab4c24c6fd8049e4832f59e6f8a51ea1e1c511c96147e5eed3368/disassembly.asm`, Git blob `395f5db34838d8437034d0483dbeb408f61ecf6e`.
+
+The previously reviewed entry paths do not contain a statically identifiable FSP-S API invocation or an FSPS_UPD default-copy/modify/pass sequence. The FspsWrapperPeim entrypoint instead constructs and installs `EFI_PEI_FIRMWARE_VOLUME_INFO_PPI` (GUID `49EDB1C1-BF21-4761-BB12-EB0031AABB39`) to expose the FSP-S FV to the existing PEI dispatcher. This is an FV publication path, not a call to `FspSiliconInit`.
+
+### Existing archive scan: textual 0x1FA candidates
+
+The committed scan `touchpad/fsp-s-upd-callsite-scan.txt` (blob SHA `b8c02ff2760fc9f5f07836d1eaf5fe5c5d1b8c9a`) contains 26 textual matches for `0x1FA` or its immediate encoding across the scanned disassemblies. Follow-up classification:
+- `SiInitPreMemFsp` pushes `0x1FA` as a selector to wrapper `0xFF81579C` / core `0xFF814A9D`; it is not an FSP_INFO_HEADER field read.
+- `Ahci`, `Tpm20PlatformDxe`, `AMITSE`, `Nvme`, and `EsaFull` use `0x1FA` as an argument to unrelated interface methods or selectors.
+- `PchInitDxeTgl`, `UsbRtDxe`, `RtkFmacDriver`, `SmmWifiToolDriver`, `FspInitPreMem`, and other matches are ordinary structure offsets/data or unrelated selector operations.
+- No hit in this scan demonstrates the required sequence: obtain FSP_INFO_HEADER, read `FspSiliconInitEntryOffset` from header field `+0x40`, add it to `ImageBase` at `+0x1C`, then indirect-call that result with `FspsUpdDataPtr`.
+- The absence of the literal preferred address `0xFFA8026A` alone is not meaningful; a correct caller can resolve the API address dynamically.
+
+This is a bounded static scan, not proof that no external SEC/bootloader component invokes the API. The scan output's textual matches are not themselves API callsites.
+
+### Dispatch Mode is the leading explanation for the absence of an API caller
+
+The current static boot-path chain in `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md` and `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md` supports the alternate Dispatch Mode flow:
+- VTF hands off to the BFV/BB1 PEI Core rather than entering the FSP-M PEI Core.
+- ROML/RomLayoutPei exposes FV_BB; `FspmWrapperPeim` publishes FV_INFO for the selected FSP-M FV.
+- FSP-M `FspGlobalDataInitPei` fallback creates the shared FSPD object with `FspMode=1` when no existing valid object is present.
+- `FspsWrapperPeim` later publishes FV_INFO for FSP-S, allowing its PEIMs, including `FspInit`, to be dispatched by the existing PEI Core.
+- FSP-S `FspInit` branches on `FspMode=1` to the SEC Platform Information PPI1 path; the API-mode PD_S/PPI2 publication branch is bypassed.
+
+Therefore the most likely explanation is **no FspSiliconInit API call is required on the statically reconstructed Dispatch Mode path**. The FSP-S API stub exists for API Mode, but the platform's FV_INFO publication chain points to PEIM dispatch instead.
+
+### Evidence classification
+
+- **Confirmed:** FSP-S FSPH contains a valid FspSiliconInit API entry offset `0x1FA` at header field `+0x40`; stub `0xFFA8026A` selects API index 5.
+- **Confirmed:** FspsWrapperPeim publishes FSP-S FV_INFO; its reviewed entry path is not a FspSiliconInit caller.
+- **Observed (bounded negative):** the two wrapper images reviewed and the existing textual scan do not identify an external FspSiliconInit callsite or dynamic FSPS_UPD copy/update path.
+- **Strongly inferred:** the target's intended FSP-S execution path is Dispatch Mode, so the API caller may not exist in the active boot path.
+- **Unknown:** actual runtime FspMode at `0xFED00148+0x15`, whether an alternate platform path invokes FspSiliconInit, and whether an external SEC/bootloader component outside the scanned corpus calls API index 5.
+
+### Correct next question
+
+Do not keep treating the caller of FspSiliconInit as mandatory. First discriminate the boot mode: establish whether the actual FSP-M PEIM dispatch chain runs and initializes FspMode=1. If so, follow FSP-S FspInit's PPI1 branch and its runtime LocatePpi result. If API Mode is independently demonstrated, resume the external API-caller and non-NULL FspsUpdDataPtr search.

@@ -326,3 +326,25 @@ The neighboring `.data` bytes and additional xrefs show that `0xFFBD3FB0` must n
 **Correction:** the previous hypothesis that `0xFFBD3FB0` might be a source pointer/range object is withdrawn. It is an initialized sentinel-like scalar (`0xFFFF`) adjacent to a GUID and protocol/phase string table. The code copies its scalar value into a local used by the recursive range-building routine, but the semantic role of that scalar remains unknown. The GUID's semantic identity and the precise structure receiving it are also unknown.
 
 **Confirmed:** byte layout and direct consumer xrefs above. **Unknown:** meaning of `0xFFFF`; GUID's registered interface/protocol identity; whether scalar is a sentinel/limit/count; its role in range calculations; final InstallPeiMemory range.
+
+
+## Exact use of the `0x0000FFFF` global in the range builder (2027-01-02)
+
+The scalar loaded from `0xFFBD3FB0` is used in arithmetic and a bound comparison; it is not passed as a pointer.
+
+At `0xFFB54FE8–0xFFB55034` (primary SiInitPreMemFsp image):
+
+1. `0xFFB54FE8`: load DWORD `0xFFBD3FB0` (initial value `0x0000FFFF`) into EAX.
+2. `0xFFB54FEF`: save it in local `[ESP+0x2C]`.
+3. The routine calls helper `0xFFB48792` with GUID pointer `0xFFBCE230` and an output object at local `[ESP+0x60]`.
+4. On success it reads a DWORD from `[output+8]` into ECX; on failure it uses EBX (zero on the shown path).
+5. `0xFFB55022–0xFFB55026`: computes `candidate = 0x0000FFFF + ECX` (32-bit add).
+6. `0xFFB55028–0xFFB55034`: compares the zero-extended candidate against the 64-bit bound in EDI:ESI. If candidate exceeds that bound, it branches to `0xFFB5504B`; otherwise it continues at `0xFFB5504F`.
+
+This proves the global's scalar value participates as an additive base/threshold in a range/bounds check after a GUID-based helper lookup. It does **not** prove the scalar itself is a memory address, nor does the disassembly yet identify the semantic meaning of GUID `CD1E94F0-895A-40B2-E3B9-A5C879A70C53` (the adjacent GUID at +4 is distinct from the helper GUID at `0xFFBCE230`).
+
+The later record walker still advances by 0x1D bytes and performs 64-bit interval comparisons. The current evidence supports a memory-range validation/selection routine, but not a specific descriptor ABI or final PEI memory range.
+
+**Confirmed:** `0xFFFF` is added to a helper-returned DWORD and the result is compared as a zero-extended value against EDI:ESI; failure/success branch points above.
+
+**Unknown:** meaning and producer of the helper's `[output+8]` value; semantic identity of GUID `0xFFBCE230`; origin/meaning of EDI:ESI bounds; relationship between this check and the fourth-argument object used for `InstallPeiMemory`; runtime values and final range.

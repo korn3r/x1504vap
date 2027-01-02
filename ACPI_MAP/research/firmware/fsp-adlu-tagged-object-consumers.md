@@ -722,3 +722,14 @@ Further tracing inside `0xFFB5F1C1` simplifies the return gate for this callsite
 Thus, for this exact callsite, the helper's return `0x28` condition reduces to: **context byte +0xF805 is nonzero, context DWORD +0xF967 is zero, context byte +0xF8DF is nonzero**, with the known zero second argument. Caller then maps 0x28 to the inherited-ECX/vtable branch. This is a static predicate only; runtime values and semantic field names remain unknown.
 
 The disassembly contains many reads of offset `+0xF805` in this image, but this pass has not established that they all use the same context object. Do not treat repeated numeric offsets in unrelated functions as proof of a shared base pointer.
+
+
+### Correction: helper's first argument is a stack-local subobject, not an established global context
+
+Re-reading the callsite `0xFFB56E97–0xFFB56EA3` together with the helper prologue establishes the first argument precisely. The caller computes `LEA EAX,[ESP+0x35B0]` and pushes EAX as the first cdecl argument; the second argument is EBP (zero sentinel), third argument is EBP, fourth argument is 1. In `0xFFB5F1C1`, the prologue loads EDI from `[entry ESP+4]` (first argument) and EBX from `[entry ESP+8]` (second argument). Therefore EDI is the address of a caller-frame local buffer/subobject, not a proven global/module context pointer.
+
+The tested offsets `EDI+0xF805`, `+0xF967`, `+0xF8DF`, `+0xF8E1`, and `+0xE969` are consequently offsets within this stack-local subobject's enclosing storage. Their values may be populated by earlier code in the large `0xFFB56721` range-builder frame or by routines operating on that frame. Do not assign global-context semantics to them.
+
+Within helper `0xFFB5F1C1`, `+0xF805` is read at `0xFFB5F246` and copied unchanged into the local byte at `[ESP+0x1B]`; at `0xFFB5F3ED` it is written back unchanged. `+0xF967` is read at `0xFFB5F1DF` and saved in `[ESP+0x5C]`; `+0xF8DF`/`+0xF8E1` are read at `0xFFB5F254–0xFFB5F264`; `+0xE969` is conditionally assigned at `0xFFB5F26D`. This helper does not establish who originally initialized the first three fields.
+
+**Updated unknown:** identify the stack-frame producer(s) for these fields, map their effective addresses to the large caller frame, and trace the writes before the helper call. The return-0x28 predicate remains valid but is a predicate over a caller-frame local subobject, not a firmware-global object.

@@ -408,3 +408,19 @@ The next target is the selected runtime PD_S pointer, not merely the raw section
 3. Audit writes to the selected PD_S configuration object before FspInit's conditional InstallPpi.
 
 Do not infer that zero raw bytes prove zero runtime bytes.
+
+### Clarification: FspInit's runtime PD_S input is the FspSiliconInit API parameter
+
+The existing FSP-S entry reconstruction in `touchpad/fsp-dispatch-boot-path-2026-12-31/ANALYSIS.md` resolves the selected PD_S source:
+
+- FSP-S API index 5 is `FspSiliconInit`.
+- Its first stack parameter is `FspsUpdDataPtr), at the FSP-S caller frame `+0x34`.
+- The FSP-S API validator checks a non-NULL parameter for ADLU and PD_S signatures, but the reviewed validation does not populate PD_S fields.
+- FspInit prefers this caller-supplied pointer when non-NULL.
+- If NULL, FspInit falls back to `FSP_INFO_HEADER.ImageBase + CfgRegionOffset`.
+
+Therefore the zero at raw-template `PD_S+0x688` does not exclude a non-NULL caller-supplied FspsUpdDataPtr containing a nonzero +0x688 value. Conversely, if the caller passes NULL, the actual default config-region bytes must be checked before equating them with the extracted raw PD_S section.
+
+An earlier archive-wide syntactic scan across 1,089 disassembly files searched for operands around `+0x688..+0x690`. Its FSP-family results showed the relevant PD_S field accesses only in FspInit; SiInitPreMemFsp matches were indexed stack-frame operands, not PD_S writes. This is bounded negative evidence only: it does not cover opaque external callers, bytewise copies, runtime-generated descriptors, or data writes through computed pointers.
+
+**Updated priority:** recover the FSP-S FSP_INFO_HEADER config-region fields, then identify the caller of FspSiliconInit and determine whether it passes NULL or a non-NULL FspsUpdDataPtr. The caller-supplied pointer is now the main possible source of a nonzero runtime `PD_S+0x688` value; no internal FSP-S PEIM writer has been identified in the reviewed archive scan.

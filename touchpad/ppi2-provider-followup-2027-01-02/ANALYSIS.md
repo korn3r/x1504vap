@@ -424,3 +424,21 @@ Therefore the zero at raw-template `PD_S+0x688` does not exclude a non-NULL call
 An earlier archive-wide syntactic scan across 1,089 disassembly files searched for operands around `+0x688..+0x690`. Its FSP-family results showed the relevant PD_S field accesses only in FspInit; SiInitPreMemFsp matches were indexed stack-frame operands, not PD_S writes. This is bounded negative evidence only: it does not cover opaque external callers, bytewise copies, runtime-generated descriptors, or data writes through computed pointers.
 
 **Updated priority:** recover the FSP-S FSP_INFO_HEADER config-region fields, then identify the caller of FspSiliconInit and determine whether it passes NULL or a non-NULL FspsUpdDataPtr. The caller-supplied pointer is now the main possible source of a nonzero runtime `PD_S+0x688` value; no internal FSP-S PEIM writer has been identified in the reviewed archive scan.
+
+## FSP-S FSPH config-region address resolved (2027-01-02)
+
+User extracted the FSP Info Header RAW section from the nested FSP-S volume:
+- Path suffix: `.../1 Volume image section/0 1B5C27FE-F01C-4FBC-AEAE-341B2E992A17/0 912740BE-2284-4734-B971-84B027353F0C/0 Raw section/body.bin`
+- Size: `0x98`
+- SHA-256: `ef32d135c6cc5a06da5a7fa71948fbf68a6b1ff55299db2e7859c9adc4445340`
+- HeaderLength `0x58`; SpecVersion `0x24`; HeaderRevision `0x06`; ImageRevision `0x0C01F320`.
+- ImageSize `0x5A000`; ImageBase `0xFFA80070`.
+- CfgRegionOffset `0x70C`; CfgRegionSize `0x1068`.
+- Derived fallback address: `0xFFA80070 + 0x70C = 0xFFA8077C`.
+- Derived range: `[0xFFA8077C, 0xFFA817E4)`, length `0x1068`.
+
+The FSPH ImageBase equals ROML record 7 mapped base `0xFFA80000 + 0x70`, and the nested FV's exact source-flash byte mapping to offset `0xA80070` was already established in `touchpad/fvbb1pei-roml-scan-2026-12-31/ANALYSIS.md`. Thus the config region is at nested-FV-relative offset `0x70C`, if the ROML mapping is the active address mapping.
+
+**Important distinction:** the previously documented outer FSP-S container FSPH at outer offset `0x104` has CfgRegionOffset/Size `0/0`; it is not this inner FSPH RAW section. The two headers describe different image/container layers and must not be conflated.
+
+The size `0x1068` matches the extracted PD_S raw section size. This establishes matching geometry, but byte identity of the nested-FV slice at offset `0x70C` versus the extracted PD_S file has not yet been checked. Runtime use of this fallback address also depends on the FspSiliconInit caller passing NULL FspsUpdDataPtr and the ROML mapping being active.

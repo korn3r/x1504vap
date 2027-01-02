@@ -437,3 +437,53 @@ Later, the routine processes the resulting interval list again (second scan arou
 **Confirmed:** local entry stride/count; entry offsets read; arithmetic and exact branch predicates in the first scan; C56C value used as threshold; call to pattern helper; InstallPeiMemory wrapper and type-0x11 field offsets.
 
 **Unknown:** semantic names for local entry fields and +`0x18`; exact selected interval sequence at runtime; helper `0xFFB5F74B` call ABI and write coverage; final runtime MemoryBegin/Length; InstallPeiMemory return status.
+
+## Exact ABI and behavior of `0xFFB5F74B` memory-test helper (2027-01-02)
+
+Primary SiInitPreMemFsp TE source SHA-256: `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+### Seven stack arguments
+
+The helper at `0xFFB5F74B` is called at `0xFFB5515C`. Stack reconstruction at the call site and helper entry gives:
+
+| Argument | Caller value | Helper use |
+|---:|---|---|
+| 1 | `[caller ESP+0x258]` at the final push | Not read by this helper body |
+| 2 | EBX | BeginAddress low DWORD |
+| 3 | EBP | BeginAddress high DWORD |
+| 4 | ESI reloaded from local `[ESP+0x24]` | MemoryLength low DWORD |
+| 5 | EDI from local `[ESP+0x1C]` | MemoryLength high DWORD |
+| 6 | ESI saved before reload | Operation selector |
+| 7 | address of caller local `[ESP+0x64]` | Output pointer for failing address |
+
+Thus the tested interval is `[BeginAddress, BeginAddress + MemoryLength)`. At this call site, MemoryLength is the 64-bit C56C value (low/high locals `[ESP+0x24]` / `[ESP+0x1C]`), while BeginAddress is EBX:EBP, the candidate cursor produced by the preceding interval scan. Argument 1 is passed but has no read/use in the helper body examined.
+
+### Operation selector and sampling stride
+
+At helper entry, argument 6 is read from `[ESP+0x18]`:
+
+- `0`: immediate success; no memory accesses.
+- `1` or `2`: sampling stride `0x40000` (256 KiB).
+- `3`: sampling stride `4` bytes (dense DWORD scan).
+- Other positive values leave stride zero in the examined code; if BeginAddress < EndAddress this would fail to advance the loops. Caller-side values must therefore be constrained; the reviewed caller constructs 0, 1, or 3, not arbitrary values.
+
+The caller derives its initial operation around `0xFFB550CC–0xFFB5513F`: type 0 selects numeric operation 1; type 3 selects 3; other nonzero types clear to 0. For type 3, a successful PPI lookup plus a global-context gate can additionally mask operation 3 to zero based on a byte at PPI interface +`0x105`. Exact semantic name of this PPI byte remains unknown.
+
+### Write, verify, and error contract
+
+- Computes 64-bit EndAddress = BeginAddress + MemoryLength.
+- If operation is zero, returns EFI_SUCCESS (`0`) without touching memory.
+- Otherwise writes DWORD `0x5A5A5A5A` at BeginAddress, then advances by the selected stride until reaching/passing EndAddress (with 64-bit carry handling).
+- Repeats the same address sequence and compares each DWORD against `0x5A5A5A5A`.
+- On first mismatch, stores the failing address as a 64-bit value through argument 7 (`[out] ErrorAddress`) and returns `0x80000007` (`EFI_DEVICE_ERROR`).
+- On success, returns zero.
+
+This is a destructive memory test: it overwrites the sampled locations and does not restore their previous contents in this helper. The caller checks the returned status at `0xFFB55164`; on error it enters an error/reporting path. Do not reproduce this write pattern against live memory.
+
+### Candidate interval relation
+
+The preceding scan updates EBX:EBP to `entry_end - C56C_value` for each accepted local interval. The helper then tests exactly `C56C_value` bytes beginning at that candidate. If the candidate was derived from a given entry end, the nominal tested window is `[entry_end - C56C_value, entry_end)`. The scan separately requires the entry start not precede the prior cursor and the entry end to be at least C56C_value; it does not explicitly compare the derived candidate against that entry's start. Therefore do not yet describe the tested window as necessarily contained within the same local entry.
+
+**Confirmed:** all seven argument positions and the roles of arguments 2–7; C56C length; candidate begin; numeric operation/stride mapping; destructive write-then-verify loop; error-address output and EFI_DEVICE_ERROR return.
+
+**Unknown:** argument 1 semantic role; PPI at GUID pointer `0xFFBCE550` and meaning of interface byte +`0x105`; actual runtime operation selector, candidate begin, and tested physical addresses; whether the helper is reached on a particular boot; later restoration/reinitialization by other code.

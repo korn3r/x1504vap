@@ -405,3 +405,35 @@ This only describes the bounds-check branch. It does not by itself identify the 
 **Correction to prior conversational statement:** the C133/C56C lookup supplies EDI:ESI; the separate FSPM_ARCH_CONFIG_PPI lookup supplies BootLoaderTolumSize used in the candidate sum. These are two distinct PPIs and two distinct roles. Do not describe EDI:ESI as fields of FSPM_ARCH_CONFIG_PPI.
 
 **Evidence:** current primary TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`; C133/C56C provider/backup consumer analysis above. Intel FSP EAS v2.3 §9.4.5 defines the FSPM_ARCH_CONFIG_PPI fields; §9.4.5 also states the bootloader is responsible for installing this PPI. The target's actual runtime provider/instance remains unobserved.
+
+## First interval-selection pass in `SiInitPreMemFsp` (2027-01-02)
+
+Source: primary SiInitPreMemFsp TE SHA-256 `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3`.
+
+### Local interval array construction
+
+`0xFFB54F1A–0xFFB54F36` allocates/zeros a local buffer of `0x1D0` bytes and calls `0xFFB549C0` to populate it. `0xFFB549C0` treats each entry as `0x1D` bytes and maintains a byte count. It requires the C133 PPI (`C133FE57-17C7-4B09-8B3C-97C189D0AB8D`), searches it for key GUID at `0xFFBCE3A0` (previously decoded as `03E5CF63-BEBB-4041-B7E7-BF546120F1C5`), and reads a byte at returned record +`0x4F` as a flags/mode input. It creates local synthetic interval entries, including fixed low-memory intervals around `0xA0000`, `0x100000`, and an additional interval derived from a C133 record field at +`0x30` when the record flag bit 0 is set. Do not assign UEFI memory types to these local records solely from their numeric values; the complete 0x1D-byte layout is still under analysis.
+
+### C56C-bounded interval scan at `0xFFB5505B–0xFFB550C8`
+
+After the C56C record lookup, the routine has the 64-bit C56C value in `[ESP+0x24]` (low) and `[ESP+0x1C]` (high). The initial scan uses `DL=[ESP+0x13]` as the entry count and starts at local array `[ESP+0x6D]`; stride is `0x1D` bytes.
+
+For each entry at EAX:
+- Skip if DWORD `[entry+0x18]` is nonzero.
+- Compute 64-bit end = 64-bit start `[entry+0x00/+0x04]` + 64-bit length `[entry+0x10/+0x14]`.
+- Skip if the addition carries beyond 64 bits, or if the resulting end is at/above `0x00000000_FFFFFFFF` (the high DWORD must be zero and low DWORD strictly below `0xFFFFFFFF`).
+- Require entry start >= the current 64-bit cursor in EBP:EBX (initially zero).
+- Require entry end >= the C56C 64-bit value in `[ESP+0x1C]:[ESP+0x24]`.
+- For an accepted entry, update the cursor to `entry_end - C56C_value`.
+
+The loop therefore performs an ordered, repeated interval-selection/advancement pass against the C56C value; it is not simply rejecting entries whose end exceeds the C56C value. The exact semantic meaning of the resulting cursor and why the end must be >= the C56C value remain unresolved. The byte at +`0x18` is a skip/status field in this pass; its semantic name is unknown.
+
+### Follow-on processing and InstallPeiMemory
+
+After this scan, the routine passes selected 64-bit values, a selector/type-like value, a context pointer, and an output slot to helper `0xFFB5F74B` at `0xFFB5515C`. The helper performs a memory write/verification pattern using DWORD `0x5A5A5A5A` over an address interval; its exact call argument mapping and the conditions under which writes occur need a separate ABI-level audit. This is static firmware behavior, not a command to reproduce against live memory. Do not manually write this pattern to any candidate range.
+
+Later, the routine processes the resulting interval list again (second scan around `0xFFB551F4–0xFFB5525A`), then computes the MemoryBegin/MemoryLength pair and calls wrapper `0xFFB4888D` at `0xFFB552F2`, which dispatches PEI Services `InstallPeiMemory` at table slot +`0x44`. For object type `0x11`, the pair comes directly from the fourth argument's fields +`0x50/+0x54` (64-bit MemoryBegin) and +`0x44` (32-bit MemoryLength, high DWORD zero).
+
+**Confirmed:** local entry stride/count; entry offsets read; arithmetic and exact branch predicates in the first scan; C56C value used as threshold; call to pattern helper; InstallPeiMemory wrapper and type-0x11 field offsets.
+
+**Unknown:** semantic names for local entry fields and +`0x18`; exact selected interval sequence at runtime; helper `0xFFB5F74B` call ABI and write coverage; final runtime MemoryBegin/Length; InstallPeiMemory return status.

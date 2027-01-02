@@ -3110,3 +3110,16 @@ The earlier cross-check identified the measurement-exclusion PPI but missed a se
 - ParentFvName and ParentFileName = NULL.
 
 The descriptor is built at 0xFFCA6677–0xFFCA6688 and installed at 0xFFCA668F through 0xFFCA65E6. This is distinct from the measurement-exclusion PPI at 0xFFCA6510. The wrapper is therefore a second-stage publisher of the FSP-M FV to the PEI dispatcher. Full evidence: touchpad/fspm-backup-pcd-selection-chain-2026-12-31/ANALYSIS.md.
+
+
+## Correction (2027-01-02): 824D5A3A is standard FSPM_ARCH_CONFIG_PPI
+
+The GUID 824D5A3A-AF92-4C0C-9F19-19526DCA4ABB is not a vendor-private/unidentified PPI. Intel EDK II defines it as FSPM_ARCH_CONFIG_PPI in IntelFsp2Pkg/Include/Ppi/FspmArchConfigPpi.h, explicitly for FSP-M Dispatch Mode.
+
+The interface produced by FspInitPreMem matches the standard structure:
+- +0x00 Revision = 1.
+- +0x04 NvsBufferPtr = PD_M/FSPM_ARCH_UPD +0x24.
+- +0x08 BootLoaderTolumSize = PD_M/FSPM_ARCH_UPD +0x30.
+- +0x0C reserved = zero.
+
+SiInitPreMemFsp's LocatePpi and load from interface +0x04 therefore consume FSPM_ARCH_CONFIG_PPI.NvsBufferPtr. The separate later LocatePpi occurrence remains unrelated to the earlier service-table-pointer provenance; only the GUID identity has been corrected.

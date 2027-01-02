@@ -566,3 +566,18 @@ Primary source: same SiInitPreMemFsp disassembly object a4f24499f46c455288a740bd
 **Confirmed:** outer function prologue/frame size; one direct callsite; three explicit pushes; [entry ESP+0x1C] inherited stack data; same value used as an object pointer through vtable +0x80 and passed onward to 0xFFB54EFD.
 
 **Unknown:** which higher-level caller populated the inherited stack slot; interface GUID/provider; object layout and semantics of vtable slots +0x80/+0x58.
+
+
+## Callback registration and ECX provenance (2027-01-02)
+
+Further source: same object/disassembly, addresses 0xFFB55BFA–0xFFB55C7A and 0xFFB572EF–0xFFB573B0.
+
+- 0xFFB55BFA constructs a 0x18-byte allocation (AllocatePool wrapper at 0xFFB55C23–0xFFB55C2A). It writes signature DWORD 0x4943524D ('MRCI' in little-endian bytes) at +0, flags/status DWORD 0x80000020 at +4, notification GUID pointer at +8, callback pointer 0xFFB572EF at +0x0C, zero DWORD at +0x10, and zero byte at +0x14.
+- The GUID pointer at +8 is selected by config bit [object_at_[EBP-8]+0x3C] bit 2: set -> 0xFFBCE520; clear -> 0xFFBCE3F0. The allocation pointer is ECX; descriptor pointer passed to registration helper is ECX+4. 0xFFB487C3 invokes PEI Services slot +0x24 with that descriptor pointer. In the PI PEI Services table, slot +0x24 is NotifyPpi. This is strong static evidence that the object is a PEI notify descriptor with a preceding private signature DWORD.
+- 0xFFB572EF is therefore registered as a notify callback. Its entry saves incoming ECX at [EBP-4]. It reads the ordinary stack arguments: [EBP+8], [EBP+0xC], and [EBP+0x10]. The second argument is adjusted by -4 to recover the start of the private descriptor (the NotifyPpi argument was ECX+4). It then calls 0xFFB56721 with three explicit arguments: PPI pointer [descriptor+0x10], PEI Services pointer [EBP+8], and descriptor start. Separately, saved incoming ECX is inherited by 0xFFB56721 through its caller's [EBP-4] stack slot.
+- Thus the opaque pointer used by 0xFFB56721 as its EBX object is specifically the incoming ECX value at notify-callback entry, not one of the three standard stack arguments that the callback explicitly forwards. Its producer/meaning is not established by this static callsite.
+- Callback's descriptor GUID alternatives are known only as data addresses 0xFFBCE520 and 0xFFBCE3F0 at this stage; GUID bytes have not yet been decoded here. The config-bit source object at [EBP-8] also remains to be traced.
+
+**Confirmed:** callback pointer stored at descriptor +0x0C; PEI NotifyPpi service slot +0x24 invoked with descriptor+4; descriptor GUID pointer is selected between two data addresses; callback forwards three stack arguments to 0xFFB56721 and separately preserves incoming ECX.
+
+**Unknown:** actual GUID values at 0xFFBCE520/0xFFBCE3F0; why callback entry ECX contains the object used by the range builder; whether that ECX is guaranteed by the PEI notify dispatcher or is a build-specific calling convention/context; semantic identity of the EBX object and vtable slots +0x80/+0x58.

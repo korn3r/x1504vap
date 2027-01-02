@@ -573,3 +573,22 @@ Proposed procedure, conditional on the UEFI Shell being available:
 Expected discriminating field: `FspMode` at object +0x15 (0 = API, 1 = Dispatch). Also record the pointer slot and memory descriptor because the object may have moved. If the signature is absent, do not interpret the other bytes as FSP_GLOBAL_DATA.
 
 **Important:** this is a proposed acquisition method, not yet a runtime result. UEFI Shell availability and whether the slot/object remain valid at the Shell launch point are unknown. UEFI Shell `memmap`, `dmem`, and `mm` syntax is specified by the UEFI Shell specification; `mm` reads only when no value argument is supplied and `-n` selects non-interactive mode.
+
+
+## 2027-01-02 UEFI Shell FSPD pointer read: signature absent
+
+User's UEFI Shell memmap classified the current pointee 0x5E251C00 inside an Available descriptor (0x5E244000-0x5F3E7FFF). The fixed slot 0xFED00148 was read as 0x5E251C00 using:
+
+    mm 0xFED00148 -w 4 -MMIO -n
+
+A read-only:
+
+    dmem 0x5E251C00 0x20
+
+returned 32 bytes of FF (all bytes in 0x5E251C00-0x5E251C1F are 0xFF). Expected FSPD signature bytes 46 53 50 44 are absent.
+
+**Confirmed:** at this Shell observation, the slot value points into an Available memory descriptor, but the first 0x20 bytes at that address are all FF. The address therefore does not currently contain a recognizable FSP_GLOBAL_DATA object.
+
+**Not established:** why the slot contains this pointer or why the target bytes are FF. Possible stale pointer / released or uninitialized memory are hypotheses only. Do not interpret +0x04, +0x15, or +0x16 as FSPD fields; do not capture/interpret the remaining 0x198 bytes as FSP_GLOBAL_DATA.
+
+**Next read-only check:** reread the MMIO slot once or twice to determine whether the pointer value is stable at Shell, then stop if it remains unchanged and the target still lacks FSPD. A stable slot does not make the target object valid. No writes or forced OS-side /dev/mem access.

@@ -229,3 +229,16 @@ Updated evidence assessment:
 - **Confirmed:** primary/backup identity, 0xE0-byte size, ADLU/PD_T tag, FC4DD4F2 descriptor population check, and 0xE0-byte migration copy.
 - **Strongly inferred:** the raw section is the static template/source payload for the FC4DD4F2-associated PD_T object.
 - **Unknown:** provider module, runtime pointer provenance, pre-publication transformations, and field semantics.
+
+## 2027-01-02 field-name correction: FC4DD4F2 pointer is FSP_GLOBAL_DATA.TempRamInitUpdPtr
+
+The A9B114C4 context layout is now identified as IA32 FSP_GLOBAL_DATA-compatible (see ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md).
+
+Accordingly, the FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9 LocatePpi result stored at context +0x58 is structurally TempRamInitUpdPtr, not merely an unnamed generic context/data pointer. RomDataMigration copies 0xE0 bytes from this field into a new PEI pool allocation and updates the pointer; this is consistent with relocation of the TempRamInit UPD/data region. The actual producer and exact semantics of the 0xE0-byte block remain unresolved, so do not equate its entire contents with a standard UPD structure without further validation.
+
+The adjacent fields line up with existing cross-image evidence:
+- +0x5C = MemoryInitUpdPtr, consumed as ADLU/PD_M.
+- +0x60 = SiliconInitUpdPtr, consumed as ADLU/PD_S.
+- +0x68 = FspInfoHeader, set by FspGlobalDataInitPei to the primary FSP-M header location 0xFFB30094 in its initialization branch.
+
+The current upstream EDK II header defines these offsets in IntelFsp2Pkg/Include/FspGlobalData.h; the firmware's version byte is 0, so retain a version/revision caveat. Full evidence is in ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md.

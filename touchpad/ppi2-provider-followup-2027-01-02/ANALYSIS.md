@@ -730,3 +730,140 @@ Runtime vs VTF backup differs at UPD offsets `0x42` and `0x4A`; runtime vs VTF f
 **Confirmed:** the post-OS runtime pointer chain `0xFED00148 -> 0x5DD51C00 -> FSP_GLOBAL_DATA+0x58 -> 0x5DD7A480` leads to an `ADLUPD_T` object whose complete 0xE0 bytes exactly match the primary VTF UPD template at VA `0xFFFFE248` / VTF `.data` offset `0x130`. This directly identifies the runtime UPD content as the primary VTF candidate.
 
 **Scope:** exact equality proves byte identity with the embedded primary template at capture time. Together with the VTF selector disassembly it strongly corroborates the primary FSP-T branch, but the post-OS capture alone does not independently prove the boot-time PCI selector state or that no copy/restore occurred later. Preserve this distinction.
+
+ 
+## 2027-01-02 full runtime ADLUPD_T field map and configuration-gate audit
+
+Runtime object:
+- touchpad/runtime-PD_T.bin, 0xE0 bytes.
+- User-reported SHA-256: 52187ee41836ffd49ffe9d015b318767ca1da7bf246c38f05bd7b76d78eb3fed; GitHub blob SHA-1: 28a7d46c3e445284c1b9b9dbac982cc877dae445.
+- Runtime address from current Linux capture: 0x5DD7A480; exact byte-for-byte match to VTF primary .data+0x130 / VA 0xFFFFE248.
+
+### Structure layout cross-reference
+
+Field names and offsets were cross-checked against Intel Alder Lake-P FsptUpd.h (intel/FSP, path AlderLakeFspBinPkg/IoT/AlderLakeP/Include/FsptUpd.h, Git blob 812bec76e19549db17b8b3c0649d7535dfc9d39f). The 0xE0 runtime size and terminator at 0xDE agree with this definition.
+
+| Offset | Field | Runtime value | Interpretation |
+|---|---|---:|---|
+| 0x00 | FSP_UPD_HEADER.Signature | ADLUPD_T | FSP-T UPD |
+| 0x08 | Revision | 2 | Header revision |
+| 0x09–0x1F | Reserved | all zero | — |
+| 0x20 | FSPT_ARCH_UPD.Revision | 1 | Architecture UPD revision |
+| 0x21–0x23 | Reserved | zero | — |
+| 0x24 | FSPT_ARCH_UPD.Length | 0x20 | 32-byte architecture block |
+| 0x28 | FSPT_ARCH_UPD.FspDebugHandler | 0 | No arch-block debug handler |
+| 0x2C–0x3F | Reserved | zero | — |
+| 0x40 | MicrocodeRegionBase | 0xFFE91000 | Microcode region base |
+| 0x44 | MicrocodeRegionSize | 0x0003A000 | Region size |
+| 0x48 | CodeRegionBase | 0xFFB30000 | Code region base |
+| 0x4C | CodeRegionSize | 0x01000000 | Region size |
+| 0x50–0x5F | Reserved | zero | — |
+| 0x60 | PcdSerialIoUartDebugEnable | 0 | SerialIO UART debug disabled |
+| 0x61 | PcdSerialIoUartNumber | 0 | UART0 selection |
+| 0x62 | PcdSerialIoUartMode | 2 | Hidden mode value; enable gate at +0x60 is zero |
+| 0x63 | Reserved | 0 | — |
+| 0x64 | PcdSerialIoUartBaudRate | 115200 | Baud setting |
+| 0x68 | PcdPciExpressBaseAddress (UINT64) | 0x00000000C0000000 | PCIe ECAM base |
+| 0x70 | PcdPciExpressRegionLength | 0x10000000 | 256 MiB |
+| 0x74 | UART parity | 1 | No parity |
+| 0x75 | UART data bits | 8 | 8 data bits |
+| 0x76 | UART stop bits | 1 | One stop bit |
+| 0x77 | UART auto flow | 0 | Disabled |
+| 0x78 | UART RX pin mux | 0 | Default/zero value |
+| 0x7C | UART TX pin mux | 0 | Default/zero value |
+| 0x80 | UART RTS pin mux | 0 | Default/zero value |
+| 0x84 | UART CTS pin mux | 0 | Default/zero value |
+| 0x88 | PcdSerialIoUartDebugMmioBase | 0xFE036000 | First SerialIO UART debug MMIO base; +0x60 enable gate is zero |
+| 0x8C | PcdLpcUartDebugEnable | 1 | LPC UART debug configured enabled |
+| 0x8D | PcdDebugInterfaceFlags | 0x02 | BIT1 (UART) set |
+| 0x8E | PcdSerialDebugLevel | 3 | Level 3 |
+| 0x8F | PcdIsaSerialUartBase | 0 | 0 selects 0x3F8 |
+| 0x90 | PcdSerialIo2ndUartEnable | 0 | Second SerialIO UART disabled |
+| 0x91 | PcdSerialIo2ndUartNumber | 2 | UART2 selection value |
+| 0x92 | PcdSerialIo2ndUartMode | 2 | Hidden mode value; enable gate at +0x90 is zero |
+| 0x93 | Reserved | 0 | — |
+| 0x94 | PcdSerialIo2ndUartBaudRate | 115200 | Baud setting |
+| 0x98 | Second UART parity | 1 | No parity |
+| 0x99 | Second UART data bits | 8 | 8 data bits |
+| 0x9A | Second UART stop bits | 1 | One stop bit |
+| 0x9B | Second UART auto flow | 0 | Disabled |
+| 0x9C | Second UART RX pin mux | 0 | Default/zero value |
+| 0xA0 | Second UART TX pin mux | 0 | Default/zero value |
+| 0xA4 | Second UART RTS pin mux | 0 | Default/zero value |
+| 0xA8 | Second UART CTS pin mux | 0 | Default/zero value |
+| 0xAC | PcdSerialIo2ndUartMmioBase | 0xFE034000 | Second UART MMIO base; +0x90 enable gate is zero |
+| 0xB0 | TopMemoryCacheSize | 0x00040000 | 256 KiB |
+| 0xB4 | FspDebugHandler | 0xFFFFBA0F | Pointer into VTF executable code |
+| 0xB8–0xB9 | SPI CS polarity[2] | 0, 0 | Both low/default |
+| 0xBA–0xBB | SPI CS enable[2] | 0, 0 | Both disabled |
+| 0xBC | PcdSerialIoSpiMode | 0 | SPI device disabled |
+| 0xBD | SPI default CS output | 0 | CS0 |
+| 0xBE | SPI CS mode | 0 | Hardware |
+| 0xBF | SPI CS state | 0 | Low |
+| 0xC0 | PcdSerialIoSpiNumber | 0 | SPI controller 0 selection |
+| 0xC1–0xC3 | Reserved | zero | — |
+| 0xC4 | PcdSerialIoSpiMmioBase | 0 | No MMIO base assigned |
+| 0xC8 | PcdSerialIoUartPowerGating | 0 | Disabled |
+| 0xC9–0xDD | Reserved | zero | — |
+| 0xDE | UpdTerminator | 0x55AA | Valid terminator |
+
+FSPT_ARCH_UPD at +0x20 follows the PI/FSP definition: revision 1, length 0x20, optional architecture debug handler at +0x28. Its +0x28 pointer is zero. The separate platform FSP-T configuration FspDebugHandler at +0xB4 is nonzero.
+
+The pointer 0xFFFFBA0F resolves in VTF disassembly object FW_DUMP/objdump-archive/objects/9f7f0ef1fe12fec69bc4264bfbe095c604634cfca3ea5faa5d64573d79fa81ef/disassembly.asm to executable instructions:
+- 0xFFFFBA0F: mov edx,[esp+8]
+- 0xFFFFBA13: mov ecx,[esp+4]
+- 0xFFFFBA17: jmp 0xFFFFC293
+This is consistent with a small argument-forwarding debug-handler thunk. Exact behavior of downstream target 0xFFFFC293 has not been fully characterized; do not claim the callback was invoked.
+
+### Static consumers and runtime gate values
+
+Primary FSP-T TE disassembly:
+FW_DUMP/objdump-archive/objects/ff44cddc7b3a64f76100db286cf1282516db6360f2a480ba0db85a45256fc3ae/disassembly.asm (image base 0xFFC7FFD0).
+
+1. PCIe ECAM fields:
+   - 0xFFC80CE0 reads UPD +0x70 when header revision +0x08 >= 2; older revision path reads +0x50.
+   - Runtime revision is 2, so the selected field is +0x70 = 0x10000000.
+   - It maps region length 0x10000000 to low offset selector 0, loads +0x68 = 0xC0000000, ORs bit 0, and writes DWORD 0xC0000001 to PCI config BDF 00:00.0, offset 0x60 (CF8 selector 0x80000060, CFC data write).
+   - This is a statically resolved consumer of the runtime PCIe base/length fields. It is not the VTF selector register at 00:1F.5:0xDC.
+
+2. First SerialIO UART block:
+   - 0xFFC82DCD checks UPD +0x60 (PcdSerialIoUartDebugEnable).
+   - If zero, it returns the disabled gate without copying the UART record fields, including +0x88 MMIO base.
+   - If nonzero, it copies the UART number/mode, baud, pin mux and other UART settings into a local record.
+   - Runtime +0x60=0; this UART record is gated off.
+
+3. Second SerialIO UART block:
+   - 0xFFC82E95 checks UPD +0x90 (PcdSerialIo2ndUartEnable).
+   - If zero, it returns the disabled gate without copying the second UART fields, including +0xAC MMIO base.
+   - Runtime +0x90=0; second UART record is gated off.
+
+4. SerialIO SPI block:
+   - 0xFFC82D1C reads UPD +0xBC as SPI mode and tests it.
+   - On zero it returns before copying +0xC0 controller number or +0xC4 MMIO base.
+   - Runtime +0xBC=0; SPI configuration is disabled.
+   - Caller 0xFFC81A46 tests the returned mode byte and branches directly to its exit at 0xFFC81AAE when zero. Thus, for this runtime value, it does not call 0xFFC82FFE and does not enter the Bank-B mode/index processing. This corrects the earlier tentative interpretation that the caller proceeded through Bank-B mode-0 generic handling when +0xBC was zero.
+   - 0xFFC82FFE contains a mode-0 generic descriptor branch, but the reviewed caller skips the whole helper when the returned mode is zero.
+
+5. Bank-A per-index paths:
+   - Caller 0xFFC81AB5 calls 0xFFC82DCD; it calls 0xFFC832AD only when the returned first-UART gate equals 1. Runtime +0x60=0, so that call is skipped.
+   - The same caller later calls 0xFFC82E95; it calls 0xFFC832AD for the second block only when returned second-UART gate equals 1. Runtime +0x90=0, so that call is skipped.
+   - Consequently, the Bank-A per-index PCR update paths are not selected by the captured UPD gate values.
+
+### Evidence classification
+
+**Confirmed:**
+- Runtime UPD field values above are byte-decoded from the complete 0xE0 file.
+- Field names/offsets match Intel Alder Lake-P FsptUpd.h (external public header); the firmware's 0xE0 size and 0x55AA terminator agree with that layout.
+- FSP-T static code consumes +0x68/+0x70 to program 00:00.0:0x60 with 0xC0000001.
+- Runtime gates +0x60=0, +0x90=0, +0xBC=0 correspond to disabled first UART, second UART and SPI branches in the reviewed helpers.
+- The SPI mode-zero caller path skips 0xFFC82FFE; previous mode-zero continuation statement for this caller is superseded.
+
+**Observed:**
+- LPC UART debug configuration bytes are +0x8C=1, +0x8D=2, +0x8E=3, +0x8F=0.
+- FspDebugHandler at +0xB4 points to VTF code address 0xFFFFBA0F.
+
+**Unknown / not proven:**
+- Whether the LPC UART debug handler is actually invoked and whether a physical UART is initialized.
+- Whether the two SerialIO UART address fields are used by any path outside the gated helper records.
+- Whether any UPD fields were modified after TempRamInit and before the Linux capture; the full runtime structure exactly matches the VTF primary template, but the capture is post-OS.
+- Exact downstream semantics of the VTF thunk target 0xFFFFC293.

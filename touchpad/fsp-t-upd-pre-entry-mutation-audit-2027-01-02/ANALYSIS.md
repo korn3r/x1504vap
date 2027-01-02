@@ -1014,3 +1014,30 @@ Selected FV_BB/FV_FSP_S objects:
 - BootGuardPei: bd985dd326d60f778ffe99a13e7b8fae344dfabee4aec73cbb9cfe18246ca7a8
 
 This scan is bounded to the listed PEI images and raw sections. It does not exclude runtime GUID construction, descriptors sourced from external data/PCDs/HOBs, or a provider in an unscanned PEIM/FV.
+
+
+## 2027-01-02 full IA-32 PEI GUID scan prepared: PPI2 provider census
+
+The earlier raw-section scan in this report covered eight FV_FSP_M PEI images and selected FV_BB/FV_FSP_S candidates only. It must not be presented as a complete PEI inventory scan.
+
+Existing repository coverage:
+- Corrected inventory: touchpad/pei-image-candidates-20261228.jsonl.
+- The older full archive InstallPpi triage covers 146 unique PEI images / 239 slot-offset candidates; descriptor decoding resolved 66 static tuples, 87 without static immediate descriptors, and 86 descriptors outside mapped image sections. These are not 239 proven publishers.
+- Separate literal-GUID census for the AMI CMOS PPI covered 144 TE + 9 PE32 IA-32 PEI images, but searched a different GUID and therefore does not answer the SEC PPI2 question.
+- In the reviewed SEC PPI2-specific set, literal GUID bytes were found in CpuMpPei only; CpuMpPei is a later publisher and cannot satisfy the earlier TemporaryRamDone lookup on standard PI ordering.
+
+A new scanner was added:
+- touchpad/tools/scan-pei-guid-inventory.py
+- It reads the corrected PEI inventory, groups duplicate image copies by SHA-256, verifies the complete source body.bin hash, and scans the complete PE/TE image body for a caller-supplied GUID.
+- Intended target: 9E9F374B-8F16-4230-9824-5846EE766A97.
+- The scan result is not yet available. Until the user runs it and uploads the JSONL, the complete literal-GUID census remains open.
+
+Command:
+python3 touchpad/tools/scan-pei-guid-inventory.py --source-root /home/u/code/x1504vap315-all-extract --guid 9E9F374B-8F16-4230-9824-5846EE766A97 --output touchpad/ppi2-guid-scan-2027-01-02.jsonl
+
+If the source root differs, use the directory whose children include 08 -- FV_MAIN_WRAPPER.dump, 11 -- FV_FSP_S.dump, and 14 -- FV_BB.dump.
+
+Interpretation:
+- A GUID hit is only a reference, not proof of publication.
+- A zero-hit image does not exclude runtime GUID construction or a descriptor copied from external data.
+- Any hit must be classified by dataflow into PEI Services InstallPpi (+0x18) or ReInstallPpi (+0x1C), with the descriptor flags, GUID pointer, interface pointer, and callsite recovered.

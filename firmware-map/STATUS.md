@@ -509,3 +509,11 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 
 
 - **UEFI Shell slot reread (2027-01-02):** two consecutive reads of MMIO slot `0xFED00148` returned `0x5DD51C00`, stable across the pair but different from the earlier `0x5E251C00`. The prior all-FF `dmem` result applies only to `0x5E251C00`; the new pointee is not yet validated. Rerun `memmap` and verify the descriptor/type containing `0x5DD51C00` before any dereference; then read 0x20 bytes and require FSPD signature. See `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.
+
+
+### FSP_GLOBAL_DATA: direct Linux runtime capture (2027-01-02)
+
+- Rebuilt the Gentoo kernel with `CONFIG_STRICT_DEVMEM=n` and read the fixed slot `0xFED00148` via `/dev/mem`: pointer `0x5DD51C00`.
+- Read `0x198` bytes from the pointee successfully. Signature bytes at +0: `46 53 50 44` (`FSPD`); Version at +4 = 0; FspMode at +0x15 = 1 (`FSP_IN_DISPATCH_MODE`); OnSeparateStack at +0x16 = 0.
+- **Confirmed runtime observation:** the current Linux boot can read a signature-valid FSP_GLOBAL_DATA object through the fixed slot, and its FspMode field records Dispatch Mode. This upgrades Dispatch Mode from leading static inference to a direct runtime field observation.
+- Scope: post-OS capture; does not by itself prove the object's initialization time, unchanged PEI contents, or execution of any specific FSP-S/FSP-M branch. Earlier Shell all-FF read was at a different pointer (`0x5E251C00`) in a separate boot and is not contradictory. Full evidence: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md` and `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md`.

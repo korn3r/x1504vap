@@ -1636,3 +1636,13 @@ Timer 0 0xC034 -> 0x8030: bit 15 (FSB capability) remains set, while bit 14 (FSB
 Timer 2 config and comparator remain unchanged; comparator 0x000000005E251C00 equals the FSPD pointer observed in this same boot and survives the UEFI-to-Linux handoff. Timer 2 interrupt-enable and FSB-enable bits remain clear, and its FSB route is zero.
 
 This is direct same-boot evidence, unlike earlier comparisons across independent boots. It confirms persistence of the Timer 2 comparator value across the handoff and a Timer 0 enable-state transition; it does not identify the writer/owner of the Timer 2 value or the component that disabled Timer 0.
+
+
+## Extended same-boot all-ones read range (2027-01-02)
+
+Additional Linux read-only `busybox devmem` reads around the same-boot Timer 2 comparator pointer `0x5E251C00`:
+- Same page: `0x5E251000`, `0x5E251004`, `0x5E251C00`, `0x5E251FFC` all returned `0xFFFFFFFF`.
+- Adjacent pages: `0x5E250FFC`, `0x5E252000`, `0x5E252004` all returned `0xFFFFFFFF`.
+- Timer 2 comparator low DWORD remained `0x5E251C00`.
+
+The all-ones result therefore spans the tested DWORDs across three adjacent pages. It is not limited to the FSPD signature field. This still cannot distinguish actual RAM contents from a `/dev/mem` access/read-path limitation. The UEFI Shell snapshot did not read the pointed-to bytes, so same-boot pre-Linux object contents are unknown. Do not infer free/erase/overwrite from these reads alone.

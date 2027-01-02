@@ -5392,3 +5392,15 @@ The static boot-path chain now strongly supports Dispatch Mode:
 - FSP-S FspInit then selects its SEC Platform Information PPI1 path when FspMode is 1.
 
 This is a strong static architectural match, not yet runtime proof. PcdFspmBaseAddress's value at wrapper execution, actual PEI dispatch/InstallPpi success, and the runtime FSP_GLOBAL_DATA contents remain unobserved. The earlier statement that the FSP-M FV publisher was unknown is withdrawn.
+
+
+## 2027-01-02 SEC Platform Information handoff bridge
+
+The VTF does more than scan for the SEC Platform Information PPIs. It conditionally preserves and republishes them for later PEIMs:
+- PPI2 GUID 9E9F374B... is queried first at 0xFFFFC155; PPI1 GUID 6F8C2B35... is queried at 0xFFFFC1B8 only on PPI2 EFI_NOT_FOUND.
+- Helper 0xFFFFC091 calls LocatePpi through PEI Services slot +0x20, invokes the original method, performs the StructureSize/EFI_BUFFER_TOO_SMALL/AllocatePool/retry protocol, and returns both the original descriptor pointer and copied record buffer/size.
+- Helper 0xFFFFC401 creates a Type-4 GUID Extension HOB using table slot +0x34, with record size +0x18; it copies the GUID at 0xFFFFE1E0 (52B00CA9-062E-1BA0-79C7-82458566336A) to HOB+8 and record bytes to HOB+0x18.
+- VTF then calls ReInstallPpi through PEI Services slot +0x1C, replacing the original descriptor with a wrapper descriptor: PPI2 replacement at 0xFFFFE22C or PPI1 replacement at 0xFFFFE23C.
+- Both replacement interfaces point to method 0xFFFFC084. C084/C02E locate the HOB named 52B00CA9... and return its payload to later callers using the same size-query protocol.
+
+This explains how later FSP-S FspInit and CpuMpPei consumers can LocatePpi for PPI1/PPI2 even though those GUIDs are not entries in the VTF's static three-descriptor handoff template. VTF is an intermediate consumer/re-publisher; the original SEC provider and runtime availability remain unknown. Full instruction-level details: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md.

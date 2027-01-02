@@ -496,3 +496,10 @@ A new evidence bundle is available at [touchpad/vtf-reset-entry-2027-01-02/](../
 - Root-readable `/proc/iomem` independently places the pointee in System RAM.
 - **Unknown:** whether the PEI FSP_GLOBAL_DATA bytes survive at that address after OS handoff. The memory map does not prove allocation lifetime or current contents; no runtime signature/version/FspMode read was obtained.
 - Detailed evidence: `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.
+
+
+### FSP_GLOBAL_DATA runtime-mode acquisition (2027-01-02)
+
+- **PPI1 is not a mode discriminator:** VTF's initial merged PEI PPI list already includes `EFI_SEC_PLATFORM_INFORMATION_PPI` GUID `6F8C2B35-FEF4-448D-8256-E11B19D61077` at descriptor `0xFFFFE218` with method `0xFFFFC8F7`; it is passed to PEI Core at `0xFFFFBD78`. Its existence does not prove that FSP-S FspInit selected Dispatch Mode.
+- **Proposed capture:** use UEFI Shell before OS boot. Run `memmap` to validate the pointee's descriptor, read slot `0xFED00148` with `mm 0xFED00148 -w 4 -MMIO -n`, then only if the pointee lies in a valid readable System Memory descriptor, read `dmem <pointer> 0x20`. Require signature `FSPD` (bytes `46 53 50 44`) before interpreting +0x15 as FspMode; +0x16 is OnSeparateStack. Read-only; capture full 0x198 bytes only after signature/range checks.
+- **Status:** proposed procedure only; no UEFI Shell capture yet. Detailed notes: `ACPI_MAP/research/firmware/fsp-a9b114c4-fed00148.md` and `touchpad/ppi2-provider-followup-2027-01-02/ANALYSIS.md`.

@@ -4461,15 +4461,15 @@ No InstallPpi service call was identified in this image. The ROML GUID HOB is cu
 ### 4. Updated evidence boundary
 
 **Confirmed (static):**
-- FspInitPreMem publishes EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for an FV whose extension-header FvNameGuid is 1B5C27FE-... (FSP-S).
-- FspmWrapperPeim publishes the separate FV measurement-exclusion PPI for the FSP-M base.
-- FvBb1Pei creates a ROML GUID HOB and writes the FSP-M base PCD, but its reviewed image does not install FV_INFO.
-- The VTF-created SEC PPI list has three descriptors, no EFI_PEI_CORE_FV_LOCATION_PPI, and the initial SEC resolver follows the BFV/BB1 fallback.
+- FspInitPreMem publishes EFI_PEI_FIRMWARE_VOLUME_INFO_PPI for the FSP-S FV (FvNameGuid 1B5C27FE...).
+- FvBb1Pei creates the ROML GUID HOB and writes PcdFspmBaseAddress; RomLayoutPei can publish FV_BB via ROML record 4.
+- FV_BB contains FspmWrapperPeim, which publishes both measurement-exclusion PPI 6E056FF9... and standard EFI_PEI_FIRMWARE_VOLUME_INFO_PPI 49EDB1C1... for the selected FSP-M FV.
+- VTF's three-entry SEC PPI list lacks EFI_PEI_CORE_FV_LOCATION_PPI, so the traced initial PEI Core path follows BFV/BB1 fallback.
 
 **Unknown:**
-- How FV_BB and FV_FSP_M become known to the BB1 PEI Core / what PEI Core or PEIM path exposes the FSP-M FV for dispatch.
-- Whether FSP-M PEIMs are dispatched under the BB1 Core or an alternate FSP-M Core is entered later.
-- Actual FSP-M FspMemoryInit caller and FSPM_UPD source.
+- Whether the ROML/FV_INFO/PEIM dispatch chain executes successfully on the target boot and what PcdFspmBaseAddress value is used.
+- Whether the PEI Core consumes the FSP-M FV_INFO PPI and dispatches FSP-M PEIMs at runtime.
+- Actual FSP-M FspMemoryInit API caller and FSPM_UPD source; no API call is needed in the strongly inferred alternate Dispatch Mode path.
 
 ### 5. Next discriminating target
 

@@ -422,3 +422,48 @@ The semantic names/contracts of these vendor PPI GUIDs and the two HOB GUIDs are
 - Whether any unrelated, unlisted helper or external code writes the VTF UPD blocks before FSP-T entry.
 
 This section supersedes the earlier description of C3C8 as an opaque interface-method call and the earlier unknown about a runtime pointer returned by that method. The remaining aliasing uncertainty is now narrower: it concerns other untraced writers, not the C401/CreateHob path.
+
+
+## 2027-01-02 follow-up: cross-image PPI provider/consumer correlation
+
+### FSP-S FspInit consumes the fallback PPI 6F8C2B35
+
+Source: FW_DUMP/FSP/FspInit.text.asm (FSP-S FspInit PE32 body; image-relative listing).
+
+- Routine 0x5EF sets ECX=0x4840 and calls helper 0xDAC at 0x602.
+- The GUID at offset 0x4840 is 6F8C2B35-FEF4-448D-8256-E11B19D61077.
+- Helper 0xDAC obtains EFI_PEI_SERVICES** through SIDT / [IDTR.Base-4] and invokes table slot +0x20, LocatePpi, with Instance=0, PpiDescriptor=NULL, and an output PPI pointer.
+- On success, 0x5EF calls the first method in the returned PPI interface. It handles EFI_BUFFER_TOO_SMALL (0x80000005) by allocating a pool buffer through helper 0xEBA (PEI Services AllocatePool slot +0x4C), then retries the PPI method.
+- The routine then constructs a local 0x48-byte object from the returned payload.
+
+This is a confirmed static consumer of PPI 6F8C2B35. It does not publish that PPI in the inspected code. Its provider remains unidentified.
+
+### CpuMpPei consumes both PPI GUIDs through a common LocatePpi/buffer helper
+
+Source object:
+FW_DUMP/objdump-archive/objects/c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c/disassembly.asm
+Object SHA-256: c8f6cfa413cfca667f9fb5b16e6739129ae62f00057bc072e105231c317f612c.
+
+The common helper at RVA 0x1990:
+- calls 0x2215, which invokes PEI Services LocatePpi at slot +0x20;
+- invokes the returned PPI's first interface method;
+- handles EFI_BUFFER_TOO_SMALL by allocating through 0x22C3 (PEI Services AllocatePool slot +0x4C), then retries;
+- returns the resulting payload pointer to its caller.
+
+Direct callsites in the inspected routine:
+- RVA 0x1A76 passes GUID pointer 0x66E0 = 9E9F374B-8F16-4230-9824-5846EE766A97.
+- RVA 0x1AA3 passes GUID pointer 0x6710 = 6F8C2B35-FEF4-448D-8256-E11B19D61077.
+
+Therefore CpuMpPei is a confirmed static consumer of both PPI GUIDs. The same image's separate InstallPpi descriptor audit records two published descriptors, GUIDs 5CB9CB3D-31A4-480C-9498-29D269BACFBA and 9E9F374B-8F16-4230-9824-5846EE766A97. The descriptor registration helper is 0x21F0 (PEI Services InstallPpi slot +0x18), with direct callsites at 0x1B97 and 0x1FE1. This establishes CpuMpPei as a static publisher of PPI 9E9F374B as well as a consumer of that GUID. The exact runtime ordering and whether the same PEIM replaces an existing descriptor are not inferred from descriptor presence alone.
+
+### Current provider/consumer matrix
+
+| GUID | Volume Top use | Other static evidence | Current status |
+|---|---|---|---|
+| 9E9F374B-8F16-4230-9824-5846EE766A97 | Primary LocatePpi path in C13E; returned payload is copied into HOB 1BA0062E... | CpuMpPei LocatePpi consumer and static InstallPpi descriptor | CpuMpPei static publisher confirmed; runtime publication/execution not observed |
+| 6F8C2B35-FEF4-448D-8256-E11B19D61077 | Fallback LocatePpi path in C13E | FSP-S FspInit and CpuMpPei both LocatePpi consumers | Provider still unknown |
+| 1BA0062E-C779-4582-8566-336AE8F78F09 | GUID HOB created by C13E | HOB lookup helper C38E scans type-4 HOBs for this GUID; wrapper C02E can return payload | In-image HOB consumer helper exists; its direct external caller remains unresolved |
+| C095791A-3001-47B2-80C9-EAC7319F2FA4 | 8-byte GUID HOB created by BB41 | No additional provider/consumer established in this pass | Unknown beyond this HOB producer |
+
+**Important limitation:** a GUID occurrence or LocatePpi call is consumer evidence, not provider evidence. For 9E9F374B, the separate CpuMpPei InstallPpi descriptor scan supplies the provider-side static evidence. For 6F8C2B35, the reviewed FspInit/CpuMpPei hits are LocatePpi consumers only; no InstallPpi descriptor for that GUID has been confirmed.
+

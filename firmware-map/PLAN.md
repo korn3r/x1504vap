@@ -262,7 +262,7 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 
 - [x] **Identify SEC Platform Information PPIs:** 6F8C2B35... is EFI_SEC_PLATFORM_INFORMATION_PPI; 9E9F374B... is EFI_SEC_PLATFORM_INFORMATION2_PPI. FSP-S FspInit consumes PPI1; CpuMpPei queries PPI2 then PPI1 fallback, and creates/publishes the PPI2-named HOB/PPI. CpuDxe uses the same GUID values as HOB Name keys, not as PPI lookups. Original PPI1 provider and 6F8C fallback-HOB producer remain unresolved. See `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.
 
-- [ ] **Resolve original SEC Platform Information PPI1 provider / runtime availability:** full-image static GUID census found no separate executable InstallPpi provider for `6F8C2B35...`; VTF's known three-entry handoff PPI list excludes both PPI1 and PPI2. Treat PPI1 as optional/unresolved, not proven absent. Check SEC handoff and any dynamic PPI registration paths if further evidence is needed.
+- [ ] **Resolve original SEC Platform Information PPI1 provider / runtime availability:** full-image static GUID census found no separate executable InstallPpi provider for `6F8C2B35...`; VTF queries PPI2/PPI1 from its EFI_PEI_TEMPORARY_RAM_DONE_PPI method (CEAB683C..., interface method 0xFFFFBD83), after PEI Core startup. CpuMpPei is a static PPI2 publisher and possible pre-callback source; runtime order is unverified. PPI1 remains optional/unresolved. Trace CpuMpPei dispatch relative to TemporaryRamDone.
 
 - [x] **Trace SEC PPI consumer fallback:** FSP-S FspInit's PPI1 lookup is gated by `[0xFED00148+0x15]`; CpuMpPei tries PPI2 then PPI1 and has a zero-field fallback if both are missing. Runtime gate value/provider remain unresolved.
 
@@ -279,3 +279,5 @@ For each feature, reconstruct boot-time initialization, readiness checks, enable
 - [x] **Classify VTF PPI1/PPI2 GUID hits:** VTF queries EFI_SEC_PLATFORM_INFORMATION2_PPI at 0xFFFFC155 and PPI1 at 0xFFFFC1B8 through LocatePpi helper 0xFFFFC091; PPI2 first, PPI1 fallback. This is a consumer path, not a provider. Original SEC provider remains unresolved.
 
 - [x] **Trace VTF SEC PPI republishing:** PPI2/PPI1 source records are copied into GUID HOB 52B00CA9-062E-1BA0-79C7-82458566336A; VTF ReInstallPpi replaces the original PPI descriptor with a wrapper method that reads the HOB. Original SEC provider/runtime presence remains open.
+
+- [x] **Correct VTF SEC PPI lookup phase:** PPI2/PPI1 capture is called from VTF's EFI_PEI_TEMPORARY_RAM_DONE_PPI method (CEAB683C..., interface method 0xFFFFBD83), not the pre-PEI-Core reset path. CpuMpPei's static PPI2 publication is a possible source before the callback; verify runtime dispatch ordering. PPI1 remains unresolved/optional.

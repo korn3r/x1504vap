@@ -528,6 +528,6 @@ Primary source: SiInitPreMemFsp disassembly object `a4f24499f46c455288a740bd9278
 - The returned-object local `[ESP+0x5C]` is distinct from the F118 GUID-HOB pointer at `[ESP+0x34]`. The F118 GUID HOB has total length `0x2C`, so it cannot be the object read at `+0x105`.
 - Interface GUID/provider, method contract for slot `+0x58`, identifier `0x51006` semantics, producer of the local returned-object pointer, and semantics of its byte `+0x105` remain unresolved. Do not label these as a known PPI/HOB.
 
-**Confirmed:** corrected seven-argument helper ABI; distinct begin/length/operation slots; write-all-samples then verify-all-samples behavior; sole static caller of `0xFFB54EFD`; vtable dispatch at `+0x58); separate storage for F118 HOB and returned-object local.
+**Confirmed:** corrected seven-argument helper ABI; distinct begin/length/operation slots; write-all-samples then verify-all-samples behavior; sole static caller of `0xFFB54EFD`; vtable dispatch at `+0x58`; separate storage for F118 HOB and returned-object local.
 
 **Unknown:** semantic identity of helper argument 1; interface GUID/provider and method contract; mechanism populating `[ESP+0x5C]`; runtime operation selector and tested address range.

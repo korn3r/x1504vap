@@ -756,3 +756,18 @@ At `0xFFB5F1C1`, the helper reads `+0xF967` into EBP, reads `+0xF805`, and only 
 **Confirmed:** buffer identity, initial zero-fill range, exact caller-frame mapping, and explicit caller writes to +0xF967.
 
 **Unknown:** which producer(s) populate +0xF805/+0xF8DF/+0xF8E1 before the helper call; the semantic meaning and possible values of `0xFFB55DBF`'s return; whether the helper's `0x28` return gate is reached on the target boot.
+
+
+## Re-evaluation of 0xFFB55DBF argument and nearby stack fields (2027-01-02)
+
+The callsites at `0xFFB56D5A` and `0xFFB56F35` pass the address formed by `LEA [ESP+0x35AC]` as the third cdecl argument to `0xFFB55DBF`. In the callee, after `sub esp,0x38; push ebx`, `mov EBX,[ESP+0x48]` selects that third argument. The callee then sets `EDI=EBX+0xF7E6`. Because the callsite LEA is evaluated before its argument pushes, this pointer is four bytes above the main local buffer base `[ESP+0x35A8]`.
+
+Therefore callee accesses such as `[EDI+0x1F]`, `[EDI+0xF9]`, and `[EDI+0xFB]` map to main-buffer offsets `+0xF809`, `+0xF8E3`, and `+0xF8E5` respectively—not to the fields `+0xF805`, `+0xF8DF`, and `+0xF8E1` tested by `0xFFB5F1C1`. The previous tentative statement that 0xFFB55DBF directly populates those exact three tested fields is withdrawn.
+
+At `0xFFB55E65–0xFFB55E99`, when its stack argument at `[ESP+0x4C]` equals 4, the function clears the bytes at its own `EDI+0x1F`, `EDI+0x70`, `EDI+0x4C`, `EDI+0xF4`, `EDI+0xF9`, and `EDI+0xFB`. Later it reads/branches on these local-record fields and may clear `EDI+0xF9`, `EDI+0x1F` again at `0xFFB565B6–0xFFB565C5`. These are adjacent but distinct fields from the three checked by `0xFFB5F1C1`.
+
+The function's epilogue at `0xFFB565D9–0xFFB565EB` computes a boolean-like EAX from ECX and EBX using `lea eax,[ecx-1]; cmp ebx,eax; sbb eax,eax; not eax; and eax,ecx`. This is not yet semantically named: the meaning of ECX/EBX at the epilogue and the returned predicate require further tracing. It is not justified to label this return as a particular status code.
+
+**Confirmed:** third argument provenance; four-byte offset between that pointer and the caller's main local buffer; the exact adjacent offsets modified by 0xFFB55DBF; its return expression.
+
+**Unknown:** whether/how 0xFFB55DBF influences the exact +0xF805/+0xF8DF/+0xF8E1 fields; meaning of its return predicate; semantic role of its local record fields.

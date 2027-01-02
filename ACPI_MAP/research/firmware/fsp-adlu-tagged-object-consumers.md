@@ -507,3 +507,27 @@ Important separation: the later read `BYTE PTR [eax+0x105]` at `0xFFB55132` uses
 **Confirmed:** HOB-list acquisition through PEI Services +0x30; GUID-HOB traversal and comparison; F118 GUID identity; primary CreateHob producer with type 4/length 0x2C; distinct storage of F118 HOB pointer and `[ESP+0x5C]` pointer.
 
 **Unknown:** semantic name of the F118 GUID HOB; runtime presence/content of this HOB; identity and producer of the separate `[ESP+0x5C]` object; meaning of its byte +0x105; effect of the F118 HOB data on the range routine.
+
+
+## Range-test interface dispatch and corrected helper ABI (2027-01-02)
+
+Primary source: SiInitPreMemFsp disassembly object `a4f24499f46c455288a740bd9278487a2422b73954ae79b401356bd7e69858a3` (ImageBase `0xFFB38F4C`; disassembly blob SHA-256 `14ea2d952bd230520a99b5a76f9d79059b62c127`).
+
+### Exact call ABI for `0xFFB5F74B`
+- Caller `0xFFB5514B–0xFFB5515C` pushes, in order: output pointer `&local[0x64]`; operation selector; 64-bit length low/high; 64-bit begin low/high; and a first context/type argument loaded from caller stack.
+- At helper entry, argument slots are: 1) context/type (not read by this helper body); 2) BeginAddress low (EBX); 3) BeginAddress high (EBP); 4) MemoryLength low (C56C low); 5) MemoryLength high (EDI); 6) operation selector; 7) output pointer.
+- The apparent selector/length overlap was caused by reading the same stack offset at different prologue stages. At function entry, `[ESP+0x18]` is argument 6 (operation). After two saved-register pushes, `[ESP+0x10]`/`[ESP+0x14]` are arguments 2/3 (begin), and `[ESP+0x18]`/`[ESP+0x1C]` are arguments 4/5 (length).
+- Operation 0 returns success without memory access. Operation 1 or 2 uses stride `0x40000`; operation 3 uses stride 4. Other nonzero selectors are not valid caller values: they leave stride zero and would not advance a nonempty interval.
+- For a nonempty interval, the helper writes DWORD `0x5A5A5A5A` at each sampled address, then performs a second loop over the same sampled addresses and compares every DWORD. On the first mismatch it stores the failing address (low/high) through argument 7 and returns `0x80000007` (`EFI_DEVICE_ERROR`). It does not preserve previous contents. No runtime memory writes were performed.
+- If BeginAddress is at or beyond EndAddress, both loops are skipped and the helper returns success.
+
+### Interface method preceding the range test
+- The only static callsite to `0xFFB54EFD` in this disassembly is `0xFFB572C7`; it pushes four arguments. The second argument is passed in EBX and is used inside `0xFFB54EFD` as the interface pointer at `[entry ESP+0x08]` (later `[ESP+0x244]` after its local allocation and saved registers).
+- At `0xFFB550F6–0xFFB55114`, the routine obtains the vtable from `[interface]` and calls method slot `+0x58`. The call passes the interface pointer, numeric argument `1`, identifier `0x51006`, and three zero DWORD arguments. A local DWORD at `[ESP+0x4C]` is set to 4 immediately before the call.
+- The local pointer at `[ESP+0x5C]` is initialized to zero at function entry and read after this method call. If non-NULL and global context field `[context+0xF967] == 1`, the routine reads byte `[returned_object+0x105]` and masks operation 3 accordingly. The method's return register EAX is not used as this pointer in the visible sequence; the mechanism that populates the local remains unknown.
+- The returned-object local `[ESP+0x5C]` is distinct from the F118 GUID-HOB pointer at `[ESP+0x34]`. The F118 GUID HOB has total length `0x2C`, so it cannot be the object read at `+0x105`.
+- Interface GUID/provider, method contract for slot `+0x58`, identifier `0x51006` semantics, producer of the local returned-object pointer, and semantics of its byte `+0x105` remain unresolved. Do not label these as a known PPI/HOB.
+
+**Confirmed:** corrected seven-argument helper ABI; distinct begin/length/operation slots; write-all-samples then verify-all-samples behavior; sole static caller of `0xFFB54EFD`; vtable dispatch at `+0x58); separate storage for F118 HOB and returned-object local.
+
+**Unknown:** semantic identity of helper argument 1; interface GUID/provider and method contract; mechanism populating `[ESP+0x5C]`; runtime operation selector and tested address range.

@@ -4731,7 +4731,7 @@ This confirms the header offsets resolve to executable entry stubs in the corres
 ### Implications and boundaries
 
 - **Confirmed:** both images export nonzero NotifyPhase (`+0x220`) and FspMemoryInit (`+0x234`) entries; TempRamInit, TempRamExit and FspSiliconInit offsets are zero. The MultiPhase memory-init entry is `+0x22A`.
-- **Confirmed:** the PCD-selected backup base `0xFF7E2000` resolves to the backup FspMemoryInit stub `0xFF7E2220`.
+- **Confirmed:** the PCD-selected backup base `0xFF7E2000` resolves to the backup NotifyPhase stub `0xFF7E2220`; the backup FspMemoryInit stub is `0xFF7E2234`.
 - **Not confirmed:** any platform caller actually invokes that stub; the presence of the PCD value and the API entry is not call proof.
 - **Unknown:** the caller, calling convention/argument provenance at the callsite, actual FSPM_UPD pointer, and whether `NvsBufferPtr` is non-NULL at runtime.
 
@@ -4903,7 +4903,7 @@ Source: PlatformInitPreMem TE SHA f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c
 - Independently resolve standard platform tokens 0x13D/0x13F in the same database.
 - Then trace downstream consumers of the two standard tokens and compare their data layouts with the FSPM_UPD/FSPS_UPD structures. Do not equate these with FSP UPDs until the database descriptors and consumers support it.
 
-## Follow-up: FspMemoryInit API entry stub and UPD argument slot (2027-01-01)
+## Follow-up: FSP-M API entry stubs and configuration argument slot (corrected 2027-01-02)
 
 The FSP-M API entry offset is now checked against both primary and backup TE disassemblies.
 
@@ -4911,16 +4911,16 @@ The FSP-M API entry offset is now checked against both primary and backup TE dis
 
 - Primary TE SHA-256: `f167f6857c9c9f66c1be8bfa9746c419e940d4e0ee071acf43182e7e129e4afc`.
   - ImageBase: `0xFFB30000`.
-  - `FspMemoryInitEntryOffset=0x220`.
+  - `NotifyPhaseEntryOffset=0x220`.
   - Entry VA: `0xFFB30220`.
 - Backup TE SHA-256: `33da01315aedfd43d6ef21850a9635c928726453b399cb8988f39f6d06dbe412`.
   - ImageBase: `0xFF7E2000`.
-  - `FspMemoryInitEntryOffset=0x220`.
+  - `NotifyPhaseEntryOffset=0x220`.
   - Entry VA: `0xFF7E2220`.
 
 ### Entry stub
 
-Both copies have the same code shape at the API entry:
+Both copies have the same code shape at the NotifyPhase entry (`+0x220`):
 
 ```asm
 mov eax, 3
@@ -4928,14 +4928,14 @@ jmp <ImageBase + 0x2F0>
 ```
 
 Backup:
-- `0xFF7E2220: mov eax,0x3`
+- `0xFF7E2220: mov eax,0x3` (NotifyPhase)
 - `0xFF7E2225: jmp 0xFF7E22F0`
 
 Primary:
-- `0xFFB30220: mov eax,0x3`
+- `0xFFB30220: mov eax,0x3` (NotifyPhase)
 - `0xFFB30225: jmp 0xFFB302F0`
 
-The common handler validates/dispatches the selector and routes selector value 3 back through the API-entry path. This confirms that header offset `0x220` resolves to an executable FSP API stub in both TE copies; it is not merely an address-range calculation.
+The common handler validates/dispatches selector value 3. HeaderRevision-6 `FSP_INFO_HEADER` maps `+0x220` to NotifyPhase, not FspMemoryInit. The separate FspMemoryInit entry is at `+0x234` and begins with selector value 4. The MultiPhase memory-init entry is at `+0x22A` and begins with selector value 8. This matches the three raw header offsets and their corresponding executable stubs.
 
 ### Incoming UPD pointer selection
 
@@ -5011,7 +5011,7 @@ Do not inspect the 9,699 generic `0x38` matches. A useful next pass must:
 1. resolve each GUID occurrence to its containing section and virtual address using `metadata.json`;
 2. search disassembly for references to that exact GUID address and trace the containing function/PCD interface ABI;
 3. search for FSP header field access at `+0x38` only when the base register is data-flow proven to originate from `PcdFspmBaseAddress` or an FV/ROML record;
-4. search for dynamic function-pointer construction from `ImageBase + FspMemoryInitEntryOffset`, including indirect calls without literal API addresses.
+4. Search for dynamic function-pointer construction from `ImageBase + FspMemoryInitEntryOffset` (correct field offset +0x3C; primary target `0xFFB30234`, backup `0xFF7E2234`), including indirect calls without literal API addresses.
 
 The caller remains **Unknown**. Do not treat the first-pass scanner's generic candidate count as positive evidence.
 
@@ -5417,3 +5417,16 @@ The user read 0x98 bytes from runtime address `0xFFB30094`. SHA-256 `f9ddde64467
 **Parser correction:** the previous Python display script labelled API offsets four bytes too early. Under the HeaderRevision-6 EDK II layout, runtime bytes decode as NotifyPhase `+0x38=0x220`, FspMemoryInit `+0x3C=0x234`, TempRamExit `+0x40=0`, FspSiliconInit `+0x44=0`, MultiPhaseSiInit `+0x48=0`, ExtendedImageRevision `+0x4C=0x0220`, MultiPhaseMemInit `+0x50=0x22A`, SMM Init `+0x54=0`. Thus the entry at ImageBase+0x220 is NotifyPhase, while ImageBase+0x234 is FspMemoryInit. The earlier labels assigning +0x220 to FspMemoryInit and +0x234 to TempRamExit were wrong; the raw bytes and stub addresses themselves were read correctly.
 
 ComponentAttribute `0x2003` identifies FSP-M (type bits 15:12 = 2), release build (bit 0), official release (bit 1). ImageAttribute `0x3` sets Graphics Support and Dispatch Mode Support. CfgRegion runtime image address is `0xFFB30000+0xAD004=0xFFBDA004`, size `0xB40`, ending at `0xFFBDAB44`. Contents of this configuration region have not yet been read in this runtime capture.
+
+
+### Superseding correction: FSP-M header field offsets and stub identity (2027-01-02)
+
+The runtime read at `0xFFB30094` returned 0x98 bytes with SHA-256 `f9ddde64467ed5781d6b553f8381db050d00cae16131b864211aaadd93dcc1d2`, exactly matching the archived primary FSP-M header. Re-decoding the raw bytes using the HeaderRevision-6 EDK II layout corrects the earlier field labels:
+
+- `NotifyPhaseEntryOffset` at +0x38 = `0x220` -> primary `0xFFB30220`, backup `0xFF7E2220` (stub selector 3).
+- `FspMemoryInitEntryOffset` at +0x3C = `0x234` -> primary `0xFFB30234`, backup `0xFF7E2234` (stub selector 4).
+- `FspMultiPhaseMemInitEntryOffset` at +0x50 = `0x22A` -> primary `0xFFB3022A` (stub selector 8).
+- `TempRamExitEntryOffset` at +0x40 = 0; `FspSiliconInitEntryOffset` at +0x44 = 0.
+- `ExtendedImageRevision` is the 16-bit field at +0x4C = `0x0220`; +0x4E is Reserved4.
+
+The prior analysis assigned the +0x220 stub to FspMemoryInit and +0x234 to TempRamExit. Those labels were wrong due to a four-byte field-offset error in the earlier parser. The stub addresses and bytes were read correctly; their API names are now corrected. The +0x234 stub, not +0x220, is the FspMemoryInit entry. Consequently, earlier statements that the selector-3 path is necessarily the FspMemoryInit path are withdrawn. The API-mode FSPD creator at `0xFFB30804` is statically reached from the selector-3 path; the relationship of that path to the separately identified FspMemoryInit entry at +0x234 requires renewed control-flow analysis. Do not claim FspMemoryInit invocation from the selector-3 path.

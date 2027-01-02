@@ -531,3 +531,22 @@ Primary source: SiInitPreMemFsp disassembly object `a4f24499f46c455288a740bd9278
 **Confirmed:** corrected seven-argument helper ABI; distinct begin/length/operation slots; write-all-samples then verify-all-samples behavior; sole static caller of `0xFFB54EFD`; vtable dispatch at `+0x58`; separate storage for F118 HOB and returned-object local.
 
 **Unknown:** semantic identity of helper argument 1; interface GUID/provider and method contract; mechanism populating `[ESP+0x5C]`; runtime operation selector and tested address range.
+
+
+## Correction: five-argument caller and EBX provenance for `0xFFB54EFD` (2027-01-02)
+
+The previous note incorrectly described the call at `0xFFB572C7` as four arguments. The actual sequence pushes five arguments (right-to-left):
+
+- arg1: pointer to caller local buffer around `[ESP+0x35B0]`;
+- arg2: EBX, the interface pointer consumed by `0xFFB54EFD`;
+- arg3: DWORD from caller stack local `[ESP+0x1C]` (offset at that push point);
+- arg4: pointer to caller local buffer around `[ESP+0x35A8]`;
+- arg5: DWORD from caller stack local `[ESP+0x2C]` (offset at that push point).
+
+At `0xFFB570AC`, the outer routine loads EBX from `[ESP+0x3331C]`. It then calls `0xFFB5414E` at `0xFFB572B1`. That callee saves/restores EBX (push EBX in its prologue; pop EBX at `0xFFB544D0`), so the interface value survives unchanged and is passed as arg2 at `0xFFB572C5`.
+
+Therefore the direct provenance is now bounded to outer-routine stack/context slot `[ESP+0x3331C]` at `0xFFB570AC`. The value is not returned by `0xFFB5414E`; that function prepares other local data and preserves EBX. The owner/initializer of the large outer stack slot, the runtime pointer value, and the interface GUID/provider remain unknown. The five-argument ABI and the preserved-register lineage are static findings only.
+
+**Confirmed:** five call arguments; arg2 is EBX; EBX is loaded from outer stack slot `[ESP+0x3331C]`; `0xFFB5414E` preserves EBX across its call.
+
+**Unknown:** semantic identity/owner of outer stack slot `+0x3331C`; interface GUID/provider; runtime pointer value and method contract.

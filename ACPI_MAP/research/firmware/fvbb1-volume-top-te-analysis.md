@@ -346,6 +346,6 @@ Detailed instructions: touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/AN
 
 ## 2027-01-02 initial PEI Core PPI list is built from VTF templates
 
-After B0B8 writes the TempRam trailer, control follows E0F1 -> B11E -> BB74. BB74 constructs the 0x24-byte SEC handoff structure from TempRamBase/Size and BFV base, then calls BC40. BC40 calls BA1C, which copies VTF's 0x24-byte E118 three-descriptor template to StackBase (PeiTemporaryRamBase + PeiTemporaryRamSize/2), patches its TempRamEnd and PD_T interface fields, and then merges the E200 one-descriptor PPI1 template (GUID 6F8C2B35..., method C8F7). The resulting initial list contains the three E118 PPIs plus PPI1; neither template contains PPI2 GUID 9E9F374B....
+After B0B8 writes the TempRam trailer, control follows E0F1 -> B11E -> BB74. BB74 constructs the 0x24-byte SEC handoff structure from TempRamBase/Size and BFV base, then calls BC40. BC40 calls BA1C, which copies VTF's 0x24-byte E118 three-descriptor template to PeiTemporaryRamBase + (PeiTemporaryRamSize >> 1), patches its TempRamEnd and PD_T interface fields, and separately copies the E200 one-descriptor PPI1 template to PeiTemporaryRamBase before merging (GUID 6F8C2B35..., method C8F7). The resulting initial list contains the three E118 PPIs plus PPI1; neither template contains PPI2 GUID 9E9F374B....
 
 This rules out an additional externally supplied SEC PPI-list pointer in the traced reset/TempRamInit-to-PEI-Core handoff. It does not rule out a pre-memory PEIM publishing PPI2 during the first PEI dispatcher pass before TemporaryRamDone.

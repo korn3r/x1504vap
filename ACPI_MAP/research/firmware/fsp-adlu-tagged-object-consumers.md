@@ -690,3 +690,22 @@ Rechecked the exact callback body and the range-builder branch that consumes inh
 **Established:** callback must first pass the record+0x14 one-shot guard and successfully Locate MasterBootMode. If it does, builder runs. Within builder, inherited ECX/GUID pointer is dereferenced as an object only on the EDI==0x10 branch.
 
 **Unknown:** semantic meaning and possible values of helper 0xFFB5F1C1 return; whether EDI==0x10 occurs for any runtime memory-range record; whether the callback runs on the target boot; and whether a different execution path can supply a real object in ECX. Static code proves the gate, not runtime reachability.
+
+
+### Correction: helper 0xFFB5F1C1 returns 0x28, caller maps it to selector 0x10
+
+The earlier wording that described the helper return as `0x10` was imprecise. The helper does not return `0x10` on the observed path.
+
+At callsite `0xFFB56E97–0xFFB56EA3`, the caller pushes (right-to-left) `1`, `EBP`, `EBP`, and a pointer formed by `LEA [ESP+0x35B0]`, then calls `0xFFB5F1C1`; EBP is the builder's zero sentinel. The helper's prologue maps its first argument to EDI and second argument to EBX. It reads state bytes/fields relative to the first-argument pointer.
+
+At helper exit `0xFFB5F6C2–0xFFB5F6F9`:
+- `EAX` is loaded from local `[ESP+0x38]`, initialized at `0xFFB5F21D–0xFFB5F22F` to 1 iff the second argument's low WORD is zero (the caller passes zero), otherwise 0.
+- It returns that 0/1 value unless all of the following hold: byte `[EDI+0xF805] != 0`; `[ESP+0x38] != 0`; `[ESP+0x5C] == 0`; byte `[EDI+0xE969] != 0`; byte `[EDI+0xF8DF] != 0.
+- `[ESP+0x5C]` was initialized from `[EDI+0xF967]` at `0xFFB5F1D9–0xFFB5F1F9`. If all gates pass, `0xFFB5F6EC–0xFFB5F6EE` overrides EAX with `0x28`.
+- Thus the statically possible return values on this function's common exit are 0, 1, and 0x28, subject to the above gates. The return 0x28 requires the caller's second argument to be zero and the four context-state checks to pass.
+
+Caller mapping (`0xFFB56F13–0xFFB57068`): EDI receives helper EAX at `0xFFB56EAB`. EBP is zero. For EDI=0x28, the caller subtracts `0x17` (`0x11` remains), subtracts 1 (`0x10` remains), branches to `0xFFB57065`, subtracts `0x10`, obtains zero, and falls through to `0xFFB5706E`. That path later dereferences inherited ECX at `0xFFB570AC–0xFFB570BA`. Therefore the inherited-ECX/vtable branch is selected by helper return **0x28**, not by helper return 0x10.
+
+For EDI=0 or 1, this path is not selected. Other values are not demonstrated by the common helper exit; do not assume them without identifying another exit or altered control flow.
+
+**Unknown:** semantic names for the context fields `+0xF805`, `+0xF967`, `+0xE969`, and `+0xF8DF`; runtime values of those fields; and whether this callback reaches the helper with the conditions needed for return 0x28.

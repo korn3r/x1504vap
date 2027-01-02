@@ -655,3 +655,69 @@ Provider implication:
 - The VTF helper explicitly tolerates EFI_NOT_FOUND, so the existence of the lookup does not prove either PPI is installed on every boot.
 
 This explains the VTF GUID hits and strengthens the evidence that the SEC PPI pair is a shared handoff contract: VTF consumes PPI2/PPI1; CpuMpPei later consumes PPI2/PPI1; CpuDxe consumes GUID HOBs named with those GUIDs.
+
+
+## 2027-01-02 VTF bridge: copies SEC Platform Information into a GUID HOB and ReInstallPpi's a stable wrapper
+
+The previous VTF section established PPI2-first/PPI1-fallback lookup. The next code path shows how VTF preserves the returned record for later PEIMs.
+
+### Source PPI lookup returns both the old descriptor and interface
+
+Helper 0xFFFFC091 calls LocatePpi through PEI Services slot +0x20 with:
+- requested GUID;
+- Instance = 0;
+- Descriptor output pointer;
+- PPI interface output pointer.
+
+It then calls the source PPI's method with PeiServices, StructureSize pointer, and initially NULL output buffer. On EFI_BUFFER_TOO_SMALL it allocates a pool buffer and retries. The helper returns the original PPI descriptor pointer separately from the copied record buffer and its size.
+
+### GUID HOB creation
+
+For a successful PPI2 or PPI1 query, VTF calls helper 0xFFFFC401 with:
+- ECX = 0xFFFFE1E0 (16-byte HOB Name GUID template);
+- EDX = allocated record buffer;
+- stack argument = record size.
+
+C401 calls 0xFFFFC3C8, which invokes PEI Services CreateHob at table slot +0x34 with HOB type 4 (EFI_HOB_TYPE_GUID_EXTENSION) and length = record_size + 0x18. It then:
+- copies the 16-byte GUID at 0xFFFFE1E0 to HOB+0x08;
+- copies the returned SEC Platform Information record to HOB+0x18;
+- returns the HOB-backed context pointer.
+
+The HOB Name GUID bytes at 0xFFFFE1E0 are:
+A9 0C B0 52 2E 06 A0 1B 79 C7 82 45 85 66 33 6A
+GUID decoding: 52B00CA9-062E-1BA0-79C7-82458566336A.
+No independent producer/consumer hit for this GUID was found in the repository scan; its semantic name remains unknown.
+
+### ReInstallPpi, not InstallPpi
+
+After HOB creation, VTF calls the PEI Services function at table slot +0x1C (ReInstallPpi), passing:
+- PeiServices pointer;
+- original PPI descriptor returned by LocatePpi;
+- replacement descriptor.
+
+For PPI2 success:
+- replacement descriptor at 0xFFFFE22C;
+- Flags 0x80000010;
+- GUID pointer 0xFFFFE180 (EFI_SEC_PLATFORM_INFORMATION2_PPI);
+- interface pointer 0xFFFFE224.
+
+For PPI1 fallback success:
+- replacement descriptor at 0xFFFFE23C;
+- Flags 0x80000010;
+- GUID pointer 0xFFFFE190 (EFI_SEC_PLATFORM_INFORMATION_PPI);
+- interface pointer 0xFFFFE228.
+
+Both interface objects contain the method pointer 0xFFFFC084. C084 forwards the method's StructureSize and output-buffer arguments to 0xFFFFC02E. C02E calls 0xFFFFC38E to find the GUID HOB named 52B00CA9-062E-1BA0-79C7-82458566336A, derives payload size from HOB length minus 0x18, and copies the record payload to the caller's buffer. It preserves the same EFI_BUFFER_TOO_SMALL size-query behavior.
+
+### Resulting dataflow
+
+The VTF is not the original SEC PPI provider. It is an intermediate consumer and re-publisher:
+1. Locate original PPI2; if not found, locate original PPI1.
+2. Call its method and copy the returned record into a GUID HOB named 52B00CA9-062E-1BA0-79C7-82458566336A.
+3. ReInstallPpi replaces the original descriptor with a VTF-owned wrapper descriptor using the same PPI GUID.
+4. Later PEIM consumers (FSP-S FspInit and CpuMpPei) can LocatePpi and receive a stable HOB-backed record through C084/C02E.
+5. CpuMpPei separately normalizes CPU records and creates its own GUID HOB named 9E9F374B... for CpuDxe.
+
+This resolves the apparent discrepancy between the VTF GUID hits and the static three-entry SEC handoff PPI template: PPI1/PPI2 are not entries in that template; VTF locates them from the pre-handoff PPI database and conditionally ReInstallPpi's them after copying their data.
+
+**Still unknown:** original PPI1/PPI2 provider and whether either is present on every boot. VTF's LocatePpi helper handles EFI_NOT_FOUND, so the re-publication is conditional.

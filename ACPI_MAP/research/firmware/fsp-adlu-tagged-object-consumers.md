@@ -599,3 +599,29 @@ Source image: `FW_DUMP/objdump-archive/embedded-images/objects/a4f24499f46c45528
 **Observed elsewhere in repository:** SetupVariablePei and SbPei also register NotifyPpi for `7408D748-...`.
 
 **Unknown:** semantic names of both GUIDs; provider that installs `7408D748-...` for this consumer; provider for `9ECAFD30-...`; meaning and initialization source of the incoming callback ECX value; runtime callback invocation and whether this callback reaches the range-builder on this boot.
+
+
+## Provider reconciliation: both NotifyPpi GUIDs have static publication sites (2027-01-02)
+
+This section supersedes the earlier `Unknown` provider statement for `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22` in the preceding GUID-decode section.
+
+### `7408D748-FC8C-4EE6-9288-C4BEC092A410`
+
+- This is the standard `EFI_PEI_MASTER_BOOT_MODE_PPI_GUID`.
+- In FV_BB `PlatformInitPreMem`, a one-entry descriptor at VA `0xFFC9B350` is passed to InstallPpi at callsite `0xFFC93FDB`. Descriptor flags `0x80000010`, GUID pointer `0xFFC9B158`, GUID `7408D748-...`, interface pointer NULL. Source TE SHA-256 `f9c77d8ecb1ff221b680d2526071f821ecbf9fb5eb048c0386237e23e9b571f4`.
+- This is a static publication path for the standard Master Boot Mode PPI. It is not a publication by SetupVariablePei or SbPei; their previously observed registrations for this GUID are NotifyPpi consumers.
+- The NULL interface is the descriptor's literal value. Do not infer a callable interface from this descriptor. Runtime execution, InstallPpi status, and whether SiInitPreMemFsp's callback is actually notified remain unknown.
+
+### `9ECAFD30-29E2-42F6-BAF3-8B7DB8FE1F22`
+
+- SiInitPreMemFsp itself has a static one-entry InstallPpi descriptor at VA `0xFFBD0660`, raw TE file offset `0x9757C` (same `.data` mapping). Exact 12 bytes: `10 00 00 80 20 E5 BC FF 00 00 00 00`.
+- Fields: Flags `0x80000010`; GUID pointer `0xFFBCE520`; GUID `9ECAFD30-...`; interface pointer NULL.
+- Caller at `0xFFB4CF90` pushes `0xFFBD0660`; call at `0xFFB4CF95` enters InstallPpi wrapper `0xFFB4876B`.
+- The same module's callback-registration routine `0xFFB55BFA` selects this GUID when config object `[object+0x3C]` bit 2 is set, and selects MasterBootMode GUID `7408D748-...` when clear. The callback body `0xFFB572EF` performs LocatePpi for MasterBootMode GUID `7408D748-...` in either case (unless its private descriptor +0x14 guard is already set).
+- This establishes a self-publication candidate for the `9ECAFD30` notification. PI callback-mode notification can run immediately if the PPI is already installed or later when it is installed; static code alone does not establish ordering, whether notification fires, or successful callback completion.
+
+**Confirmed statically:** both GUIDs have publication sites; `7408D748-...` is standard MasterBootMode PPI; both descriptors carry NULL interface pointers; `9ECAFD30-...` is installed by SiInitPreMemFsp itself at `0xFFB4CF90–0xFFB4CF95`.
+
+**Observed, not runtime-confirmed:** the callback registration can target either GUID based on config bit 2; its body then looks up MasterBootMode PPI in either case.
+
+**Unknown:** runtime config bit 2, actual InstallPpi/NotifyPpi ordering and statuses, whether callback runs, callback ECX meaning/source, and whether the range-builder receives a non-NULL interface through any other path.

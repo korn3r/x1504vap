@@ -721,3 +721,26 @@ The VTF is not the original SEC PPI provider. It is an intermediate consumer and
 This resolves the apparent discrepancy between the VTF GUID hits and the static three-entry SEC handoff PPI template: PPI1/PPI2 are not entries in that template; VTF locates them from the pre-handoff PPI database and conditionally ReInstallPpi's them after copying their data.
 
 **Still unknown:** original PPI1/PPI2 provider and whether either is present on every boot. VTF's LocatePpi helper handles EFI_NOT_FOUND, so the re-publication is conditional.
+
+
+## 2027-01-02 correction: SEC PPI capture is invoked by the VTF TemporaryRamDone PPI method, after PEI Core startup
+
+The C13E call at 0xFFFFBD8B is not part of the reset-to-TempRamInit path and is not an unconditional pre-PEI-Core lookup. Its caller is the method at 0xFFFFBD83, which is the interface method in VTF's statically initialized EFI_PEI_TEMPORARY_RAM_DONE_PPI descriptor.
+
+Evidence:
+- Standard GUID CEAB683C-EC56-4A2D-A906-4053FA4E9C16 is EFI_PEI_TEMPORARY_RAM_DONE_PPI (EDK II GUID inventory).
+- VTF .data at 0xFFFFE20C contains a PPI descriptor:
+  - Flags 0x00000010 (PPI descriptor).
+  - GUID pointer 0xFFFFE210, whose target at 0xFFFFE1A0 is CEAB683C-EC56-4A2D-A906-4053FA4E9C16.
+  - Interface pointer 0xFFFFE214, whose target at 0xFFFFE1F0 contains method pointer 0xFFFFBD83.
+- Method 0xFFFFBD83 calls 0xFFFFC13E at 0xFFFFBD8B. C13E performs PPI2-first/PPI1-fallback LocatePpi, copies the returned record to GUID HOB 1BA0062E-C779-4582-8566-336AE8F78F09, and ReInstallPpi's the matching SEC PPI descriptor with the HOB-backed C084 wrapper.
+- After C13E, method BD83 performs additional LocatePpi operations for GUIDs at 0xFFFFE1B0 and 0xFFFFE1D0; those are separate from SEC PPI1/PPI2.
+
+Therefore the SEC PPI lookup/republication is a TemporaryRamDone-stage operation, after PEI Core and its PEI Services database are active. The earlier wording that implied VTF performs this lookup before PEI Core handoff is incorrect and superseded here.
+
+Implication for provider tracing:
+- CpuMpPei is already a static publisher of PPI2 9E9F374B... and consumer of PPI2/PPI1. Its publication is a plausible source for the PPI2 descriptor observed by the later TemporaryRamDone callback, but the runtime ordering and whether its InstallPpi/ReInstallPpi path executes before this callback remain unverified.
+- PPI1 6F8C2B35... remains unresolved. It may be absent; C13E explicitly treats EFI_NOT_FOUND as a valid fallback outcome when PPI2 exists, and the callback does not require PPI1 if PPI2 lookup succeeds.
+- No static InstallPpi descriptor for PPI1 was found in the repository's broad descriptor inventory. This remains bounded negative evidence, not proof of runtime absence.
+
+This corrects the temporal interpretation of C13E without changing the instruction-level facts about LocatePpi, HOB creation, and ReInstallPpi.

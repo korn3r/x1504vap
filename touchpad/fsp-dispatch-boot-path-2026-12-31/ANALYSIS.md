@@ -5347,3 +5347,47 @@ User-provided Linux read-only output for BDF `00:1f.5`:
 **Conditional interpretation:** if the register value at VTF execution matched this post-boot value, the static VTF logic would take the direct-primary branch: primary FSP-T FV base `0xFFC80000`, TempRamInit API `0xFFC8046D`, stack record `0xFFFFB038`, and `ADLUPD_T` pointer `0xFFFFE248`. This is a conditional mapping, not proof of the boot-time branch.
 
 **Unknown:** whether the register retained the same value from VTF execution through Linux boot; the semantic meaning of bit `0x10` is not established by the device name or this observation. Do not label the bit as an SPI mode/strap or infer a firmware policy without additional evidence.
+
+
+## Critical correction (2027-01-02): FspmWrapperPeim is the missing second-stage FSP-M FV publisher
+
+The earlier conclusion that the FSP-M FV discovery path was unresolved because FspmWrapperPeim published only the measurement-exclusion PPI was incomplete. Re-reading the full 1568-byte TE disassembly identified a second InstallPpi path.
+
+Primary FspmWrapperPeim:
+- FV_BB FFS GUID 9FAAD0FF-0E0C-4885-A738-BAB4E4FA1E66.
+- TE SHA-256 fde7d820ba731b593b084f8b31d298793146c85a0647398bdfb6580badb7014e.
+- Entry 0xFFCA6496; DEPEX MasterBootMode + Reset2 + PCD.
+
+At 0xFFCA6638–0xFFCA6674 it constructs a standard 0x20-byte EFI_PEI_FIRMWARE_VOLUME_INFO_PPI interface:
+- FvFormat at +0x00 = FFS2 GUID 8C8CE578-8A3D-4F1C-9935-896185C32DD3.
+- FvInfo at +0x10 = PcdFspmBaseAddress (Intel FSP2 token-space GUID A34CF082-0F50-4F0D-898A-3D39302BC51E, token 0x1000).
+- FvInfoSize at +0x14 = DWORD [FvInfo+0x20], the FV header's FvLength.
+- ParentFvName and ParentFileName at +0x18/+0x1C remain zero.
+
+At 0xFFCA6677–0xFFCA6688 it creates a descriptor:
+- Flags 0x80000010.
+- GUID pointer 0xFFCA6760; bytes decode to 49EDB1C1-BF21-4761-BB12-EB0031AABB39 (EFI_PEI_FIRMWARE_VOLUME_INFO_PPI_GUID).
+- Interface pointer to the object above.
+- InstallPpi via 0xFFCA668F -> 0xFFCA65E6 -> PEI Services slot +0x18.
+
+This is separate from the first PPI at 0xFFCA6510, GUID 6E056FF9..., which is the measurement-exclusion PPI. Both are installed by the FspmWrapperPeim entry path.
+
+### Two-stage publication path
+
+- VTF's SEC handoff PPI-list scan looks for EFI_PEI_CORE_FV_LOCATION_PPI GUID 52888EAE-5B10-47D0-A87F-B822ABA0CAF4. The static three-entry list does not contain it, so the traced no-match path selects BFV base 0xFFFC0000 and PEI Core entry 0xFFFC05D1 in FV_BB1.
+- FvBb1Pei creates the ROML GUID HOB; RomLayoutPei consumes it and publishes standard FV_INFO PPIs for eligible ROML records.
+- ROML record 4 maps FV_BB at 0xFFC90000, length 0x100000, DWORD4=0, DWORD5=0x660A. It passes the initial RomLayoutPei attribute predicates (bit 0x02 set; bit 0x20 clear). FV_BB contains FspmWrapperPeim.
+- FspmWrapperPeim is therefore reachable through the FV_BB publication if the ROML route and PEI dispatch execute.
+- FspmWrapperPeim then publishes standard FV_INFO for the FSP-M FV using PcdFspmBaseAddress.
+- The PEI Core can then dispatch FSP-M PEIMs; the FSP-M PEI Core image inside that FV is skipped as a non-PEIM in the alternate boot flow.
+
+This matches Intel FSP EAS v2.4 section 7.2.3: SEC calls the PEI Core in BFV when EFI_PEI_CORE_FV_LOCATION_PPI is not produced; a bootloader PEIM installs standard FV_INFO for FSP-M; the dispatcher skips the nested FSP-M PEI Core and dispatches FSP-M PEIMs. Reference: https://cdrdv2-public.intel.com/736809/736809_FSP_EAS_v2.4_Errata_A.pdf.
+
+### Consequence for FspMode
+
+The static boot-path chain now strongly supports Dispatch Mode:
+- The FSP-M API initializer at 0xFFB30804 is the API-mode creator (zeroed FspMode=0).
+- The FSP-M PEIM dispatch path instead reaches FspGlobalDataInitPei, whose fallback creates the 0x198-byte FSP_GLOBAL_DATA-compatible object with FspMode=1.
+- FSP-S FspInit then selects its SEC Platform Information PPI1 path when FspMode is 1.
+
+This is a strong static architectural match, not yet runtime proof. PcdFspmBaseAddress's value at wrapper execution, actual PEI dispatch/InstallPpi success, and the runtime FSP_GLOBAL_DATA contents remain unobserved. The earlier statement that the FSP-M FV publisher was unknown is withdrawn.

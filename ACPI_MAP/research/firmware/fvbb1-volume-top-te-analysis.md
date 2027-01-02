@@ -278,3 +278,23 @@ BC40 scans the three entries and stops at the third. Consequently, this construc
 **Strongly inferred:** initial PEI Foundation is the BB1/BFV PEI Core, not an FSP-M PEI Core. This does not exclude a later FSP-M MemoryInit dispatch through another PEI/FSP path.
 
 **Unknown:** successful runtime handoff and any later FSP-M API call.
+
+
+## 18. IDTR-derived PEI Services calls and GUID Extension HOB construction
+
+The helper implementations at 0xFFFFC091, 0xFFFFC342, 0xFFFFC3C8, and 0xFFFFC444 all use SIDT and load the DWORD at IDTR.Base-4. This is the IA32 PEI Services Table pointer slot (EFI_PEI_SERVICES **). The exact table offsets identify the calls:
+
+| Helper | Slot | Service |
+|---|---:|---|
+| C091 | +0x20 | LocatePpi |
+| C342 | +0x30 | GetHobList |
+| C3C8 | +0x34 | CreateHob |
+| C444 | +0x4C | AllocatePool |
+
+C401 is a GUID Extension HOB producer. It passes Type 4 and Length payload_length+0x18 to CreateHob, copies its 16-byte GUID argument to returned HOB+8, then copies the payload to HOB+0x18. Type 4 is EFI_HOB_TYPE_GUID_EXTENSION; the HOB consists of the 8-byte generic header, 16-byte Name GUID, and GUID-specific payload.
+
+Two PPI lookup paths in C13E use GUID 9E9F374B-8F16-4230-9824-5846EE766A97 first and 6F8C2B35-FEF4-448D-8256-E11B19D61077 only on EFI_NOT_FOUND. A successful PPI method returns a payload buffer/length, which is copied into a GUID HOB named 1BA0062E-C779-4582-8566-336AE8F78F09. A separate callsite at 0xFFFFBB67 creates a GUID HOB named C095791A-3001-47B2-80C9-EAC7319F2FA4 with an 8-byte stack-local payload.
+
+**UPD alias consequence:** C401's copy destination is the HOB payload returned by CreateHob, not an arbitrary interface-returned pointer. It is HOB-list memory and cannot explain a copy into the three static VTF UPD blocks. This closes the previously open C401/C3C8 dynamic-destination alias hypothesis. It does not exclude unrelated, untraced UPD writers.
+
+The vendor PPI/HOB GUID semantics, providers, and HOB consumers remain unknown. Instruction-level details and exact helper data flow are in `touchpad/fsp-t-upd-pre-entry-mutation-audit-2027-01-02/ANALYSIS.md`.

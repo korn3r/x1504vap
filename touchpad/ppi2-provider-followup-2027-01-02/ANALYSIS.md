@@ -536,3 +536,17 @@ User runtime observations on the target Linux system:
 **Unknown:** whether the bytes at that address still represent the PEI-era FSP_GLOBAL_DATA object. Linux may have reused or overwritten the memory after firmware handoff. No runtime read of the signature, version, or FspMode was obtained. Do not infer the current FspMode from the pointer value or from the static Dispatch Mode path.
 
 **Safety/evidence boundary:** do not disable strict devmem or force-read this System RAM page merely to obtain the old structure; first establish whether the allocation survives the firmware-to-OS handoff. A pre-OS capture or a validated reserved-memory handoff would be stronger evidence.
+
+
+## 2027-01-02 EFI memory-map classification of FSPD pointer
+
+User inspected `/sys/firmware/memmap`:
+
+- Entry `17`: `0xFED00000-0xFED00FFF`, type `Reserved`. The fixed shared pointer slot `0xFED00148` lies inside this range.
+- Entry `4`: `0x00100000-0x6A1FAFFF`, type `System RAM`. The pointer value read from the slot, `0x5DD51C00`, lies inside this range.
+- Other map entries include ACPI Tables at `0x73CE9000-0x73E10FFF` and ACPI Non-volatile Storage at `0x73E11000-0x73EFEFFF`; neither contains the FSPD pointer value.
+- `/sys/firmware/efi` exists; `/sys/firmware/efi/memmap` does not. The EFI-related memory map is exposed at `/sys/firmware/memmap` on this system.
+
+**Confirmed:** the pointer slot is in an EFI-map Reserved range; its current 32-bit value points into an EFI-map System RAM range. This independently agrees with the root-readable `/proc/iomem` classification. The slot's Reserved classification must not be transferred to the pointee.
+
+**Unknown:** whether the System RAM at `0x5DD51C00` still contains the original PEI FSP_GLOBAL_DATA object. The exported map classifies the containing range but does not identify the original PEI allocation, its post-handoff lifetime, or whether Linux has reused it. No signature/version/FspMode read was obtained.

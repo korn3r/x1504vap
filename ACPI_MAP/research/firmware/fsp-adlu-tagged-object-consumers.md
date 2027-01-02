@@ -487,3 +487,23 @@ The preceding scan updates EBX:EBP to `entry_end - C56C_value` for each accepted
 **Confirmed:** all seven argument positions and the roles of arguments 2–7; C56C length; candidate begin; numeric operation/stride mapping; destructive write-then-verify loop; error-address output and EFI_DEVICE_ERROR return.
 
 **Unknown:** argument 1 semantic role; PPI at GUID pointer `0xFFBCE550` and meaning of interface byte +`0x105`; actual runtime operation selector, candidate begin, and tested physical addresses; whether the helper is reached on a particular boot; later restoration/reinitialization by other code.
+
+## `0xFFBCE550` is a GUID HOB identifier, not a PPI GUID (2027-01-02)
+
+Correction to the preceding open question: the GUID at `0xFFBCE550` is not used as a PPI GUID by the current `0xFFB54EFD` path. It identifies a GUID Extension HOB.
+
+- Raw bytes at `.data` VA `0xFFBCE550` (section offset `0x9546C`) are `54 7E 18 F1 5F 99 D9 49 AC EE C5 34 F4 5A 18 C7`, decoding to `F1187E54-995F-49D9-ACEE-C534F45A18C7`.
+- `0xFFB48838` obtains the HOB-list pointer through PEI Services table slot `+0x30` (`GetHobList`).
+- `0xFFB430C8` calls `0xFFB4305D` to obtain the HOB list, then `0xFFB43093` traverses HOBs. It compares the requested GUID against the 16 bytes at HOB header `+0x08` and returns the matching HOB header pointer or NULL.
+- At `0xFFB54FB2`, `0xFFB54EFD` invokes this GUID-HOB search for `F1187E54-995F-49D9-ACEE-C534F45A18C7`; the returned HOB pointer is stored in local `[ESP+0x34]`.
+- The primary producer is independently established: `0xFFB4C311` calls `0xFFB4885F` with HOB type `4` and length `0x2C`; `0xFFB4885F` invokes PEI Services slot `+0x34` (`CreateHob`). The producer copies the same GUID to HOB header `+0x08`. This is a GUID Extension HOB, not a C133 counted-record entry.
+
+Other GUID-HOB lookups in the same range routine:
+- `0xFFBCE470` bytes decode to `0A9652BD-6ACD-47E5-803A-09537BD2A848`; lookup at `0xFFB54FC4`.
+- `0xFFBCE670` bytes decode to `6210D62F-418D-4999-A245-22100A5DEA44`; lookup at `0xFFB54FD4`.
+
+Important separation: the later read `BYTE PTR [eax+0x105]` at `0xFFB55132` uses pointer loaded from local `[ESP+0x5C]`, whereas the F118 GUID-HOB search result is stored in `[ESP+0x34]`. These are distinct stack slots. The F118 GUID HOB is created with total HOB length `0x2C`, so it cannot be the object being dereferenced at offset `+0x105`. The producer of `[ESP+0x5C]` and identity/semantics of its `+0x105` byte remain unresolved; do not call it the F118 PPI or attribute it to the F118 HOB.
+
+**Confirmed:** HOB-list acquisition through PEI Services +0x30; GUID-HOB traversal and comparison; F118 GUID identity; primary CreateHob producer with type 4/length 0x2C; distinct storage of F118 HOB pointer and `[ESP+0x5C]` pointer.
+
+**Unknown:** semantic name of the F118 GUID HOB; runtime presence/content of this HOB; identity and producer of the separate `[ESP+0x5C]` object; meaning of its byte +0x105; effect of the F118 HOB data on the range routine.

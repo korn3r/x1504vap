@@ -555,3 +555,25 @@ Therefore CpuDxe is a consumer of GUID HOBs named with these GUIDs, not evidence
 The VTF static three-entry PPI descriptor list at 0xFFFFE118 has GUID pointers to 2F3962B2..., FC4DD4F2..., and CEAB683C...; it does not itself provide a static descriptor for either 6F8C2B35... or 9E9F374B.... This is a bounded negative for that list only, not proof that no other SEC/PEI path supplies them.
 
 This section supersedes the earlier "vendor PPI semantics unknown" wording for GUIDs 6F8C2B35... and 9E9F374B..., and corrects the earlier description of CpuDxe as a PPI consumer: its reviewed helper is a GUID-HOB lookup.
+
+
+### Additional bounded raw-GUID census for the SEC PPI pair
+
+The existing full-image scan output FW_DUMP/cmd-output/fc4dd4f2-provider-scan.txt was re-read after identifying the standard GUID names.
+
+Independent executable/image hits relevant to the pair are accounted for by:
+- FV_BB1 Volume Top primary/backup: the GUID constants used by VTF helper C13E for LocatePpi.
+- FV_FSP_S FspInit primary/backup: the single-CPU PPI1 consumer at RVA 0x5EF.
+- FV_FSP_S CpuMpPei primary/backup: PPI2-first / PPI1-fallback consumer and PPI2/HOB publisher.
+- FV_MAIN_WRAPPER CpuDxe: HOB-list consumer at RVA 0x1E39/0x1E5A, not a PPI consumer.
+
+The scan also reports occurrences in large FV_MAIN_WRAPPER container/unc_data images. Those are nested-volume/container copies containing the same child firmware files, not evidence of an additional independent executable provider. The nested FV GUID 5C60F367-A505-419A-859E-2A4FF6CA6FE5 contains the CpuDxe and other child modules; its full-volume body duplicates child-module GUID bytes.
+
+No separate executable containing a confirmed InstallPpi descriptor or implementation for PPI1 (6F8C2B35...) was identified in this census. The only confirmed PPI2 publisher/re-publisher remains CpuMpPei. This is bounded static negative evidence only: dynamic descriptor construction, runtime-installed interfaces, and unscanned code paths remain possible.
+
+The VTF SEC handoff PPI-list template at 0xFFFFE118 is 0x24 bytes (three 12-byte IA32 descriptors). Its GUID pointers resolve to:
+- 0xFFFFE140: 2F3962B2-57C5-44EC-9EFC-A69FD302032B
+- 0xFFFFE160: FC4DD4F2-179E-41F8-9D6D-FAD6F9D7B8B9
+- 0xFFFFE150: CEAB683C-EC56-4A2D-A906-4053FA4E9C16
+
+Neither SEC Platform Information GUID is among those three descriptors. This confirms that the known VTF handoff template does not directly publish PPI1 or PPI2; it does not prove that no later SEC/PEI component publishes them.

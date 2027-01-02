@@ -1405,3 +1405,50 @@ The user's previously supplied post-boot Linux PCI inventory did not enumerate 0
 - Meaning of config offset 0x60 for this UART function.
 - Why this write occurs while the captured UPD's SerialIO UART debug-enable gates are zero.
 - Whether a later firmware stage disables/hides this function.
+
+
+## 2027-01-02: distinguish UART legacy-byte mode from the FSP-T PCI config write at 00:1E.1:0x60
+
+### Public Intel documentation
+
+- Alder Lake 600-series PCH Datasheet, Vol. 1, §31.1.2 (Doc. 691222 Rev. 002, p.203) confirms a 16550 8-bit Legacy Driver mode exists. The UART host controller normally uses 32-bit addressing; the legacy mode translates 8-bit-addressed 16550 driver accesses. It is PIO-only; DMA is unsupported.
+- The Alder Lake 600-series public section describes the feature but does not identify a PCI configuration register at offset 0x60 as its control.
+- An older Intel 7th/8th Gen Core I/O Datasheet, Vol. 2, §11.3.13 (Doc. 334659-005, p.605) documents a different access path: UART Additional Register GEN_REGRW7, offset 0x618, as a 32-bit MSG/PCR register. Bits 0, 1, and 2 enable byte addressing for UART0, UART1, and UART2 respectively; bits 31:3 are reserved. It says BIOS/SW must issue an MMIO read to UARTn BAR0 + an offset (example 0x0F8) immediately after changing the bits for the mode to take effect.
+- This is cross-generation documentation, not proof that Alder Lake-P retains the identical register definition or bit assignment.
+
+### Keep the two observed FSP-T transactions separate
+
+1. PCI configuration access (directly decoded):
+   - FSP-T reads PCIEXBAR and computes ECAM address 0xC00F9060.
+   - ECAM decodes this as BDF 00:1E.1, config offset 0x60.
+   - It writes byte 0x80, then reads the same byte back.
+   - Intel 600-series PCH Table 5 identifies 00:1E.1 as Serial IO UART #1 (device ID 0x51A9).
+   - The public Alder Lake UART PCI configuration summary does not name offset 0x60; the register's exact meaning remains unknown.
+
+2. PCR/sideband access (separate address space):
+   - FSP-T also accesses PCR PID 0xCB, offset 0x618, through its PCR access path.
+   - The repository's platform identification maps PID 0xCB to SerialIO.
+   - Older Intel documentation associates offset 0x618 with UART GEN_REGRW7 / byte-address control, but that is only a cross-generation correlation.
+   - The FSP-T implementation's observed tests/writes at 0xCB:0x618 use more than the three low bits (including index values 0..6 and spaced bit positions); this does not cleanly match the older three-UART field definition. Do not relabel all these FSP-T bit operations as UART0/1/2 byte-address enables without Alder Lake-specific evidence.
+
+### Evidence classification
+
+**Confirmed:**
+- Alder Lake 600-series UART supports 16550 8-bit legacy compatibility mode (Intel 691222-002, §31.1.2).
+- Older Intel 7th/8th Gen documentation places UART byte-address control in a sideband/PCR GEN_REGRW7 register at offset 0x618, with UART0/1/2 assigned to bits 0/1/2 and an MMIO read required after changing the bits.
+- FSP-T's 0xC00F9060 transaction is a PCI config byte write/read at 00:1E.1:0x60, not a direct write to PCR 0xCB:0x618.
+
+**Inferred (limited):**
+- The FSP-T transaction at 00:1E.1:0x60 may be related to UART1 bring-up or compatibility setup because its target is UART1 and the same firmware contains UART/SerialIO configuration logic. The public documentation reviewed does not establish the relation.
+
+**Unknown:**
+- Exact Alder Lake-P meaning, access attributes, reset value, and bit semantics of PCI config offset 00:1E.1:0x60.
+- Whether FSP-T's write of 0x80 is a prerequisite for UART1 legacy mode, a separate vendor-specific setup, or another function.
+- Whether FSP-T's PCR 0xCB:0x618 operations implement the same byte-address mode as older generations, given the wider bit usage in this image.
+- Whether the 00:1E.1:0x60 readback is checked or merely a posted-write flush; inspect following instructions/callers before assigning purpose.
+
+### Next static targets
+
+1. Find Alder Lake-P/600-series-specific definition for UART1 PCI config offset 0x60 or an equivalent register name in FSP/EDK headers, PCH EDS, and silicon-init source.
+2. Trace all FSP-T accesses to PCR 0xCB:0x618, preserving exact masks/bit positions and separating Bank-A, Bank-B, and generic helper paths.
+3. Search other firmware images for byte writes to 00:1E.1:0x60 or equivalent encoded ECAM address 0x000F1060; compare values and readback patterns.
